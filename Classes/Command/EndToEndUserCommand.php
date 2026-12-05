@@ -39,6 +39,7 @@ final class EndToEndUserCommand extends Command
             ->addArgument('action', InputArgument::REQUIRED, '"create" or "remove"')
             ->addOption('username', null, InputOption::VALUE_REQUIRED, 'User name', EndToEndUser::DEFAULT_USERNAME)
             ->addOption('password-file', null, InputOption::VALUE_REQUIRED, 'create: the file that receives the password (mode 0600; its folder must exist)')
+            ->addOption('language', null, InputOption::VALUE_REQUIRED, 'create: the backend language of the user ("en", "de", …)', 'en')
             ->addOption('adopt-uid', null, InputOption::VALUE_REQUIRED, 'remove: also remove this unmarked legacy user, if it has the user name', '0');
     }
 
@@ -49,7 +50,7 @@ final class EndToEndUserCommand extends Command
         $username = Cast::string($input->getOption('username'), EndToEndUser::DEFAULT_USERNAME);
         try {
             return match ($action) {
-                'create' => $this->create($username, Cast::string($input->getOption('password-file')), $io),
+                'create' => $this->create($username, Cast::string($input->getOption('password-file')), Cast::string($input->getOption('language'), 'en'), $io),
                 'remove' => $this->remove($username, Cast::int($input->getOption('adopt-uid')), $io),
                 default => throw new EndToEndUserException(sprintf('Unknown action "%s": use "create" or "remove".', $action)),
             };
@@ -60,9 +61,9 @@ final class EndToEndUserCommand extends Command
         }
     }
 
-    private function create(string $username, string $passwordFile, SymfonyStyle $io): int
+    private function create(string $username, string $passwordFile, string $language, SymfonyStyle $io): int
     {
-        $result = $this->endToEndUser->create($username, $passwordFile);
+        $result = $this->endToEndUser->create($username, $passwordFile, null, $language);
         $io->writeln(sprintf(
             '%s the backend admin "%s"; its password is in %s.',
             $result['created'] ? 'Created' : 'Gave a new password to',

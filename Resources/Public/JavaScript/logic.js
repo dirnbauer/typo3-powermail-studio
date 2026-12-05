@@ -14,10 +14,11 @@
 import { html, LitElement, nothing } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import * as rules from './rules.js';
+import { localize } from './i18n.js';
 
 export const LABELS = {
   title: 'Logic',
-  intro: 'Show or hide fields and pages depending on what a visitor answers.',
+  intro: 'Show or hide fields and form pages depending on what a visitor answers.',
   empty: 'This form has no rules yet. Every field is always shown.',
   addRule: 'Add rule',
   addCondition: 'Add condition',
@@ -29,14 +30,14 @@ export const LABELS = {
   operator: 'How it compares',
   value: 'Compared with',
   join: 'How the conditions combine',
-  pages: 'Pages',
+  pages: 'Form pages',
   choose: 'Choose …',
   problems: {
-    'rule.target.missing': 'The field or page this rule acts on no longer exists. Choose another one or remove the rule.',
+    'rule.target.missing': 'The field or form page this rule acts on no longer exists. Choose another one or remove the rule.',
     'rule.source.missing': 'This condition reads an answer that no longer exists.',
     'rule.value.missing': 'This condition needs something to compare with.',
     'rule.self': 'A rule cannot read the field it shows or hides.',
-    'rule.later': 'This answer is on a later page. Visitors have not given it yet when the rule runs.',
+    'rule.later': 'This answer is on a later form page. Visitors have not given it yet when the rule runs.',
     'rule.conflict': 'Another rule does the opposite with the same field. Which of the two wins is not predictable.',
     'rule.cycle': 'These rules depend on each other in a circle.',
     'jev.unavailable': 'This condition asks Jev, and Jev is not installed.',
@@ -70,8 +71,8 @@ export class PowermailStudioLogic extends LitElement {
   constructor() {
     super();
     this.document = null;
-    this.words = rules.WORDS;
-    this.labels = LABELS;
+    this.words = localize(rules.WORDS, 'words');
+    this.labels = localize(LABELS, 'logic');
     this.selection = null;
     this.focusAfterUpdate = null;
   }

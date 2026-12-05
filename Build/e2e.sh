@@ -13,8 +13,12 @@
 #    both temporary folders are deleted. The exit status is the journey's, or 1 if the removal
 #    failed after a passing journey.
 #
-# A second admin of the same kind ("<user>-2") is the other person who has a form open, for the
-# check that the overview names who is editing, and stops naming them once they close the editor.
+# A second admin of the same kind ("<user>-2", backend language German) is the other person who has
+# a form open, for the check that the overview names who is editing and stops once the editor is
+# closed; the journey also checks the German interface with it.
+#
+# E2E_ONLY=<file> runs another node test file with the same two admins instead of the journey (a
+# stress test of one step, say); everything else stays the same.
 #
 # The passwords are never printed, logged or passed as arguments. BASE_URL, SITE and SCREENSHOTS
 # are passed through to the journey; POWERMAIL_STUDIO_E2E_USER chooses the user name.
@@ -58,10 +62,13 @@ if [ -z "$container_dir" ]; then
     exit 1
 fi
 
-for pair in "$user:password" "$second:password-2"; do
-    name="${pair%%:*}"
-    file="${pair#*:}"
-    ddev exec vendor/bin/typo3 powermail-studio:e2e-user create --username="$name" --password-file="$container_dir/$file" || exit 1
+# The second admin works in German: the journey checks the German interface with it.
+for entry in "$user:password:en" "$second:password-2:de"; do
+    name="${entry%%:*}"
+    rest="${entry#*:}"
+    file="${rest%%:*}"
+    language="${rest#*:}"
+    ddev exec vendor/bin/typo3 powermail-studio:e2e-user create --username="$name" --password-file="$container_dir/$file" --language="$language" || exit 1
     (umask 077 && ddev exec cat "$container_dir/$file" > "$host_dir/$file") || exit 1
     if [ ! -s "$host_dir/$file" ]; then
         echo 'e2e.sh: a password file is empty after copying it from the container.' >&2
@@ -72,4 +79,4 @@ ddev exec rm -rf "$container_dir" >/dev/null 2>&1 && container_dir=''
 
 POWERMAIL_STUDIO_E2E_USER="$user" POWERMAIL_STUDIO_E2E_PASSWORD_FILE="$host_dir/password" \
 POWERMAIL_STUDIO_E2E_USER2="$second" POWERMAIL_STUDIO_E2E_PASSWORD_FILE2="$host_dir/password-2" \
-    node --test "$@" packages/webcon_forms/Tests/Acceptance/backend.e2e.mjs
+    node --test "$@" ${E2E_ONLY:-packages/webcon_forms/Tests/Acceptance/backend.e2e.mjs}

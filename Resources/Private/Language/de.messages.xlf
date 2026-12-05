@@ -4,7 +4,7 @@
         <unit id="module.title">
             <segment state="final">
                 <source>Powermail Studio</source>
-                <target>Powermail-Studio</target>
+                <target>Powermail Studio</target>
             </segment>
         </unit>
         <unit id="module.site">
@@ -81,8 +81,8 @@
         </unit>
         <unit id="api.error.inUse">
             <segment state="final">
-                <source>Pages still show this form.</source>
-                <target>Seiten zeigen dieses Formular noch an.</target>
+                <source>Pages of the site still show this form.</source>
+                <target>Seiten der Website zeigen dieses Formular noch an.</target>
             </segment>
         </unit>
         <unit id="api.error.invalid">
@@ -93,8 +93,8 @@
         </unit>
         <unit id="api.error.translations">
             <segment state="final">
-                <source>This form has translations. Adding, moving or removing pages and fields is refused so the translations do not fall out of step.</source>
-                <target>Dieses Formular hat Übersetzungen. Seiten und Felder hinzufügen, verschieben oder entfernen wird abgelehnt, damit die Übersetzungen nicht auseinanderlaufen.</target>
+                <source>This form has translations. Adding, moving or removing form pages and fields is refused so the translations do not fall out of step.</source>
+                <target>Dieses Formular hat Übersetzungen. Formularseiten und Felder hinzufügen, verschieben oder entfernen wird abgelehnt, damit die Übersetzungen nicht auseinanderlaufen.</target>
             </segment>
         </unit>
         <unit id="api.error.writeFailed">
@@ -133,6 +133,78 @@
                 <target>Nur Administratoren können die Site-Einstellungen ändern.</target>
             </segment>
         </unit>
+        <unit id="module.newForm">
+            <segment state="final">
+                <source>New form</source>
+                <target>Neues Formular</target>
+            </segment>
+        </unit>
+        <unit id="module.save">
+            <segment state="final">
+                <source>Save</source>
+                <target>Speichern</target>
+            </segment>
+        </unit>
+        <unit id="module.undo">
+            <segment state="final">
+                <source>Undo</source>
+                <target>Rückgängig</target>
+            </segment>
+        </unit>
+        <unit id="module.redo">
+            <segment state="final">
+                <source>Redo</source>
+                <target>Wiederholen</target>
+            </segment>
+        </unit>
+        <unit id="module.heading">
+            <segment state="final">
+                <source>Forms of %s</source>
+                <target>Formulare von %s</target>
+            </segment>
+        </unit>
+        <unit id="api.error.settingsInvalid">
+            <segment state="final">
+                <source>Please correct the marked fields.</source>
+                <target>Bitte korrigieren Sie die markierten Felder.</target>
+            </segment>
+        </unit>
+        <unit id="settings.problem.email">
+            <segment state="final">
+                <source>“%s” is not an email address.</source>
+                <target>„%s“ ist keine E-Mail-Adresse.</target>
+            </segment>
+        </unit>
+        <unit id="settings.problem.line">
+            <segment state="final">
+                <source>Line breaks are not allowed here.</source>
+                <target>Zeilenumbrüche sind hier nicht erlaubt.</target>
+            </segment>
+        </unit>
+        <unit id="settings.problem.length">
+            <segment state="final">
+                <source>This is too long (at most 255 characters).</source>
+                <target>Das ist zu lang (höchstens 255 Zeichen).</target>
+            </segment>
+        </unit>
+        <unit id="settings.problem.page">
+            <segment state="final">
+                <source>There is no page %s.</source>
+                <target>Es gibt keine Seite %s.</target>
+            </segment>
+        </unit>
+        <unit id="settings.problem.storage">
+            <segment state="final">
+                <source>You may not create forms in page %s.</source>
+                <target>Sie dürfen auf Seite %s keine Formulare anlegen.</target>
+            </segment>
+        </unit>
+        <unit id="settings.problem.privacyPage">
+            <segment state="final">
+                <source>A privacy checkbox needs a privacy page.</source>
+                <target>Für eine Datenschutz-Checkbox ist eine Datenschutzseite nötig.</target>
+            </segment>
+        </unit>
         <unit id="problem.title.empty">
             <segment state="final">
                 <source>Give it a name.</source>
@@ -153,8 +225,8 @@
         </unit>
         <unit id="problem.rule.target.missing">
             <segment state="final">
-                <source>The field or page this rule shows or hides was deleted.</source>
-                <target>Das Feld oder die Seite, die diese Regel zeigt oder verbirgt, wurde gelöscht.</target>
+                <source>The field or form page this rule shows or hides was deleted.</source>
+                <target>Das Feld oder die Formularseite, die diese Regel zeigt oder verbirgt, wurde gelöscht.</target>
             </segment>
         </unit>
         <unit id="problem.rule.source.missing">
@@ -177,8 +249,8 @@
         </unit>
         <unit id="problem.rule.later">
             <segment state="final">
-                <source>This condition reads a field from a later page; visitors have not answered it yet.</source>
-                <target>Diese Bedingung liest ein Feld einer späteren Seite; Besucher haben es noch nicht beantwortet.</target>
+                <source>This condition reads a field from a later form page; visitors have not answered it yet.</source>
+                <target>Diese Bedingung liest ein Feld einer späteren Formularseite; Besucher haben es noch nicht beantwortet.</target>
             </segment>
         </unit>
         <unit id="problem.rule.conflict">
@@ -195,8 +267,8 @@
         </unit>
         <unit id="problem.submit.missing">
             <segment state="final">
-                <source>The last page has no send button.</source>
-                <target>Die letzte Seite hat keinen Absende-Button.</target>
+                <source>The last form page has no send button.</source>
+                <target>Die letzte Formularseite hat keine Absenden-Schaltfläche.</target>
             </segment>
         </unit>
         <unit id="problem.sender.missing">
@@ -219,8 +291,8 @@
         </unit>
         <unit id="template.empty.description">
             <segment state="final">
-                <source>One page with a send button.</source>
-                <target>Eine Seite mit einem Absende-Button.</target>
+                <source>One form page with a send button.</source>
+                <target>Eine Formularseite mit einer Absenden-Schaltfläche.</target>
             </segment>
         </unit>
         <unit id="template.page">

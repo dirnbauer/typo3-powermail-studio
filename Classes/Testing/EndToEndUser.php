@@ -57,10 +57,11 @@ final class EndToEndUser
      *
      * @throws EndToEndUserException
      */
-    public function create(string $username, string $passwordFile, ?\DateTimeImmutable $now = null): array
+    public function create(string $username, string $passwordFile, ?\DateTimeImmutable $now = null, string $language = 'en'): array
     {
         self::assertNotProduction(Environment::getContext());
         self::assertUsername($username);
+        self::assertLanguage($language);
         $now ??= new \DateTimeImmutable();
         $rows = $this->rows($username);
         foreach ($rows as $row) {
@@ -87,6 +88,7 @@ final class EndToEndUser
                     'deleted' => 0,
                     'disable' => 0,
                     'admin' => 1,
+                    'lang' => $language,
                 ], ['uid' => $uid]);
 
                 return ['uid' => $uid, 'created' => false];
@@ -96,7 +98,7 @@ final class EndToEndUser
                 'username' => $username,
                 'password' => $hash,
                 'admin' => 1,
-                'lang' => 'en',
+                'lang' => $language,
                 'description' => self::description($now),
                 'crdate' => $now->getTimestamp(),
                 'tstamp' => $now->getTimestamp(),
@@ -231,6 +233,19 @@ final class EndToEndUser
     {
         if (preg_match('/^[a-z0-9][a-z0-9._-]{2,49}$/', $username) !== 1) {
             throw new EndToEndUserException(sprintf('"%s" is not a user name this command uses: 3 to 50 characters, a-z, 0-9, ".", "_" and "-".', $username));
+        }
+    }
+
+    /**
+     * The backend language of the user: "en" (TYPO3's "default"), or a two-letter code of a language
+     * pack ("de").
+     *
+     * @throws EndToEndUserException
+     */
+    public static function assertLanguage(string $language): void
+    {
+        if (preg_match('/^[a-z]{2}$/', $language) !== 1) {
+            throw new EndToEndUserException(sprintf('"%s" is no language code: use two lowercase letters, like "en" or "de".', $language));
         }
     }
 

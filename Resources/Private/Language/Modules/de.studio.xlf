@@ -4,7 +4,7 @@
         <unit id="title">
             <segment state="final">
                 <source>Powermail Studio</source>
-                <target>Powermail-Studio</target>
+                <target>Powermail Studio</target>
             </segment>
         </unit>
         <unit id="description">

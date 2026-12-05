@@ -282,6 +282,37 @@ export function placesOf(usage) {
   return [...places.values()];
 }
 
+/**
+ * The pages of the site that show a form, one entry each, for the lists of links: the title in the
+ * default language, the path of its ancestors (four pages called "Element Library" are told apart by
+ * it), the languages the form is shown in there, whether the user may open the page, and the page's
+ * address in the frontend (the default language's, else the first).
+ */
+export function sitePagesOf(usage) {
+  const pages = new Map();
+  (usage ?? []).forEach(entry => {
+    const page = pages.get(entry.page) ?? { page: entry.page, title: entry.pageTitle, path: entry.path ?? [], access: false, url: '', languages: [], languageIds: [], steps: false, hidden: true };
+    if ((entry.language ?? 0) === 0) {
+      page.title = entry.pageTitle;
+      page.url = entry.url ?? page.url;
+    } else if (page.url === '') {
+      page.url = entry.url ?? '';
+    }
+    page.access = page.access || entry.access === true;
+    page.steps = page.steps || entry.steps === true;
+    page.hidden = page.hidden && entry.hidden === true;
+    if (!page.languageIds.includes(entry.language ?? 0)) {
+      page.languageIds.push(entry.language ?? 0);
+      page.languages.push({ id: entry.language ?? 0, title: entry.languageTitle ?? '' });
+    }
+    pages.set(entry.page, page);
+  });
+  return [...pages.values()].map(({ languageIds, languages, ...page }) => ({
+    ...page,
+    languages: languages.sort((a, b) => a.id - b.id).map(language => language.title).filter(title => title !== ''),
+  }));
+}
+
 /** Whether two documents differ in what would be saved (`meta` and `hash` are not saved). */
 export function isChanged(a, b) {
   const saved = document => JSON.stringify([document.form.title, document.form.hidden, document.form.note, document.form.css, document.pages, document.rules, document.delivery]);

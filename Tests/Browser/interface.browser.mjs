@@ -87,7 +87,7 @@ test('editor: reorder by keyboard and pointer, undo, a new field, a rule from th
   await page.keyboard.press('Space');
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('ArrowUp');
-  assert.equal(await page.locator('.ps-editor > [aria-live="polite"]').textContent(), 'Topic, position 1 of 6 on Your request');
+  assert.equal(await page.locator('.ps-editor > [aria-live="polite"]').textContent(), 'Topic, position 1 of 6 on form page “Your request”');
   await page.keyboard.press('Space');
   assert.equal(await firstPage(page), 'Topic | Name | Email | Invoice number | Call me back | Phone number');
   assert.equal(await page.evaluate(() => document.activeElement?.closest('[data-field]')?.dataset.field), 'field-9003');
@@ -274,7 +274,7 @@ test('overview: icon buttons by name, rename, create from the DocHeader, delete 
   await page.getByRole('button', { name: 'Delete “Contact”', exact: true }).click();
   await page.waitForSelector('dialog[open]');
   const said = (await page.locator('dialog').innerText()).replace(/\s+/g, ' ');
-  assert.match(said, /2 pages show this form\..*Contact Imprint The 31 mails it received stay\./);
+  assert.match(said, /2 pages of the site show this form\..*Contact Imprint The 31 mails it received stay\./);
   assert.equal(await page.evaluate(() => document.activeElement?.textContent.trim()), 'Cancel');
   assert.deepEqual(await findings(page, '#logic'), [], 'delete dialog');
   await page.keyboard.press('Escape');
@@ -414,7 +414,15 @@ test('overview: at every module width the five row actions are whole and nothing
 test('overview: rules and Jev stand on one line, and rows without wrapping are equally high', async () => {
   const { page, errors } = await open('overview.html', 1700);
   await page.waitForSelector('.ps-table');
-  await page.evaluate(() => { const frame = document.querySelector('.harness'); frame.style.maxWidth = 'none'; frame.style.padding = '0'; const overview = document.querySelector('powermail-studio-overview'); overview.style.display = 'block'; overview.style.width = '1360px'; });
+  await page.evaluate(() => {
+    const frame = document.querySelector('.harness'); frame.style.maxWidth = 'none'; frame.style.padding = '0';
+    const overview = document.querySelector('powermail-studio-overview'); overview.style.display = 'block'; overview.style.width = '1360px';
+    // One place only, so "Used on" is one line in both rows.
+    const data = structuredClone(overview.data);
+    data.forms.find(form => form.uid === 1486).usage.splice(1);
+    overview.data = data;
+  });
+  await page.waitForFunction(() => document.querySelectorAll('[data-form="1486"] .ps-places > li').length === 1);
   const badges = await page.locator('[data-form="1486"] td.ps-col-wide .badge').evaluateAll(list => list.map(badge => Math.round(badge.getBoundingClientRect().top)));
   assert.equal(badges.length, 2, '3 rules and Jev');
   assert.equal(badges[0], badges[1], 'one line');
@@ -487,6 +495,98 @@ test('overview: mail defaults, set and missing, for administrators and editors',
   // The dark scheme: still no findings.
   await page.click('#scheme');
   assert.deepEqual(await findings(page, '#logic'), [], 'missing defaults, dark');
+  assert.deepEqual(errors, []);
+});
+
+test('editor: a form page says what it is, moves by its header, and the sketch shows the same boundaries', async () => {
+  const { page, errors } = await open('editor.html');
+  await page.waitForSelector('.ps-outline__page');
+  const heads = () => page.locator('.ps-outline__page-head').allInnerTexts().then(texts => texts.map(text => text.replace(/\s+/g, ' ').trim()));
+  // "Form page 1", its title, the number of fields; no bare number in a circle.
+  assert.deepEqual(await heads(), ['Form page 1 Your request 6 fields', 'Form page 2 Details 3 fields']);
+  assert.equal(await page.locator('.ps-outline__page-number').count(), 0);
+  assert.equal(await page.locator('.ps-outline__kind typo3-backend-icon').first().getAttribute('identifier'), 'form-page');
+  // One sentence under the tabs says what a form page is and how this form shows them (one place shows steps).
+  // Two short sentences under the tabs, and how this form is shown on its own line (one place shows steps).
+  assert.equal(await page.locator('[data-model]').innerText(), 'A form consists of form pages. Visitors see them one below the other, or one at a time when “Do you want to split each page (step by step)?” is switched on in the content element.');
+  assert.equal(await page.locator('[data-model-form]').innerText(), 'This form is shown as steps on 2 of the 4 content elements that show it, elsewhere one form page below the other.');
+  // The sketch: one block per form page with its header, and Powermail's step buttons where steps are on.
+  assert.deepEqual(await page.locator('.ps-sketch__step').allInnerTexts(), ['Form page 1 of 2', 'Form page 2 of 2']);
+  const stepText = async id => (await page.locator(`[data-sketch-page="${id}"] [data-sketch-steps]`).innerText()).replace(/\s+/g, '');
+  assert.equal(await stepText('page-3001'), '>Next', 'the first form page: forward only');
+  assert.equal(await stepText('page-3002'), '<Back', 'the last: back only');
+  assert.deepEqual(await findings(page, '#logic'), [], 'build view with form pages');
+
+  // Keyboard: lift form page 2 by its handle, move it up, drop: one step in the history.
+  await page.focus('[data-page="page-3002"] [data-page-handle]');
+  await page.keyboard.press('Space');
+  await page.keyboard.press('ArrowUp');
+  assert.equal(await page.locator('.ps-editor > [aria-live="polite"]').textContent(), 'Form page 1 of 2');
+  await page.keyboard.press('Space');
+  assert.deepEqual((await heads()).map(text => text.replace(/ \d+ fields$/, '')), ['Form page 1 Details', 'Form page 2 Your request']);
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  assert.deepEqual((await heads()).map(text => text.replace(/ \d+ fields$/, '')), ['Form page 1 Your request', 'Form page 2 Details']);
+
+  // Adding: the button says "form page" and has its line of help; an empty form page says so and offers a field.
+  assert.equal((await page.locator('[data-add-page]').innerText()).trim(), 'Add form page');
+  assert.equal(await page.locator('#ps-add-page-help').innerText(), 'A new section of the form with its own heading.');
+  await page.click('[data-add-page]');
+  assert.equal((await page.locator('[data-inspector] .ps-inspector__title').textContent()).trim(), 'Form page');
+  assert.match(await page.locator('.ps-outline__page').last().innerText(), /This form page has no fields yet\./);
+  assert.match(await page.locator('.ps-sketch__page').last().innerText(), /This form page has no fields yet\./);
+  // Deleting a form page names its fields.
+  assert.equal(await page.locator('[data-remove-page]').innerText(), 'Remove form page');
+  await page.locator('[data-page="page-3002"] .ps-outline__page-name').click();
+  assert.equal(await page.locator('[data-remove-page]').innerText(), 'Remove form page and its 3 fields');
+  assert.deepEqual(errors, []);
+});
+
+test('editor: “Used on” lists every page of the site with its links, and links only where the user may go', async () => {
+  const { page, errors } = await open('editor.html');
+  await page.waitForSelector('[data-used-on]');
+  const rows = page.locator('[data-used-on] [data-site-page]');
+  assert.equal(await rows.count(), 3, 'one row per page of the site, no "(2 pages)"');
+  const support = page.locator('[data-used-on] [data-site-page="716"]');
+  assert.equal(await support.locator('[data-page-link]').getAttribute('href'), '#page-716');
+  assert.equal(await support.locator('[data-page-link]').getAttribute('title'), 'Open “Support” in the page module');
+  assert.equal(await support.locator('[data-view-link]').getAttribute('href'), 'https://lab.test/service/support');
+  assert.equal(await support.locator('[data-view-link]').getAttribute('target'), '_blank');
+  assert.equal(await support.locator('[data-view-link] typo3-backend-icon').getAttribute('identifier'), 'actions-view');
+  assert.match(await support.innerText(), /Desiderio › Service/);
+  assert.match(await support.innerText(), /Languages: English, Deutsch/);
+  // Two pages called "Element Library", told apart by their path; the second the user may not open: no link.
+  assert.match(await page.locator('[data-used-on] [data-site-page="1026"]').innerText(), /Desiderio › Content types/);
+  assert.equal(await page.locator('[data-used-on] [data-site-page="1026"] [data-page-link]').count(), 1);
+  assert.equal(await page.locator('[data-used-on] [data-site-page="1064"] [data-page-link]').count(), 0);
+  assert.equal(await page.locator('[data-used-on] [data-site-page="1064"] [data-page-title]').innerText(), 'Element Library');
+  assert.match(await page.locator('[data-used-on] [data-site-page="1064"]').innerText(), /Innesto › Library/);
+  // Mails: a link to Powermail's mail list on the folder that holds them, plain text without access.
+  assert.equal(await page.locator('[data-mails] a').getAttribute('href'), '#mails-730-1486', 'the folder, and this form');
+  assert.equal(await page.locator('[data-mails] a').innerText(), '12 mails received');
+  await page.evaluate(() => {
+    const editor = document.querySelector('powermail-studio-editor');
+    const next = structuredClone(editor.document);
+    next.form.mails.access = false;
+    editor.document = next;
+  });
+  assert.equal(await page.locator('[data-mails] a').count(), 0);
+  assert.equal(await page.locator('[data-mails]').innerText(), '12 mails received');
+  assert.deepEqual(await findings(page, '#logic'), [], 'form panel with its places');
+  assert.deepEqual(errors, []);
+});
+
+test('overview: a title several pages share opens the list of those pages, each with its link', async () => {
+  const { page, errors } = await open('overview.html', 1600);
+  await page.waitForSelector('.ps-table');
+  const more = page.locator('[data-form="1486"] details.ps-places__more');
+  assert.equal(await more.locator('summary').innerText(), 'Element Library (2 pages)');
+  assert.equal(await more.locator('[data-site-page]').first().isVisible(), false, 'closed at first');
+  await more.locator('summary').click();
+  assert.equal(await more.locator('[data-site-page]').count(), 2);
+  assert.equal(await more.locator('[data-site-page="1026"] [data-page-link]').getAttribute('href'), '#page-1026');
+  assert.equal(await more.locator('[data-site-page="1064"] [data-page-link]').count(), 0, 'no access, no link');
+  assert.match(await more.innerText(), /Innesto › Library/);
+  assert.deepEqual(await findings(page, '#logic'), [], 'open disclosure');
   assert.deepEqual(errors, []);
 });
 

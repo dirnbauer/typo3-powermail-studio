@@ -1,0 +1,1649 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="de">
+    <file id="powermail_studio.interface">
+        <unit id="app.loading">
+            <segment state="final">
+                <source>Loading …</source>
+                <target>Wird geladen …</target>
+            </segment>
+        </unit>
+        <unit id="app.retry">
+            <segment state="final">
+                <source>Try again</source>
+                <target>Erneut versuchen</target>
+            </segment>
+        </unit>
+        <unit id="app.back">
+            <segment state="final">
+                <source>All forms</source>
+                <target>Alle Formulare</target>
+            </segment>
+        </unit>
+        <unit id="app.saved">
+            <segment state="final">
+                <source>Saved.</source>
+                <target>Gespeichert.</target>
+            </segment>
+        </unit>
+        <unit id="app.created">
+            <segment state="final">
+                <source>“{title}” created.</source>
+                <target>„{title}“ wurde angelegt.</target>
+            </segment>
+        </unit>
+        <unit id="app.duplicated">
+            <segment state="final">
+                <source>“{title}” created.</source>
+                <target>„{title}“ wurde angelegt.</target>
+            </segment>
+        </unit>
+        <unit id="app.removed">
+            <segment state="final">
+                <source>Form deleted.</source>
+                <target>Formular gelöscht.</target>
+            </segment>
+        </unit>
+        <unit id="app.failed">
+            <segment state="final">
+                <source>That did not work.</source>
+                <target>Das hat nicht funktioniert.</target>
+            </segment>
+        </unit>
+        <unit id="app.conflict">
+            <segment state="final">
+                <source>Someone else changed this form while you were editing. Saving now would overwrite their work, so nothing was saved.</source>
+                <target>Jemand anderes hat dieses Formular geändert, während Sie es bearbeitet haben. Speichern würde diese Änderungen überschreiben, deshalb wurde nichts gespeichert.</target>
+            </segment>
+        </unit>
+        <unit id="app.conflictTheirs">
+            <segment state="final">
+                <source>Load their version</source>
+                <target>Deren Fassung laden</target>
+            </segment>
+        </unit>
+        <unit id="app.conflictMine">
+            <segment state="final">
+                <source>Keep editing mine</source>
+                <target>Meine Fassung weiter bearbeiten</target>
+            </segment>
+        </unit>
+        <unit id="app.locked">
+            <segment state="final">
+                <source>{user} is editing this form at the moment.</source>
+                <target>{user} bearbeitet dieses Formular gerade.</target>
+            </segment>
+        </unit>
+        <unit id="app.inUse">
+            <segment state="final">
+                <source>Pages of the site started to use this form in the meantime. Nothing was deleted.</source>
+                <target>Inzwischen verwenden Seiten der Website dieses Formular. Es wurde nichts gelöscht.</target>
+            </segment>
+        </unit>
+        <unit id="app.invalid">
+            <segment state="final">
+                <source>The form has problems that have to be solved before it can be saved.</source>
+                <target>Das Formular hat Probleme, die vor dem Speichern behoben werden müssen.</target>
+            </segment>
+        </unit>
+        <unit id="app.forbidden">
+            <segment state="final">
+                <source>You are not allowed to do that.</source>
+                <target>Dazu sind Sie nicht berechtigt.</target>
+            </segment>
+        </unit>
+        <unit id="app.leave">
+            <segment state="final">
+                <source>There are unsaved changes.</source>
+                <target>Es gibt ungespeicherte Änderungen.</target>
+            </segment>
+        </unit>
+        <unit id="app.defaultsSaved">
+            <segment state="final">
+                <source>Mail defaults saved.</source>
+                <target>Mail-Vorgaben gespeichert.</target>
+            </segment>
+        </unit>
+        <unit id="overview.heading">
+            <segment state="final">
+                <source>Forms of {site}</source>
+                <target>Formulare von {site}</target>
+            </segment>
+        </unit>
+        <unit id="overview.newForm">
+            <segment state="final">
+                <source>New form</source>
+                <target>Neues Formular</target>
+            </segment>
+        </unit>
+        <unit id="overview.search">
+            <segment state="final">
+                <source>Find a form</source>
+                <target>Formular suchen</target>
+            </segment>
+        </unit>
+        <unit id="overview.filter">
+            <segment state="final">
+                <source>Show</source>
+                <target>Anzeigen</target>
+            </segment>
+        </unit>
+        <unit id="overview.filters.all">
+            <segment state="final">
+                <source>All</source>
+                <target>Alle</target>
+            </segment>
+        </unit>
+        <unit id="overview.filters.used">
+            <segment state="final">
+                <source>In use</source>
+                <target>Verwendet</target>
+            </segment>
+        </unit>
+        <unit id="overview.filters.unused">
+            <segment state="final">
+                <source>Not used</source>
+                <target>Nicht verwendet</target>
+            </segment>
+        </unit>
+        <unit id="overview.filters.hidden">
+            <segment state="final">
+                <source>Hidden</source>
+                <target>Verborgen</target>
+            </segment>
+        </unit>
+        <unit id="overview.shownAll">
+            <segment state="final">
+                <source>{count, plural, one {1 form} other {# forms}}</source>
+                <target>{count, plural, one {1 Formular} other {# Formulare}}</target>
+            </segment>
+        </unit>
+        <unit id="overview.shownSome">
+            <segment state="final">
+                <source>{count} of {total} forms</source>
+                <target>{count} von {total} Formularen</target>
+            </segment>
+        </unit>
+        <unit id="overview.type">
+            <segment state="final">
+                <source>Type</source>
+                <target>Typ</target>
+            </segment>
+        </unit>
+        <unit id="overview.name">
+            <segment state="final">
+                <source>Name</source>
+                <target>Name</target>
+            </segment>
+        </unit>
+        <unit id="overview.pagesAndFields">
+            <segment state="final">
+                <source>Form pages and fields</source>
+                <target>Formularseiten und Felder</target>
+            </segment>
+        </unit>
+        <unit id="overview.logic">
+            <segment state="final">
+                <source>Logic</source>
+                <target>Logik</target>
+            </segment>
+        </unit>
+        <unit id="overview.usedOn">
+            <segment state="final">
+                <source>Used on</source>
+                <target>Verwendet auf</target>
+            </segment>
+        </unit>
+        <unit id="overview.mails">
+            <segment state="final">
+                <source>Mails</source>
+                <target>Mails</target>
+            </segment>
+        </unit>
+        <unit id="overview.changed">
+            <segment state="final">
+                <source>Changed</source>
+                <target>Geändert</target>
+            </segment>
+        </unit>
+        <unit id="overview.actions">
+            <segment state="final">
+                <source>Actions</source>
+                <target>Aktionen</target>
+            </segment>
+        </unit>
+        <unit id="overview.form">
+            <segment state="final">
+                <source>Form</source>
+                <target>Formular</target>
+            </segment>
+        </unit>
+        <unit id="overview.hiddenForm">
+            <segment state="final">
+                <source>Hidden form</source>
+                <target>Verborgenes Formular</target>
+            </segment>
+        </unit>
+        <unit id="overview.size">
+            <segment state="final">
+                <source>{pages, plural, one {1 form page} other {# form pages}} · {fields, plural, one {1 field} other {# fields}}</source>
+                <target>{pages, plural, one {1 Formularseite} other {# Formularseiten}} · {fields, plural, one {1 Feld} other {# Felder}}</target>
+            </segment>
+        </unit>
+        <unit id="overview.rules">
+            <segment state="final">
+                <source>{count, plural, one {1 rule} other {# rules}}</source>
+                <target>{count, plural, one {1 Regel} other {# Regeln}}</target>
+            </segment>
+        </unit>
+        <unit id="overview.jev">
+            <segment state="final">
+                <source>Jev</source>
+                <target>Jev</target>
+            </segment>
+        </unit>
+        <unit id="overview.isEditing">
+            <segment state="final">
+                <source>{user} is editing</source>
+                <target>{user} bearbeitet es</target>
+            </segment>
+        </unit>
+        <unit id="overview.notUsed">
+            <segment state="final">
+                <source>Not used</source>
+                <target>Nicht verwendet</target>
+            </segment>
+        </unit>
+        <unit id="overview.languages">
+            <segment state="final">
+                <source>{count, plural, one {1 language} other {# languages}}</source>
+                <target>{count, plural, one {1 Sprache} other {# Sprachen}}</target>
+            </segment>
+        </unit>
+        <unit id="overview.pages">
+            <segment state="final">
+                <source>{count, plural, one {1 page} other {# pages}}</source>
+                <target>{count, plural, one {1 Seite} other {# Seiten}}</target>
+            </segment>
+        </unit>
+        <unit id="overview.storedIn">
+            <segment state="final">
+                <source>in {title}</source>
+                <target>in {title}</target>
+            </segment>
+        </unit>
+        <unit id="overview.openPage">
+            <segment state="final">
+                <source>Open “{title}” in the page module</source>
+                <target>„{title}“ im Seitenmodul öffnen</target>
+            </segment>
+        </unit>
+        <unit id="overview.showPlaces">
+            <segment state="final">
+                <source>Show the {count} pages called “{title}”</source>
+                <target>Die {count} Seiten namens „{title}“ zeigen</target>
+            </segment>
+        </unit>
+        <unit id="overview.sortBy">
+            <segment state="final">
+                <source>Sort by {column}</source>
+                <target>Nach {column} sortieren</target>
+            </segment>
+        </unit>
+        <unit id="overview.edit">
+            <segment state="final">
+                <source>Edit “{title}”</source>
+                <target>„{title}“ bearbeiten</target>
+            </segment>
+        </unit>
+        <unit id="overview.rename">
+            <segment state="final">
+                <source>Rename “{title}”</source>
+                <target>„{title}“ umbenennen</target>
+            </segment>
+        </unit>
+        <unit id="overview.duplicate">
+            <segment state="final">
+                <source>Duplicate “{title}”</source>
+                <target>„{title}“ duplizieren</target>
+            </segment>
+        </unit>
+        <unit id="overview.copyOf">
+            <segment state="final">
+                <source>{title} (copy)</source>
+                <target>{title} (Kopie)</target>
+            </segment>
+        </unit>
+        <unit id="overview.hide">
+            <segment state="final">
+                <source>Hide “{title}”</source>
+                <target>„{title}“ verbergen</target>
+            </segment>
+        </unit>
+        <unit id="overview.show">
+            <segment state="final">
+                <source>Show “{title}”</source>
+                <target>„{title}“ anzeigen</target>
+            </segment>
+        </unit>
+        <unit id="overview.remove">
+            <segment state="final">
+                <source>Delete “{title}”</source>
+                <target>„{title}“ löschen</target>
+            </segment>
+        </unit>
+        <unit id="overview.newName">
+            <segment state="final">
+                <source>New name for “{title}”</source>
+                <target>Neuer Name für „{title}“</target>
+            </segment>
+        </unit>
+        <unit id="overview.save">
+            <segment state="final">
+                <source>Save</source>
+                <target>Speichern</target>
+            </segment>
+        </unit>
+        <unit id="overview.cancel">
+            <segment state="final">
+                <source>Cancel</source>
+                <target>Abbrechen</target>
+            </segment>
+        </unit>
+        <unit id="overview.empty">
+            <segment state="final">
+                <source>This site has no forms yet.</source>
+                <target>Diese Site hat noch keine Formulare.</target>
+            </segment>
+        </unit>
+        <unit id="overview.noMatchFilter">
+            <segment state="final">
+                <source>No form matches this filter.</source>
+                <target>Kein Formular passt zu diesem Filter.</target>
+            </segment>
+        </unit>
+        <unit id="overview.noMatch">
+            <segment state="final">
+                <source>No form matches “{query}”.</source>
+                <target>Kein Formular passt zu „{query}“.</target>
+            </segment>
+        </unit>
+        <unit id="overview.clear">
+            <segment state="final">
+                <source>Show all forms</source>
+                <target>Alle Formulare anzeigen</target>
+            </segment>
+        </unit>
+        <unit id="overview.createTitle">
+            <segment state="final">
+                <source>New form</source>
+                <target>Neues Formular</target>
+            </segment>
+        </unit>
+        <unit id="overview.createName">
+            <segment state="final">
+                <source>Name</source>
+                <target>Name</target>
+            </segment>
+        </unit>
+        <unit id="overview.createStart">
+            <segment state="final">
+                <source>Start from</source>
+                <target>Beginnen mit</target>
+            </segment>
+        </unit>
+        <unit id="overview.create">
+            <segment state="final">
+                <source>Create form</source>
+                <target>Formular anlegen</target>
+            </segment>
+        </unit>
+        <unit id="overview.templateSize">
+            <segment state="final">
+                <source>{pages, plural, one {1 form page} other {# form pages}}, {fields, plural, one {1 field} other {# fields}}</source>
+                <target>{pages, plural, one {1 Formularseite} other {# Formularseiten}}, {fields, plural, one {1 Feld} other {# Felder}}</target>
+            </segment>
+        </unit>
+        <unit id="overview.removeTitle">
+            <segment state="final">
+                <source>Delete “{title}”?</source>
+                <target>„{title}“ löschen?</target>
+            </segment>
+        </unit>
+        <unit id="overview.removeUnused">
+            <segment state="final">
+                <source>No page of the site shows this form.</source>
+                <target>Keine Seite der Website zeigt dieses Formular.</target>
+            </segment>
+        </unit>
+        <unit id="overview.removeUsed">
+            <segment state="final">
+                <source>{count, plural, one {One page of the site shows this form. It will show nothing in its place:} other {# pages of the site show this form. They will show nothing in its place:}}</source>
+                <target>{count, plural, one {Eine Seite der Website zeigt dieses Formular. Dort steht danach nichts mehr:} other {# Seiten der Website zeigen dieses Formular. Dort steht danach nichts mehr:}}</target>
+            </segment>
+        </unit>
+        <unit id="overview.removeMails">
+            <segment state="final">
+                <source>{count, plural, one {The 1 mail it received stays.} other {The # mails it received stay.}}</source>
+                <target>{count, plural, one {Die 1 empfangene Mail bleibt erhalten.} other {Die # empfangenen Mails bleiben erhalten.}}</target>
+            </segment>
+        </unit>
+        <unit id="overview.removeConfirm">
+            <segment state="final">
+                <source>Delete form</source>
+                <target>Formular löschen</target>
+            </segment>
+        </unit>
+        <unit id="defaults.title">
+            <segment state="final">
+                <source>Mail defaults</source>
+                <target>Mail-Vorgaben</target>
+            </segment>
+        </unit>
+        <unit id="defaults.from">
+            <segment state="final">
+                <source>From</source>
+                <target>Von</target>
+            </segment>
+        </unit>
+        <unit id="defaults.to">
+            <segment state="final">
+                <source>To</source>
+                <target>An</target>
+            </segment>
+        </unit>
+        <unit id="defaults.subject">
+            <segment state="final">
+                <source>Subject</source>
+                <target>Betreff</target>
+            </segment>
+        </unit>
+        <unit id="defaults.notSet">
+            <segment state="final">
+                <source>Not set</source>
+                <target>Nicht gesetzt</target>
+            </segment>
+        </unit>
+        <unit id="defaults.edit">
+            <segment state="final">
+                <source>Edit</source>
+                <target>Bearbeiten</target>
+            </segment>
+        </unit>
+        <unit id="defaults.editLabel">
+            <segment state="final">
+                <source>Edit mail defaults</source>
+                <target>Mail-Vorgaben bearbeiten</target>
+            </segment>
+        </unit>
+        <unit id="defaults.set">
+            <segment state="final">
+                <source>Set mail defaults</source>
+                <target>Mail-Vorgaben setzen</target>
+            </segment>
+        </unit>
+        <unit id="defaults.save">
+            <segment state="final">
+                <source>Save</source>
+                <target>Speichern</target>
+            </segment>
+        </unit>
+        <unit id="defaults.cancel">
+            <segment state="final">
+                <source>Cancel</source>
+                <target>Abbrechen</target>
+            </segment>
+        </unit>
+        <unit id="defaults.saved">
+            <segment state="final">
+                <source>Saved</source>
+                <target>Gespeichert</target>
+            </segment>
+        </unit>
+        <unit id="defaults.senderName">
+            <segment state="final">
+                <source>Sender name</source>
+                <target>Absendername</target>
+            </segment>
+        </unit>
+        <unit id="defaults.senderEmail">
+            <segment state="final">
+                <source>Sender address</source>
+                <target>Absenderadresse</target>
+            </segment>
+        </unit>
+        <unit id="defaults.receiverEmail">
+            <segment state="final">
+                <source>Receiver address</source>
+                <target>Empfängeradresse</target>
+            </segment>
+        </unit>
+        <unit id="defaults.receiverSubject">
+            <segment state="final">
+                <source>Subject</source>
+                <target>Betreff</target>
+            </segment>
+        </unit>
+        <unit id="defaults.invalidAddress">
+            <segment state="final">
+                <source>Enter an address like name@example.org.</source>
+                <target>Geben Sie eine Adresse wie name@example.org ein.</target>
+            </segment>
+        </unit>
+        <unit id="defaults.missingSender">
+            <segment state="final">
+                <source>No sender address is set. Forms cannot send mail to visitors until an administrator sets one.</source>
+                <target>Es ist keine Absenderadresse gesetzt. Formulare können Besucherinnen und Besuchern keine Mails senden, bis eine Administratorin oder ein Administrator eine setzt.</target>
+            </segment>
+        </unit>
+        <unit id="defaults.missingReceiver">
+            <segment state="final">
+                <source>No receiver address is set. Forms whose content element names no receiver cannot deliver what visitors send until an administrator sets one.</source>
+                <target>Es ist keine Empfängeradresse gesetzt. Formulare, deren Inhaltselement keinen Empfänger nennt, können Eingaben nicht zustellen, bis eine Administratorin oder ein Administrator eine setzt.</target>
+            </segment>
+        </unit>
+        <unit id="defaults.askAdmin">
+            <segment state="final">
+                <source>Ask an administrator.</source>
+                <target>Wenden Sie sich an eine Administratorin oder einen Administrator.</target>
+            </segment>
+        </unit>
+        <unit id="defaults.missingSenderAdmin">
+            <segment state="final">
+                <source>No sender address is set. Forms cannot send mail to visitors.</source>
+                <target>Es ist keine Absenderadresse gesetzt. Formulare können Besucherinnen und Besuchern keine Mails senden.</target>
+            </segment>
+        </unit>
+        <unit id="defaults.missingReceiverAdmin">
+            <segment state="final">
+                <source>No receiver address is set. Forms whose content element names no receiver cannot deliver what visitors send.</source>
+                <target>Es ist keine Empfängeradresse gesetzt. Formulare, deren Inhaltselement keinen Empfänger nennt, können Eingaben nicht zustellen.</target>
+            </segment>
+        </unit>
+        <unit id="defaults.setIt">
+            <segment state="final">
+                <source>{count, plural, one {Set it here.} other {Set them here.}}</source>
+                <target>{count, plural, one {Setzen Sie sie hier.} other {Setzen Sie sie hier.}}</target>
+            </segment>
+        </unit>
+        <unit id="defaults.scope">
+            <segment state="final">
+                <source>For every form that does not set its own.</source>
+                <target>Für jedes Formular, das keine eigenen setzt.</target>
+            </segment>
+        </unit>
+        <unit id="editor.tabs.build">
+            <segment state="final">
+                <source>Build</source>
+                <target>Aufbau</target>
+            </segment>
+        </unit>
+        <unit id="editor.tabs.logic">
+            <segment state="final">
+                <source>Logic</source>
+                <target>Logik</target>
+            </segment>
+        </unit>
+        <unit id="editor.tabs.delivery">
+            <segment state="final">
+                <source>Delivery</source>
+                <target>Zustellung</target>
+            </segment>
+        </unit>
+        <unit id="editor.undo">
+            <segment state="final">
+                <source>Undo</source>
+                <target>Rückgängig</target>
+            </segment>
+        </unit>
+        <unit id="editor.redo">
+            <segment state="final">
+                <source>Redo</source>
+                <target>Wiederholen</target>
+            </segment>
+        </unit>
+        <unit id="editor.save">
+            <segment state="final">
+                <source>Save</source>
+                <target>Speichern</target>
+            </segment>
+        </unit>
+        <unit id="editor.saved">
+            <segment state="final">
+                <source>Saved</source>
+                <target>Gespeichert</target>
+            </segment>
+        </unit>
+        <unit id="editor.unsaved">
+            <segment state="final">
+                <source>Unsaved changes</source>
+                <target>Ungespeicherte Änderungen</target>
+            </segment>
+        </unit>
+        <unit id="editor.problems">
+            <segment state="final">
+                <source>{count, plural, one {1 problem} other {# problems}}</source>
+                <target>{count, plural, one {1 Problem} other {# Probleme}}</target>
+            </segment>
+        </unit>
+        <unit id="editor.outline">
+            <segment state="final">
+                <source>Form pages and fields</source>
+                <target>Formularseiten und Felder</target>
+            </segment>
+        </unit>
+        <unit id="editor.addPage">
+            <segment state="final">
+                <source>Add form page</source>
+                <target>Formularseite hinzufügen</target>
+            </segment>
+        </unit>
+        <unit id="editor.addPageHelp">
+            <segment state="final">
+                <source>A new section of the form with its own heading.</source>
+                <target>Ein neuer Abschnitt des Formulars mit eigener Überschrift.</target>
+            </segment>
+        </unit>
+        <unit id="editor.addField">
+            <segment state="final">
+                <source>Add field</source>
+                <target>Feld hinzufügen</target>
+            </segment>
+        </unit>
+        <unit id="editor.newPage">
+            <segment state="final">
+                <source>New form page</source>
+                <target>Neue Formularseite</target>
+            </segment>
+        </unit>
+        <unit id="editor.formPage">
+            <segment state="final">
+                <source>Form page {number}</source>
+                <target>Formularseite {number}</target>
+            </segment>
+        </unit>
+        <unit id="editor.fieldCount">
+            <segment state="final">
+                <source>{count, plural, one {1 field} other {# fields}}</source>
+                <target>{count, plural, one {1 Feld} other {# Felder}}</target>
+            </segment>
+        </unit>
+        <unit id="editor.movePage">
+            <segment state="final">
+                <source>Move form page {number}</source>
+                <target>Formularseite {number} verschieben</target>
+            </segment>
+        </unit>
+        <unit id="editor.movedPage">
+            <segment state="final">
+                <source>Form page {position} of {total}</source>
+                <target>Formularseite {position} von {total}</target>
+            </segment>
+        </unit>
+        <unit id="editor.move">
+            <segment state="final">
+                <source>Move {name}</source>
+                <target>{name} verschieben</target>
+            </segment>
+        </unit>
+        <unit id="editor.moving">
+            <segment state="final">
+                <source>Moving. Use the arrow keys, Space to drop, Escape to cancel.</source>
+                <target>Verschieben. Pfeiltasten bewegen, Leertaste legt ab, Escape bricht ab.</target>
+            </segment>
+        </unit>
+        <unit id="editor.moved">
+            <segment state="final">
+                <source>{name}, position {position} of {total} on form page “{page}”</source>
+                <target>{name}, Position {position} von {total} auf Formularseite „{page}“</target>
+            </segment>
+        </unit>
+        <unit id="editor.dropped">
+            <segment state="final">
+                <source>{name} dropped</source>
+                <target>{name} abgelegt</target>
+            </segment>
+        </unit>
+        <unit id="editor.cancelled">
+            <segment state="final">
+                <source>Move of {name} cancelled</source>
+                <target>Verschieben von {name} abgebrochen</target>
+            </segment>
+        </unit>
+        <unit id="editor.sketch">
+            <segment state="final">
+                <source>Sketch of the form. Select a field to change it.</source>
+                <target>Skizze des Formulars. Wählen Sie ein Feld, um es zu ändern.</target>
+            </segment>
+        </unit>
+        <unit id="editor.widgetCaptcha">
+            <segment state="final">
+                <source>Spam protection appears here</source>
+                <target>Hier erscheint der Spamschutz</target>
+            </segment>
+        </unit>
+        <unit id="editor.widgetFile">
+            <segment state="final">
+                <source>Choose file</source>
+                <target>Datei auswählen</target>
+            </segment>
+        </unit>
+        <unit id="editor.views">
+            <segment state="final">
+                <source>How the form is shown</source>
+                <target>Wie das Formular gezeigt wird</target>
+            </segment>
+        </unit>
+        <unit id="editor.viewSketch">
+            <segment state="final">
+                <source>Sketch</source>
+                <target>Skizze</target>
+            </segment>
+        </unit>
+        <unit id="editor.viewPreview">
+            <segment state="final">
+                <source>Preview</source>
+                <target>Vorschau</target>
+            </segment>
+        </unit>
+        <unit id="editor.previewTitle">
+            <segment state="final">
+                <source>The form as visitors see it</source>
+                <target>Das Formular, wie Besucherinnen und Besucher es sehen</target>
+            </segment>
+        </unit>
+        <unit id="editor.previewSaved">
+            <segment state="final">
+                <source>The preview shows the saved form. Save to see your changes.</source>
+                <target>Die Vorschau zeigt das gespeicherte Formular. Speichern Sie, um Ihre Änderungen zu sehen.</target>
+            </segment>
+        </unit>
+        <unit id="editor.previewOpen">
+            <segment state="final">
+                <source>Open in a new tab</source>
+                <target>In neuem Tab öffnen</target>
+            </segment>
+        </unit>
+        <unit id="editor.previewNone">
+            <segment state="final">
+                <source>The preview is available once the form is saved.</source>
+                <target>Die Vorschau gibt es, sobald das Formular gespeichert ist.</target>
+            </segment>
+        </unit>
+        <unit id="editor.sketchPage">
+            <segment state="final">
+                <source>Form page {number} of {total}</source>
+                <target>Formularseite {number} von {total}</target>
+            </segment>
+        </unit>
+        <unit id="editor.stepBack">
+            <segment state="final">
+                <source>Back</source>
+                <target>Zurück</target>
+            </segment>
+        </unit>
+        <unit id="editor.stepNext">
+            <segment state="final">
+                <source>Next</source>
+                <target>Weiter</target>
+            </segment>
+        </unit>
+        <unit id="editor.stepsNote">
+            <segment state="final">
+                <source>As steps, Powermail shows one form page at a time, with these buttons under it.</source>
+                <target>In Schritten zeigt Powermail eine Formularseite nach der anderen, mit diesen Schaltflächen darunter.</target>
+            </segment>
+        </unit>
+        <unit id="editor.model">
+            <segment state="final">
+                <source>A form consists of form pages. Visitors see them one below the other, or one at a time when “Do you want to split each page (step by step)?” is switched on in the content element.</source>
+                <target>Ein Formular besteht aus Formularseiten. Besucherinnen und Besucher sehen sie untereinander oder einzeln nacheinander, wenn im Inhaltselement „Mehrschrittformular aktivieren (Schritt für Schritt)“ eingeschaltet ist.</target>
+            </segment>
+        </unit>
+        <unit id="editor.modelAllSteps">
+            <segment state="final">
+                <source>This form is shown as steps everywhere it is used.</source>
+                <target>Dieses Formular wird überall, wo es verwendet wird, in Schritten gezeigt.</target>
+            </segment>
+        </unit>
+        <unit id="editor.modelSomeSteps">
+            <segment state="final">
+                <source>This form is shown as steps on {steps} of the {total} content elements that show it, elsewhere one form page below the other.</source>
+                <target>Dieses Formular wird in {steps} der {total} Inhaltselemente, die es zeigen, in Schritten gezeigt, sonst eine Formularseite unter der anderen.</target>
+            </segment>
+        </unit>
+        <unit id="editor.modelNoSteps">
+            <segment state="final">
+                <source>Wherever this form is used, its form pages are shown one below the other.</source>
+                <target>Überall, wo dieses Formular verwendet wird, stehen seine Formularseiten untereinander.</target>
+            </segment>
+        </unit>
+        <unit id="editor.required">
+            <segment state="final">
+                <source>required</source>
+                <target>Pflichtfeld</target>
+            </segment>
+        </unit>
+        <unit id="editor.hasRule">
+            <segment state="final">
+                <source>shown or hidden by a rule</source>
+                <target>von einer Regel angezeigt oder verborgen</target>
+            </segment>
+        </unit>
+        <unit id="editor.form">
+            <segment state="final">
+                <source>Form</source>
+                <target>Formular</target>
+            </segment>
+        </unit>
+        <unit id="editor.field">
+            <segment state="final">
+                <source>Field</source>
+                <target>Feld</target>
+            </segment>
+        </unit>
+        <unit id="editor.pageSingular">
+            <segment state="final">
+                <source>Form page</source>
+                <target>Formularseite</target>
+            </segment>
+        </unit>
+        <unit id="editor.removePage">
+            <segment state="final">
+                <source>{count, plural, =0 {Remove form page} one {Remove form page and its 1 field} other {Remove form page and its # fields}}</source>
+                <target>{count, plural, =0 {Formularseite entfernen} one {Formularseite und ihr 1 Feld entfernen} other {Formularseite und ihre # Felder entfernen}}</target>
+            </segment>
+        </unit>
+        <unit id="editor.name">
+            <segment state="final">
+                <source>Name</source>
+                <target>Name</target>
+            </segment>
+        </unit>
+        <unit id="editor.label">
+            <segment state="final">
+                <source>Label</source>
+                <target>Bezeichnung</target>
+            </segment>
+        </unit>
+        <unit id="editor.type">
+            <segment state="final">
+                <source>Type</source>
+                <target>Typ</target>
+            </segment>
+        </unit>
+        <unit id="editor.isRequired">
+            <segment state="final">
+                <source>Visitors must fill this in</source>
+                <target>Muss ausgefüllt werden</target>
+            </segment>
+        </unit>
+        <unit id="editor.validation">
+            <segment state="final">
+                <source>Must be</source>
+                <target>Muss sein</target>
+            </segment>
+        </unit>
+        <unit id="editor.anything">
+            <segment state="final">
+                <source>anything</source>
+                <target>beliebig</target>
+            </segment>
+        </unit>
+        <unit id="editor.placeholder">
+            <segment state="final">
+                <source>Placeholder</source>
+                <target>Platzhalter</target>
+            </segment>
+        </unit>
+        <unit id="editor.prefill">
+            <segment state="final">
+                <source>Prefilled with</source>
+                <target>Vorbelegt mit</target>
+            </segment>
+        </unit>
+        <unit id="editor.description">
+            <segment state="final">
+                <source>Help text</source>
+                <target>Hilfetext</target>
+            </segment>
+        </unit>
+        <unit id="editor.options">
+            <segment state="final">
+                <source>Options</source>
+                <target>Optionen</target>
+            </segment>
+        </unit>
+        <unit id="editor.optionLabel">
+            <segment state="final">
+                <source>Shown as</source>
+                <target>Angezeigt als</target>
+            </segment>
+        </unit>
+        <unit id="editor.optionValue">
+            <segment state="final">
+                <source>Saved as</source>
+                <target>Gespeichert als</target>
+            </segment>
+        </unit>
+        <unit id="editor.optionSelected">
+            <segment state="final">
+                <source>Chosen at the start</source>
+                <target>Zu Beginn ausgewählt</target>
+            </segment>
+        </unit>
+        <unit id="editor.addOption">
+            <segment state="final">
+                <source>Add option</source>
+                <target>Option hinzufügen</target>
+            </segment>
+        </unit>
+        <unit id="editor.removeOption">
+            <segment state="final">
+                <source>Remove option</source>
+                <target>Option entfernen</target>
+            </segment>
+        </unit>
+        <unit id="editor.newOption">
+            <segment state="final">
+                <source>New option</source>
+                <target>Neue Option</target>
+            </segment>
+        </unit>
+        <unit id="editor.multiple">
+            <segment state="final">
+                <source>Several can be chosen</source>
+                <target>Mehrere können gewählt werden</target>
+            </segment>
+        </unit>
+        <unit id="editor.text">
+            <segment state="final">
+                <source>Text</source>
+                <target>Text</target>
+            </segment>
+        </unit>
+        <unit id="editor.senderEmail">
+            <segment state="final">
+                <source>This is the visitor’s email address</source>
+                <target>Das ist die E-Mail-Adresse der Besucherin oder des Besuchers</target>
+            </segment>
+        </unit>
+        <unit id="editor.senderName">
+            <segment state="final">
+                <source>This is the visitor’s name</source>
+                <target>Das ist der Name der Besucherin oder des Besuchers</target>
+            </segment>
+        </unit>
+        <unit id="editor.visibility">
+            <segment state="final">
+                <source>Visibility</source>
+                <target>Sichtbarkeit</target>
+            </segment>
+        </unit>
+        <unit id="editor.alwaysShown">
+            <segment state="final">
+                <source>Always shown.</source>
+                <target>Immer angezeigt.</target>
+            </segment>
+        </unit>
+        <unit id="editor.addVisibilityRule">
+            <segment state="final">
+                <source>Show only when …</source>
+                <target>Nur anzeigen, wenn …</target>
+            </segment>
+        </unit>
+        <unit id="editor.advanced">
+            <segment state="final">
+                <source>Advanced</source>
+                <target>Erweitert</target>
+            </segment>
+        </unit>
+        <unit id="editor.marker">
+            <segment state="final">
+                <source>Variable name</source>
+                <target>Variablenname</target>
+            </segment>
+        </unit>
+        <unit id="editor.markerHelp">
+            <segment state="final">
+                <source>Mails and exports know the field by this name. Changing it later changes it there too.</source>
+                <target>Mails und Exporte kennen das Feld unter diesem Namen. Eine spätere Änderung ändert ihn auch dort.</target>
+            </segment>
+        </unit>
+        <unit id="editor.css">
+            <segment state="final">
+                <source>CSS class</source>
+                <target>CSS-Klasse</target>
+            </segment>
+        </unit>
+        <unit id="editor.note">
+            <segment state="final">
+                <source>Note for editors</source>
+                <target>Notiz für Redakteure</target>
+            </segment>
+        </unit>
+        <unit id="editor.remove">
+            <segment state="final">
+                <source>Remove</source>
+                <target>Entfernen</target>
+            </segment>
+        </unit>
+        <unit id="editor.removeFieldWarning">
+            <segment state="final">
+                <source>{count, plural, one {1 rule mentions this field and will need a new answer to read.} other {# rules mention this field and will need a new answer to read.}}</source>
+                <target>{count, plural, one {1 Regel nennt dieses Feld und braucht danach eine neue Antwort, die sie liest.} other {# Regeln nennen dieses Feld und brauchen danach eine neue Antwort, die sie lesen.}}</target>
+            </segment>
+        </unit>
+        <unit id="editor.usedOn">
+            <segment state="final">
+                <source>Used on</source>
+                <target>Verwendet auf</target>
+            </segment>
+        </unit>
+        <unit id="editor.notUsed">
+            <segment state="final">
+                <source>No page of the site shows this form yet.</source>
+                <target>Noch keine Seite der Website zeigt dieses Formular.</target>
+            </segment>
+        </unit>
+        <unit id="editor.openInPageModule">
+            <segment state="final">
+                <source>Open “{title}” in the page module</source>
+                <target>„{title}“ im Seitenmodul öffnen</target>
+            </segment>
+        </unit>
+        <unit id="editor.viewPage">
+            <segment state="final">
+                <source>View “{title}” in the frontend (new tab)</source>
+                <target>„{title}“ im Frontend ansehen (neuer Tab)</target>
+            </segment>
+        </unit>
+        <unit id="editor.languagesOn">
+            <segment state="final">
+                <source>{count, plural, one {Language: {list}} other {Languages: {list}}}</source>
+                <target>{count, plural, one {Sprache: {list}} other {Sprachen: {list}}}</target>
+            </segment>
+        </unit>
+        <unit id="editor.openMails">
+            <segment state="final">
+                <source>Show them in Powermail’s mail list</source>
+                <target>In der Mail-Liste von Powermail zeigen</target>
+            </segment>
+        </unit>
+        <unit id="editor.mails">
+            <segment state="final">
+                <source>{count, plural, one {1 mail received} other {# mails received}}</source>
+                <target>{count, plural, one {1 Mail empfangen} other {# Mails empfangen}}</target>
+            </segment>
+        </unit>
+        <unit id="editor.nothingSelected">
+            <segment state="final">
+                <source>Select a field or a form page to change it.</source>
+                <target>Wählen Sie ein Feld oder eine Formularseite, um es zu ändern.</target>
+            </segment>
+        </unit>
+        <unit id="editor.deliveryIntro">
+            <segment state="final">
+                <source>Sender and receiver come from the site’s mail defaults unless the content element that shows this form sets its own.</source>
+                <target>Absender und Empfänger kommen aus den Mail-Vorgaben der Site, außer das Inhaltselement, das dieses Formular zeigt, setzt eigene.</target>
+            </segment>
+        </unit>
+        <unit id="editor.routing">
+            <segment state="final">
+                <source>Let Jev choose the receiver</source>
+                <target>Jev den Empfänger wählen lassen</target>
+            </segment>
+        </unit>
+        <unit id="editor.routingOff">
+            <segment state="final">
+                <source>Off: the form’s own receiver gets every mail</source>
+                <target>Aus: Der Empfänger des Formulars bekommt jede Mail</target>
+            </segment>
+        </unit>
+        <unit id="editor.routingDecision">
+            <segment state="final">
+                <source>Decision</source>
+                <target>Entscheidung</target>
+            </segment>
+        </unit>
+        <unit id="editor.routingQuestion">
+            <segment state="final">
+                <source>Deciding question</source>
+                <target>Entscheidende Frage</target>
+            </segment>
+        </unit>
+        <unit id="editor.routingNote">
+            <segment state="final">
+                <source>Below the decision’s confidence threshold the form’s own receiver is used.</source>
+                <target>Unter der Konfidenzschwelle der Entscheidung wird der eigene Empfänger des Formulars verwendet.</target>
+            </segment>
+        </unit>
+        <unit id="editor.routingOpen">
+            <segment state="final">
+                <source>Open this decision</source>
+                <target>Diese Entscheidung öffnen</target>
+            </segment>
+        </unit>
+        <unit id="editor.jevTitle">
+            <segment state="final">
+                <source>What this form asks Jev</source>
+                <target>Was dieses Formular Jev fragt</target>
+            </segment>
+        </unit>
+        <unit id="editor.jevIntro">
+            <segment state="final">
+                <source>A decision is a set of questions Jev answers about what a visitor wrote. Rules and the choice of receiver can ask any of them.</source>
+                <target>Eine Entscheidung ist eine Reihe von Fragen, die Jev zu dem beantwortet, was jemand geschrieben hat. Regeln und die Wahl des Empfängers können jede davon fragen.</target>
+            </segment>
+        </unit>
+        <unit id="editor.jevNone">
+            <segment state="final">
+                <source>Nothing yet. Choose one of Jev’s questions as the condition of a rule to use a decision.</source>
+                <target>Noch nichts. Wählen Sie eine Frage von Jev als Bedingung einer Regel, um eine Entscheidung zu verwenden.</target>
+            </segment>
+        </unit>
+        <unit id="editor.jevRules">
+            <segment state="final">
+                <source>{count, plural, one {1 rule} other {# rules}}</source>
+                <target>{count, plural, one {1 Regel} other {# Regeln}}</target>
+            </segment>
+        </unit>
+        <unit id="editor.jevRouting">
+            <segment state="final">
+                <source>chooses the receiver</source>
+                <target>wählt den Empfänger</target>
+            </segment>
+        </unit>
+        <unit id="editor.jevMissing">
+            <segment state="final">
+                <source>Decision {uid}, which no longer exists</source>
+                <target>Entscheidung {uid}, die es nicht mehr gibt</target>
+            </segment>
+        </unit>
+        <unit id="editor.jevNew">
+            <segment state="final">
+                <source>New decision</source>
+                <target>Neue Entscheidung</target>
+            </segment>
+        </unit>
+        <unit id="editor.jevAll">
+            <segment state="final">
+                <source>All decisions</source>
+                <target>Alle Entscheidungen</target>
+            </segment>
+        </unit>
+        <unit id="editor.emptyPage">
+            <segment state="final">
+                <source>This form page has no fields yet.</source>
+                <target>Diese Formularseite hat noch keine Felder.</target>
+            </segment>
+        </unit>
+        <unit id="logic.title">
+            <segment state="final">
+                <source>Logic</source>
+                <target>Logik</target>
+            </segment>
+        </unit>
+        <unit id="logic.intro">
+            <segment state="final">
+                <source>Show or hide fields and form pages depending on what a visitor answers.</source>
+                <target>Felder und Formularseiten abhängig von den Antworten anzeigen oder verbergen.</target>
+            </segment>
+        </unit>
+        <unit id="logic.empty">
+            <segment state="final">
+                <source>This form has no rules yet. Every field is always shown.</source>
+                <target>Dieses Formular hat noch keine Regeln. Jedes Feld wird immer angezeigt.</target>
+            </segment>
+        </unit>
+        <unit id="logic.addRule">
+            <segment state="final">
+                <source>Add rule</source>
+                <target>Regel hinzufügen</target>
+            </segment>
+        </unit>
+        <unit id="logic.addCondition">
+            <segment state="final">
+                <source>Add condition</source>
+                <target>Bedingung hinzufügen</target>
+            </segment>
+        </unit>
+        <unit id="logic.removeRule">
+            <segment state="final">
+                <source>Remove rule</source>
+                <target>Regel entfernen</target>
+            </segment>
+        </unit>
+        <unit id="logic.removeCondition">
+            <segment state="final">
+                <source>Remove condition</source>
+                <target>Bedingung entfernen</target>
+            </segment>
+        </unit>
+        <unit id="logic.action">
+            <segment state="final">
+                <source>What the rule does</source>
+                <target>Was die Regel tut</target>
+            </segment>
+        </unit>
+        <unit id="logic.target">
+            <segment state="final">
+                <source>What it shows or hides</source>
+                <target>Was sie anzeigt oder verbirgt</target>
+            </segment>
+        </unit>
+        <unit id="logic.source">
+            <segment state="final">
+                <source>Which answer it reads</source>
+                <target>Welche Antwort sie liest</target>
+            </segment>
+        </unit>
+        <unit id="logic.operator">
+            <segment state="final">
+                <source>How it compares</source>
+                <target>Wie sie vergleicht</target>
+            </segment>
+        </unit>
+        <unit id="logic.value">
+            <segment state="final">
+                <source>Compared with</source>
+                <target>Verglichen mit</target>
+            </segment>
+        </unit>
+        <unit id="logic.join">
+            <segment state="final">
+                <source>How the conditions combine</source>
+                <target>Wie die Bedingungen zusammenwirken</target>
+            </segment>
+        </unit>
+        <unit id="logic.pages">
+            <segment state="final">
+                <source>Form pages</source>
+                <target>Formularseiten</target>
+            </segment>
+        </unit>
+        <unit id="logic.choose">
+            <segment state="final">
+                <source>Choose …</source>
+                <target>Auswählen …</target>
+            </segment>
+        </unit>
+        <unit id="logic.problems.rule.target.missing">
+            <segment state="final">
+                <source>The field or form page this rule acts on no longer exists. Choose another one or remove the rule.</source>
+                <target>Das Feld oder die Formularseite, auf die diese Regel wirkt, gibt es nicht mehr. Wählen Sie etwas anderes oder entfernen Sie die Regel.</target>
+            </segment>
+        </unit>
+        <unit id="logic.problems.rule.source.missing">
+            <segment state="final">
+                <source>This condition reads an answer that no longer exists.</source>
+                <target>Diese Bedingung liest eine Antwort, die es nicht mehr gibt.</target>
+            </segment>
+        </unit>
+        <unit id="logic.problems.rule.value.missing">
+            <segment state="final">
+                <source>This condition needs something to compare with.</source>
+                <target>Diese Bedingung braucht etwas zum Vergleichen.</target>
+            </segment>
+        </unit>
+        <unit id="logic.problems.rule.self">
+            <segment state="final">
+                <source>A rule cannot read the field it shows or hides.</source>
+                <target>Eine Regel kann nicht das Feld lesen, das sie anzeigt oder verbirgt.</target>
+            </segment>
+        </unit>
+        <unit id="logic.problems.rule.later">
+            <segment state="final">
+                <source>This answer is on a later form page. Visitors have not given it yet when the rule runs.</source>
+                <target>Diese Antwort steht auf einer späteren Formularseite. Wenn die Regel läuft, ist sie noch nicht gegeben.</target>
+            </segment>
+        </unit>
+        <unit id="logic.problems.rule.conflict">
+            <segment state="final">
+                <source>Another rule does the opposite with the same field. Which of the two wins is not predictable.</source>
+                <target>Eine andere Regel tut mit demselben Feld das Gegenteil. Welche gewinnt, ist nicht vorhersehbar.</target>
+            </segment>
+        </unit>
+        <unit id="logic.problems.rule.cycle">
+            <segment state="final">
+                <source>These rules depend on each other in a circle.</source>
+                <target>Diese Regeln hängen im Kreis voneinander ab.</target>
+            </segment>
+        </unit>
+        <unit id="logic.problems.jev.unavailable">
+            <segment state="final">
+                <source>This condition asks Jev, and Jev is not installed.</source>
+                <target>Diese Bedingung fragt Jev, und Jev ist nicht installiert.</target>
+            </segment>
+        </unit>
+        <unit id="words.show">
+            <segment state="final">
+                <source>Show</source>
+                <target>Zeige</target>
+            </segment>
+        </unit>
+        <unit id="words.hide">
+            <segment state="final">
+                <source>Hide</source>
+                <target>Verberge</target>
+            </segment>
+        </unit>
+        <unit id="words.page">
+            <segment state="final">
+                <source>form page</source>
+                <target>Formularseite</target>
+            </segment>
+        </unit>
+        <unit id="words.when">
+            <segment state="final">
+                <source>when</source>
+                <target>wenn</target>
+            </segment>
+        </unit>
+        <unit id="words.all">
+            <segment state="final">
+                <source>and</source>
+                <target>und</target>
+            </segment>
+        </unit>
+        <unit id="words.any">
+            <segment state="final">
+                <source>or</source>
+                <target>oder</target>
+            </segment>
+        </unit>
+        <unit id="words.always">
+            <segment state="final">
+                <source>always</source>
+                <target>immer</target>
+            </segment>
+        </unit>
+        <unit id="words.jev">
+            <segment state="final">
+                <source>Jev</source>
+                <target>Jev</target>
+            </segment>
+        </unit>
+        <unit id="words.deletedField">
+            <segment state="final">
+                <source>a deleted field</source>
+                <target>ein gelöschtes Feld</target>
+            </segment>
+        </unit>
+        <unit id="words.deletedPage">
+            <segment state="final">
+                <source>a deleted form page</source>
+                <target>eine gelöschte Formularseite</target>
+            </segment>
+        </unit>
+        <unit id="words.noValue">
+            <segment state="final">
+                <source>…</source>
+                <target>…</target>
+            </segment>
+        </unit>
+        <unit id="words.operators.isSet">
+            <segment state="final">
+                <source>is filled in</source>
+                <target>ausgefüllt ist</target>
+            </segment>
+        </unit>
+        <unit id="words.operators.isNotSet">
+            <segment state="final">
+                <source>is empty</source>
+                <target>leer ist</target>
+            </segment>
+        </unit>
+        <unit id="words.operators.contains">
+            <segment state="final">
+                <source>contains</source>
+                <target>enthält</target>
+            </segment>
+        </unit>
+        <unit id="words.operators.containsNot">
+            <segment state="final">
+                <source>does not contain</source>
+                <target>nicht enthält</target>
+            </segment>
+        </unit>
+        <unit id="words.operators.is">
+            <segment state="final">
+                <source>is</source>
+                <target>gleich</target>
+            </segment>
+        </unit>
+        <unit id="words.operators.isNot">
+            <segment state="final">
+                <source>is not</source>
+                <target>ungleich</target>
+            </segment>
+        </unit>
+        <unit id="words.operators.greaterThan">
+            <segment state="final">
+                <source>is greater than</source>
+                <target>größer als</target>
+            </segment>
+        </unit>
+        <unit id="words.operators.lessThan">
+            <segment state="final">
+                <source>is less than</source>
+                <target>kleiner als</target>
+            </segment>
+        </unit>
+        <unit id="words.operators.containsField">
+            <segment state="final">
+                <source>contains the value of</source>
+                <target>den Wert enthält von</target>
+            </segment>
+        </unit>
+        <unit id="words.operators.containsFieldNot">
+            <segment state="final">
+                <source>does not contain the value of</source>
+                <target>den Wert nicht enthält von</target>
+            </segment>
+        </unit>
+        <unit id="words.operators.jevChoiceIs">
+            <segment state="final">
+                <source>is answered with</source>
+                <target>beantwortet wird mit</target>
+            </segment>
+        </unit>
+        <unit id="words.operators.jevChoiceIsNot">
+            <segment state="final">
+                <source>is not answered with</source>
+                <target>nicht beantwortet wird mit</target>
+            </segment>
+        </unit>
+        <unit id="words.operators.jevScoreAtLeast">
+            <segment state="final">
+                <source>scores at least</source>
+                <target>mindestens erreicht</target>
+            </segment>
+        </unit>
+        <unit id="words.operators.jevScoreBelow">
+            <segment state="final">
+                <source>scores below</source>
+                <target>weniger erreicht als</target>
+            </segment>
+        </unit>
+        <unit id="words.operators.jevLikelihoodAbove">
+            <segment state="final">
+                <source>likelihood is at least</source>
+                <target>mit einer Wahrscheinlichkeit von mindestens</target>
+            </segment>
+        </unit>
+        <unit id="words.operators.jevLikelihoodBelow">
+            <segment state="final">
+                <source>likelihood is below</source>
+                <target>mit einer Wahrscheinlichkeit unter</target>
+            </segment>
+        </unit>
+        <unit id="settings.title">
+            <segment state="final">
+                <source>Settings</source>
+                <target>Einstellungen</target>
+            </segment>
+        </unit>
+        <unit id="settings.heading">
+            <segment state="final">
+                <source>Settings of {site}</source>
+                <target>Einstellungen von {site}</target>
+            </segment>
+        </unit>
+        <unit id="settings.intro">
+            <segment state="final">
+                <source>What every form of this site starts from. The content element that shows a form can still set its own sender and receiver.</source>
+                <target>Womit jedes Formular dieser Site beginnt. Das Inhaltselement, das ein Formular zeigt, kann weiterhin eigene Absender und Empfänger setzen.</target>
+            </segment>
+        </unit>
+        <unit id="settings.mail">
+            <segment state="final">
+                <source>Mail</source>
+                <target>Mail</target>
+            </segment>
+        </unit>
+        <unit id="settings.senderName">
+            <segment state="final">
+                <source>Sender name</source>
+                <target>Absendername</target>
+            </segment>
+        </unit>
+        <unit id="settings.senderEmail">
+            <segment state="final">
+                <source>Sender address</source>
+                <target>Absenderadresse</target>
+            </segment>
+        </unit>
+        <unit id="settings.senderHelp">
+            <segment state="final">
+                <source>Mails to visitors come from this address.</source>
+                <target>Mails an Besucherinnen und Besucher kommen von dieser Adresse.</target>
+            </segment>
+        </unit>
+        <unit id="settings.receiverEmail">
+            <segment state="final">
+                <source>Receiver address</source>
+                <target>Empfängeradresse</target>
+            </segment>
+        </unit>
+        <unit id="settings.receiverHelp">
+            <segment state="final">
+                <source>Where a submitted form is sent unless the form or Jev says otherwise.</source>
+                <target>Wohin ein abgeschicktes Formular geht, außer das Formular oder Jev bestimmt etwas anderes.</target>
+            </segment>
+        </unit>
+        <unit id="settings.receiverSubject">
+            <segment state="final">
+                <source>Subject</source>
+                <target>Betreff</target>
+            </segment>
+        </unit>
+        <unit id="settings.storage">
+            <segment state="final">
+                <source>Where things are kept</source>
+                <target>Wo etwas gespeichert wird</target>
+            </segment>
+        </unit>
+        <unit id="settings.storagePid">
+            <segment state="final">
+                <source>Folder for forms</source>
+                <target>Ordner für Formulare</target>
+            </segment>
+        </unit>
+        <unit id="settings.storageHelp">
+            <segment state="final">
+                <source>New forms are created here. Forms stored elsewhere stay where they are and stay listed.</source>
+                <target>Neue Formulare werden hier angelegt. Formulare an anderen Orten bleiben, wo sie sind, und werden weiter aufgelistet.</target>
+            </segment>
+        </unit>
+        <unit id="settings.mailStoragePid">
+            <segment state="final">
+                <source>Folder for received mails</source>
+                <target>Ordner für empfangene Mails</target>
+            </segment>
+        </unit>
+        <unit id="settings.mailStorageHelp">
+            <segment state="final">
+                <source>Empty: the page of the site that shows the form.</source>
+                <target>Leer: die Seite der Website, die das Formular zeigt.</target>
+            </segment>
+        </unit>
+        <unit id="settings.confirmationPage">
+            <segment state="final">
+                <source>Page of the site shown after sending</source>
+                <target>Seite der Website nach dem Absenden</target>
+            </segment>
+        </unit>
+        <unit id="settings.confirmationHelp">
+            <segment state="final">
+                <source>Empty: the form shows its own thank-you text.</source>
+                <target>Leer: Das Formular zeigt seinen eigenen Dankestext.</target>
+            </segment>
+        </unit>
+        <unit id="settings.newForms">
+            <segment state="final">
+                <source>New forms</source>
+                <target>Neue Formulare</target>
+            </segment>
+        </unit>
+        <unit id="settings.spamProtection">
+            <segment state="final">
+                <source>Start with spam protection</source>
+                <target>Mit Spamschutz beginnen</target>
+            </segment>
+        </unit>
+        <unit id="settings.privacyCheckbox">
+            <segment state="final">
+                <source>Start with a privacy checkbox</source>
+                <target>Mit Datenschutz-Checkbox beginnen</target>
+            </segment>
+        </unit>
+        <unit id="settings.privacyPage">
+            <segment state="final">
+                <source>Privacy page</source>
+                <target>Datenschutzseite</target>
+            </segment>
+        </unit>
+        <unit id="settings.pageId">
+            <segment state="final">
+                <source>Page id</source>
+                <target>Seiten-ID</target>
+            </segment>
+        </unit>
+        <unit id="settings.unknownPage">
+            <segment state="final">
+                <source>No page with this id.</source>
+                <target>Keine Seite mit dieser ID.</target>
+            </segment>
+        </unit>
+        <unit id="settings.save">
+            <segment state="final">
+                <source>Save settings</source>
+                <target>Einstellungen speichern</target>
+            </segment>
+        </unit>
+        <unit id="settings.saved">
+            <segment state="final">
+                <source>Saved</source>
+                <target>Gespeichert</target>
+            </segment>
+        </unit>
+        <unit id="settings.unsaved">
+            <segment state="final">
+                <source>Unsaved changes</source>
+                <target>Ungespeicherte Änderungen</target>
+            </segment>
+        </unit>
+        <unit id="settings.invalid">
+            <segment state="final">
+                <source>Please correct the marked fields.</source>
+                <target>Bitte korrigieren Sie die markierten Felder.</target>
+            </segment>
+        </unit>
+        <unit id="settings.readonly">
+            <segment state="final">
+                <source>Only administrators can change these settings.</source>
+                <target>Nur Administratorinnen und Administratoren können diese Einstellungen ändern.</target>
+            </segment>
+        </unit>
+    </file>
+</xliff>

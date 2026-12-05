@@ -17,6 +17,7 @@
 
 import { html, LitElement, nothing } from 'lit';
 import { isAddress } from './settings.js';
+import { icu, localize } from './i18n.js';
 import { mailDefaults, missingDefaults } from './overview-state.js';
 
 export const LABELS = {
@@ -37,12 +38,12 @@ export const LABELS = {
   receiverSubject: 'Subject',
   invalidAddress: 'Enter an address like name@example.org.',
   missingSender: 'No sender address is set. Forms cannot send mail to visitors until an administrator sets one.',
-  missingReceiver: 'No receiver address is set. Forms whose page names no receiver cannot deliver what visitors send until an administrator sets one.',
+  missingReceiver: 'No receiver address is set. Forms whose content element names no receiver cannot deliver what visitors send until an administrator sets one.',
   askAdmin: 'Ask an administrator.',
   // For administrators, who have the button next to it: what is wrong, and what to do.
   missingSenderAdmin: 'No sender address is set. Forms cannot send mail to visitors.',
-  missingReceiverAdmin: 'No receiver address is set. Forms whose page names no receiver cannot deliver what visitors send.',
-  setIt: count => (count === 1 ? 'Set it here.' : 'Set them here.'),
+  missingReceiverAdmin: 'No receiver address is set. Forms whose content element names no receiver cannot deliver what visitors send.',
+  setIt: icu('{count, plural, one {Set it here.} other {Set them here.}}', 'count'),
   scope: 'For every form that does not set its own.',
 };
 
@@ -72,7 +73,7 @@ export class PowermailStudioMailDefaults extends LitElement {
   constructor() {
     super();
     this.defaults = null;
-    this.labels = LABELS;
+    this.labels = localize(LABELS, 'defaults');
     this.editable = false;
     this.editing = false;
     this.draft = null;

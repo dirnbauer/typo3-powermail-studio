@@ -7,7 +7,7 @@ namespace Webconsulting\PowermailStudio\Backend;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\SiteFinder;
-use Webconsulting\PowermailStudio\Configuration\Settings;
+use Webconsulting\PowermailStudio\Configuration\SiteSettingsReader;
 use Webconsulting\PowermailStudio\Support\Cast;
 
 /**
@@ -21,6 +21,7 @@ class SiteSelection
     public function __construct(
         private readonly SiteFinder $siteFinder,
         private readonly Access $access,
+        private readonly SiteSettingsReader $settingsReader,
     ) {}
 
     /**
@@ -34,7 +35,7 @@ class SiteSelection
         }
         $sites = [];
         foreach ($this->siteFinder->getAllSites() as $site) {
-            $settings = Settings::fromSite($site);
+            $settings = $this->settingsReader->forSite($site);
             if (!$settings->setActive && $settings->storagePid <= 0) {
                 continue;
             }

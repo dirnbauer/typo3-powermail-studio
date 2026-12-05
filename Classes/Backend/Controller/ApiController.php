@@ -15,6 +15,7 @@ use Webconsulting\PowermailStudio\Backend\SiteSelection;
 use Webconsulting\PowermailStudio\Configuration\Settings;
 use Webconsulting\PowermailStudio\Configuration\SettingsFile;
 use Webconsulting\PowermailStudio\Configuration\SettingsValidator;
+use Webconsulting\PowermailStudio\Configuration\SiteSettingsReader;
 use Webconsulting\PowermailStudio\Domain\FormReader;
 use Webconsulting\PowermailStudio\Domain\FormRepository;
 use Webconsulting\PowermailStudio\Domain\FormValidator;
@@ -47,8 +48,10 @@ final readonly class ApiController
         private FormRepository $forms,
         private SettingsValidator $settingsValidator,
         private SettingsFile $settingsFile,
+        private SiteSettingsReader $settingsReader,
     ) {
         $this->templates->setLabels(fn(string $key): string => $this->labels->get($key) === $key ? '' : $this->labels->get($key));
+        $this->templates->setGerman($this->labels->languageCode() === 'de');
     }
 
     public function listAction(ServerRequestInterface $request): ResponseInterface
@@ -58,7 +61,7 @@ final readonly class ApiController
             return $this->error(404, 'site.notFound', $this->labels->get('api.error.noSite'), 'site');
         }
         $this->sites->remember($site);
-        $settings = Settings::fromSite($site);
+        $settings = $this->settingsReader->forSite($site);
         $live = $this->access->isLive();
         $mayWrite = $live && $settings->storagePid > 0 && $this->access->canWriteIn($settings->storagePid);
 
@@ -161,7 +164,7 @@ final readonly class ApiController
         if (!$this->access->isLive()) {
             return $this->error(403, 'liveOnly', $this->labels->get('api.error.liveOnly'));
         }
-        $settings = Settings::fromSite($site);
+        $settings = $this->settingsReader->forSite($site);
         if ($settings->storagePid <= 0) {
             return $this->error(400, 'noStorage', $this->labels->get('api.error.noStorage'), 'site');
         }

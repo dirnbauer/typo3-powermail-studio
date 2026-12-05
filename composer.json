@@ -1,19 +1,35 @@
 {
     "name": "webconsulting/powermail-studio",
-    "description": "Powermail Studio: a backend module for editors to create and manage Powermail forms, their conditions (powermail_cond) and Jev routing (webcon_jev).",
+    "description": "Powermail Studio - A backend module for editors to create and manage Powermail forms, their conditions (powermail_cond) and Jev routing (webcon_jev).",
+    "license": "GPL-2.0-or-later",
+    "type": "typo3-cms-extension",
     "keywords": [
         "TYPO3 CMS",
         "powermail",
         "forms",
         "conditions"
     ],
-    "type": "typo3-cms-extension",
-    "license": "GPL-2.0-or-later",
+    "homepage": "https://github.com/dirnbauer/typo3-powermail-studio",
     "authors": [
         {
             "name": "Kurt Dirnbauer",
             "homepage": "https://webconsulting.at",
             "role": "Developer"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/dirnbauer/typo3-powermail-studio/issues",
+        "source": "https://github.com/dirnbauer/typo3-powermail-studio"
+    },
+    "repositories": [
+        {
+            "name": "in2code",
+            "type": "composer",
+            "url": "https://in2code.repo.packagist.com/webconsulting/",
+            "only": [
+                "in2code/powermail",
+                "in2code/powermail_cond"
+            ]
         }
     ],
     "require": {
@@ -33,8 +49,8 @@
     },
     "suggest": {
         "in2code/powermail_cond": "Rules: show or hide fields and pages depending on the answers (the Logic view)",
-        "webconsulting/webcon-jev": "Jev as a rule source and routing of submissions by a Jev decision",
-        "webconsulting/desiderio": "Six ready-made form templates for new forms"
+        "webconsulting/desiderio": "Six ready-made form templates for new forms",
+        "webconsulting/webcon-jev": "Jev as a rule source and routing of submissions by a Jev decision"
     },
     "autoload": {
         "psr-4": {
@@ -51,15 +67,33 @@
             "typo3/class-alias-loader": true,
             "typo3/cms-composer-installers": true
         },
-        "sort-packages": true
+        "bin-dir": ".Build/bin",
+        "sort-packages": true,
+        "vendor-dir": ".Build/vendor"
     },
     "extra": {
         "typo3/cms": {
-            "extension-key": "powermail_studio",
-            "version": "0.1.0",
             "Package": {
                 "providesPackages": {}
-            }
+            },
+            "extension-key": "powermail_studio",
+            "version": "0.1.0",
+            "web-dir": ".Build/Web"
         }
+    },
+    "scripts": {
+        "ci": [
+            "@ci:lint",
+            "@ci:phpstan",
+            "@ci:tests:unit",
+            "@ci:tests:javascript"
+        ],
+        "ci:lint": [
+            "find Classes Configuration Tests Build -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null"
+        ],
+        "ci:phpstan": ".Build/bin/phpstan analyse -c Build/phpstan/standalone.neon --no-progress --memory-limit=1G",
+        "ci:tests:unit": ".Build/bin/phpunit -c Build/phpunit/UnitTests.xml",
+        "ci:tests:functional": ".Build/bin/phpunit -c Build/phpunit/FunctionalTests.xml",
+        "ci:tests:javascript": "node --test Tests/JavaScript/"
     }
 }

@@ -1,0 +1,11 @@
+.. This file is included by every document of this manual. Put global
+   replacements and role definitions here, nothing else.
+
+.. |extension-key| replace:: ``powermail_studio``
+.. |composer-name| replace:: ``webconsulting/powermail-studio``
+
+.. role:: php(code)
+   :language: php
+
+.. role:: typoscript(code)
+   :language: typoscript

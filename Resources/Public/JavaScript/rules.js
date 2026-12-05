@@ -237,14 +237,14 @@ export function removeWhen(document, ruleId, whenId) {
 export const WORDS = {
   show: 'Show',
   hide: 'Hide',
-  page: 'page',
+  page: 'form page',
   when: 'when',
   all: 'and',
   any: 'or',
   always: 'always',
   jev: 'Jev',
   deletedField: 'a deleted field',
-  deletedPage: 'a deleted page',
+  deletedPage: 'a deleted form page',
   noValue: '…',
   operators: {
     isSet: 'is filled in',

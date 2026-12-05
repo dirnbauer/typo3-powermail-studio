@@ -81,7 +81,7 @@
   const state = document.querySelector('#state');
   const show = (view, form = 0) => {
     const app = document.createElement('powermail-studio-app');
-    Object.assign(app, { view, form, site: 'desiderio', api, links: { overview: '#overview', edit: '#edit-__FORM__', page: '#page-__PAGE__' } });
+    Object.assign(app, { view, form, site: 'desiderio', api, links: { overview: '#overview', edit: '#edit-__FORM__', page: '#page-__PAGE__', mails: '#mails-__PID__-__FORM__' } });
     app.addEventListener('navigate', event => { event.preventDefault(); state.textContent = `navigate ${event.detail.link} ${event.detail.form ?? ''}`.trim(); show(event.detail.link === 'edit' ? 'editor' : 'overview', event.detail.form ?? 0); });
     mount.replaceChildren(app);
     window.harnessApp = app;

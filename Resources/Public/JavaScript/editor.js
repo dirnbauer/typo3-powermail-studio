@@ -23,6 +23,7 @@ import * as doc from './document.js';
 import * as rules from './rules.js';
 import './logic.js';
 import './mail-defaults.js';
+import { icu, localize } from './i18n.js';
 
 export const LABELS = {
   tabs: { build: 'Build', logic: 'Logic', delivery: 'Delivery' },
@@ -31,16 +32,21 @@ export const LABELS = {
   save: 'Save',
   saved: 'Saved',
   unsaved: 'Unsaved changes',
-  problems: count => (count === 1 ? '1 problem' : `${count} problems`),
-  outline: 'Pages and fields',
-  addPage: 'Add page',
+  problems: icu('{count, plural, one {1 problem} other {# problems}}', 'count'),
+  outline: 'Form pages and fields',
+  addPage: 'Add form page',
+  addPageHelp: 'A new section of the form with its own heading.',
   addField: 'Add field',
-  newPage: 'New page',
-  move: name => `Move ${name}`,
+  newPage: 'New form page',
+  formPage: icu('Form page {number}', 'number'),
+  fieldCount: icu('{count, plural, one {1 field} other {# fields}}', 'count'),
+  movePage: icu('Move form page {number}', 'number'),
+  movedPage: icu('Form page {position} of {total}', 'position', 'total'),
+  move: icu('Move {name}', 'name'),
   moving: 'Moving. Use the arrow keys, Space to drop, Escape to cancel.',
-  moved: (name, position, total, page) => `${name}, position ${position} of ${total} on ${page}`,
-  dropped: name => `${name} dropped`,
-  cancelled: name => `Move of ${name} cancelled`,
+  moved: icu('{name}, position {position} of {total} on form page “{page}”', 'name', 'position', 'total', 'page'),
+  dropped: icu('{name} dropped', 'name'),
+  cancelled: icu('Move of {name} cancelled', 'name'),
   sketch: 'Sketch of the form. Select a field to change it.',
   widgetCaptcha: 'Spam protection appears here',
   widgetFile: 'Choose file',
@@ -51,12 +57,21 @@ export const LABELS = {
   previewSaved: 'The preview shows the saved form. Save to see your changes.',
   previewOpen: 'Open in a new tab',
   previewNone: 'The preview is available once the form is saved.',
-  page: (number, total) => `Page ${number} of ${total}`,
+  sketchPage: icu('Form page {number} of {total}', 'number', 'total'),
+  stepBack: 'Back',
+  stepNext: 'Next',
+  stepsNote: 'As steps, Powermail shows one form page at a time, with these buttons under it.',
+  // Powermail's option in the words its FlexForm shows (English: locallang_db.xlf, German: the language pack).
+  model: 'A form consists of form pages. Visitors see them one below the other, or one at a time when “Do you want to split each page (step by step)?” is switched on in the content element.',
+  modelAllSteps: 'This form is shown as steps everywhere it is used.',
+  modelSomeSteps: icu('This form is shown as steps on {steps} of the {total} content elements that show it, elsewhere one form page below the other.', 'steps', 'total'),
+  modelNoSteps: 'Wherever this form is used, its form pages are shown one below the other.',
   required: 'required',
   hasRule: 'shown or hidden by a rule',
   form: 'Form',
   field: 'Field',
-  pageSingular: 'Page',
+  pageSingular: 'Form page',
+  removePage: icu('{count, plural, =0 {Remove form page} one {Remove form page and its 1 field} other {Remove form page and its # fields}}', 'count'),
   name: 'Name',
   label: 'Label',
   type: 'Type',
@@ -86,13 +101,16 @@ export const LABELS = {
   css: 'CSS class',
   note: 'Note for editors',
   remove: 'Remove',
-  removeFieldWarning: count => (count === 1 ? '1 rule mentions this field and will need a new answer to read.' : `${count} rules mention this field and will need a new answer to read.`),
+  removeFieldWarning: icu('{count, plural, one {1 rule mentions this field and will need a new answer to read.} other {# rules mention this field and will need a new answer to read.}}', 'count'),
   usedOn: 'Used on',
-  notUsed: 'No page uses this form yet.',
-  pageCount: count => `${count} pages`,
-  mails: count => (count === 1 ? '1 mail received' : `${count} mails received`),
-  nothingSelected: 'Select a field or a page to change it.',
-  deliveryIntro: 'Sender and receiver come from the site’s mail defaults unless a page that shows this form sets its own.',
+  notUsed: 'No page of the site shows this form yet.',
+  openInPageModule: icu('Open “{title}” in the page module', 'title'),
+  viewPage: icu('View “{title}” in the frontend (new tab)', 'title'),
+  languagesOn: icu('{count, plural, one {Language: {list}} other {Languages: {list}}}', 'count', 'list'),
+  openMails: 'Show them in Powermail’s mail list',
+  mails: icu('{count, plural, one {1 mail received} other {# mails received}}', 'count'),
+  nothingSelected: 'Select a field or a form page to change it.',
+  deliveryIntro: 'Sender and receiver come from the site’s mail defaults unless the content element that shows this form sets its own.',
   routing: 'Let Jev choose the receiver',
   routingOff: 'Off: the form’s own receiver gets every mail',
   routingDecision: 'Decision',
@@ -102,14 +120,12 @@ export const LABELS = {
   jevTitle: 'What this form asks Jev',
   jevIntro: 'A decision is a set of questions Jev answers about what a visitor wrote. Rules and the choice of receiver can ask any of them.',
   jevNone: 'Nothing yet. Choose one of Jev’s questions as the condition of a rule to use a decision.',
-  jevUse: entry => [
-    entry.rules === 0 ? '' : entry.rules === 1 ? '1 rule' : `${entry.rules} rules`,
-    entry.routing ? 'chooses the receiver' : '',
-  ].filter(part => part !== '').join(', '),
-  jevMissing: uid => `Decision ${uid}, which no longer exists`,
+  jevRules: icu('{count, plural, one {1 rule} other {# rules}}', 'count'),
+  jevRouting: 'chooses the receiver',
+  jevMissing: icu('Decision {uid}, which no longer exists', 'uid'),
   jevNew: 'New decision',
   jevAll: 'All decisions',
-  emptyPage: 'This page has no fields yet.',
+  emptyPage: 'This form page has no fields yet.',
 };
 
 /** Field types an editor adds most, first; the rest follow in the server's order. */
@@ -127,6 +143,7 @@ export class PowermailStudioEditor extends LitElement {
     tab: { state: true },
     selection: { state: true },
     grabbed: { state: true },
+    grabbedPage: { state: true },
     announcement: { state: true },
     adding: { state: true },
     view: { state: true },
@@ -136,14 +153,16 @@ export class PowermailStudioEditor extends LitElement {
     super();
     this.document = null;
     this.draft = null;
-    this.labels = LABELS;
-    this.words = rules.WORDS;
+    this.labels = localize(LABELS, 'editor');
+    this.words = localize(rules.WORDS, 'words');
     this.saving = false;
     this.external = false; // true: Save, Undo and Redo are the DocHeader's (the module), not the element's own
     this.links = {}; // where the module can send people: `jevDecisions`, `jevDecision` (with __DECISION__) when they may go there
     this.tab = 'build';
     this.selection = null; // { kind: 'field' | 'page', id }
     this.grabbed = null; // { id, before } while a field is being moved by keyboard
+    this.grabbedPage = null; // the same for a form page
+    this.draggedPage = null;
     this.announcement = '';
     this.adding = null; // page id whose "add field" list is open
     this.view = 'sketch'; // what the middle column shows: 'sketch' | 'preview'
@@ -200,6 +219,19 @@ export class PowermailStudioEditor extends LitElement {
     }
     const errors = rules.problems(this.draft).filter(problem => problem.severity === 'error').length;
     return { canSave: this.changed && errors === 0 && !this.saving, canUndo: this.past.length > 0, canRedo: this.future.length > 0, changed: this.changed };
+  }
+
+  /** How the content elements that show this form display its form pages, as far as the module can tell. */
+  modelForThisForm() {
+    const usage = this.draft?.form.usage ?? [];
+    if (usage.length === 0) {
+      return '';
+    }
+    const steps = usage.filter(entry => entry.steps === true).length;
+    if (steps === usage.length) {
+      return this.labels.modelAllSteps;
+    }
+    return steps === 0 ? this.labels.modelNoSteps : this.labels.modelSomeSteps(steps, usage.length);
   }
 
   /** Save, if there is something that can be saved (the DocHeader's button). */
@@ -441,25 +473,102 @@ export class PowermailStudioEditor extends LitElement {
       </div>`;
   }
 
+  /** Keyboard reorder of a form page on its handle: Space lifts and drops, arrows move, Escape puts it back. */
+  onPageHandleKey(event, page) {
+    const handle = `[data-page="${page.id}"] [data-page-handle]`;
+    const position = () => this.draft.pages.findIndex(entry => entry.id === page.id);
+    if (this.grabbedPage === null) {
+      if (event.key === ' ' || event.key === 'Enter') {
+        event.preventDefault();
+        this.grabbedPage = { id: page.id, before: this.draft };
+        this.announcement = this.labels.moving;
+      }
+      return;
+    }
+    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      const index = position() + (event.key === 'ArrowUp' ? -1 : 1);
+      if (index >= 0 && index < this.draft.pages.length) {
+        this.draft = doc.movePage(this.draft, page.id, index);
+        this.focusAfterUpdate = handle;
+        this.announcement = this.labels.movedPage(index + 1, this.draft.pages.length);
+      }
+    } else if (event.key === ' ' || event.key === 'Enter') {
+      event.preventDefault();
+      const { before } = this.grabbedPage;
+      const after = this.draft;
+      this.grabbedPage = null;
+      this.announcement = this.labels.dropped(page.title);
+      if (doc.isChanged(before, after)) {
+        this.draft = before;
+        this.apply(after, handle);
+      }
+    } else if (event.key === 'Escape' || event.key === 'Tab') {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+      }
+      this.draft = this.grabbedPage.before;
+      this.grabbedPage = null;
+      this.focusAfterUpdate = event.key === 'Escape' ? handle : null;
+      this.announcement = this.labels.cancelled(page.title);
+    }
+  }
+
+  /** A form page dropped on another one's header: before it in its upper half, after it otherwise. */
+  onPageDrop(event, target) {
+    if (this.draggedPage === null) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    const moved = this.draggedPage;
+    this.draggedPage = null;
+    if (moved === target.id) {
+      return;
+    }
+    const others = this.draft.pages.filter(entry => entry.id !== moved);
+    const box = event.currentTarget.getBoundingClientRect();
+    const index = others.findIndex(entry => entry.id === target.id) + (event.clientY > box.top + box.height / 2 ? 1 : 0);
+    this.apply(doc.movePage(this.draft, moved, index));
+    this.announcement = this.labels.movedPage(index + 1, this.draft.pages.length);
+  }
+
   renderOutline(problems) {
     return html`
       <nav class="ps-outline" aria-label=${this.labels.outline}>
         ${repeat(this.draft.pages, page => page.id, (page, index) => html`
-          <section class="ps-outline__page" data-page=${page.id}
+          <section class="ps-outline__page" data-page=${page.id} ?data-grabbed=${this.grabbedPage?.id === page.id}
             @dragover=${event => this.onDragOver(event)} @drop=${event => this.onDrop(event, page.id)}>
-            <button type="button" class="ps-outline__page-name" data-select
-              aria-current=${this.isSelected('page', page.id) ? 'true' : nothing}
-              @click=${() => this.select('page', page.id)}>
-              <span class="ps-outline__page-number">${index + 1}</span>
-              <span class="ps-outline__label">${page.title === '' ? '—' : page.title}</span>
+            <div class="ps-outline__page-head" draggable="true"
+              @dragstart=${event => { this.draggedPage = page.id; event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', page.title); }}
+              @dragend=${() => { this.draggedPage = null; }}
+              @dragover=${event => { if (this.draggedPage !== null) { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; } }}
+              @drop=${event => this.onPageDrop(event, page)}>
+              <button type="button" class="ps-handle" data-page-handle
+                aria-label=${this.labels.movePage(index + 1)} aria-pressed=${this.grabbedPage?.id === page.id ? 'true' : 'false'}
+                @keydown=${event => this.onPageHandleKey(event, page)}
+                @blur=${() => { if (this.grabbedPage?.id === page.id && this.focusAfterUpdate === null) { this.onPageHandleKey(new KeyboardEvent('keydown', { key: 'Tab' }), page); } }}>
+                <typo3-backend-icon identifier="actions-drag" size="small" aria-hidden="true"></typo3-backend-icon>
+              </button>
+              <button type="button" class="ps-outline__page-name" data-select
+                aria-current=${this.isSelected('page', page.id) ? 'true' : nothing}
+                @click=${() => this.select('page', page.id)}>
+                <span class="ps-outline__kind"><typo3-backend-icon identifier="form-page" size="small" aria-hidden="true"></typo3-backend-icon>${this.labels.formPage(index + 1)}</span>
+                <span class="ps-outline__label">${page.title === '' ? '—' : page.title}</span>
+              </button>
+              <span class="ps-outline__count">${this.labels.fieldCount(page.fields.length)}</span>
               ${rules.rulesFor(this.draft, { kind: 'page', id: page.id }).length > 0 ? html`<span class="ps-flag ps-flag--rule" title=${this.labels.hasRule}><typo3-backend-icon identifier="actions-code-fork" size="small" aria-hidden="true"></typo3-backend-icon><span class="visually-hidden"> ${this.labels.hasRule}</span></span>` : nothing}
-            </button>
-            <ul class="ps-outline__fields" role="list">
-              ${repeat(page.fields, field => field.id, field => this.renderOutlineField(page, field, problems))}
-            </ul>
+            </div>
+            ${page.fields.length === 0 ? html`<p class="ps-outline__empty">${this.labels.emptyPage}</p>` : html`
+              <ul class="ps-outline__fields" role="list">
+                ${repeat(page.fields, field => field.id, field => this.renderOutlineField(page, field, problems))}
+              </ul>`}
             ${this.renderAddField(page)}
           </section>`)}
-        <button type="button" class="btn btn-sm btn-default ps-outline__add-page" @click=${() => this.addPage()}><typo3-backend-icon identifier="actions-plus" size="small"></typo3-backend-icon> ${this.labels.addPage}</button>
+        <div class="ps-outline__add-page">
+          <button type="button" class="btn btn-sm btn-default" data-add-page aria-describedby="ps-add-page-help" @click=${() => this.addPage()}><typo3-backend-icon identifier="actions-plus" size="small"></typo3-backend-icon> ${this.labels.addPage}</button>
+          <span class="ps-prop__help" id="ps-add-page-help">${this.labels.addPageHelp}</span>
+        </div>
       </nav>`;
   }
 
@@ -495,15 +604,19 @@ export class PowermailStudioEditor extends LitElement {
 
   renderSketch() {
     const total = this.draft.pages.length;
+    // Where a content element shows this form step by step, Powermail adds "<" and ">" under each form page.
+    const steps = total > 1 && this.draft.form.usage.some(entry => entry.steps === true);
     return html`
       <div class="ps-sketch" role="group" aria-label=${this.labels.sketch}>
         ${repeat(this.draft.pages, page => page.id, (page, index) => html`
-          <section class="ps-sketch__page" ?data-selected=${this.isSelected('page', page.id)}>
+          <section class="ps-sketch__page" data-sketch-page=${page.id} ?data-selected=${this.isSelected('page', page.id)}>
             <header class="ps-sketch__page-head">
-              <span class="ps-sketch__step">${this.labels.page(index + 1, total)}</span>
+              <span class="ps-sketch__step"><typo3-backend-icon identifier="form-page" size="small" aria-hidden="true"></typo3-backend-icon>${this.labels.sketchPage(index + 1, total)}</span>
               <h3 class="ps-sketch__title">${page.title}</h3>
             </header>
-            ${page.fields.length === 0 ? html`<p class="ps-sketch__empty">${this.labels.emptyPage}</p>` : nothing}
+            ${page.fields.length === 0 ? html`
+              <p class="ps-sketch__empty">${this.labels.emptyPage}
+                <button type="button" class="btn btn-sm btn-default" @click=${() => { this.adding = page.id; this.focusAfterUpdate = `[data-types="${page.id}"] button`; }}><typo3-backend-icon identifier="actions-plus" size="small"></typo3-backend-icon> ${this.labels.addField}</button></p>` : nothing}
             ${repeat(page.fields, field => field.id, field => {
               const visible = field.type !== 'hidden';
               const ruled = rules.rulesFor(this.draft, { kind: 'field', id: field.id });
@@ -518,7 +631,13 @@ export class PowermailStudioEditor extends LitElement {
                   ${ruled.length === 0 ? nothing : html`<span class="ps-sketch__rule">⑂ ${rules.sentenceText(this.draft, ruled[0], this.words)}</span>`}
                 </button>`;
             })}
+            ${steps ? html`
+              <div class="ps-sketch__steps" data-sketch-steps>
+                ${index > 0 ? html`<span class="btn btn-default btn-sm ps-sketch__button" title=${this.labels.stepBack}><span aria-hidden="true">&lt;</span><span class="visually-hidden">${this.labels.stepBack}</span></span>` : nothing}
+                ${index < total - 1 ? html`<span class="btn btn-primary btn-sm ps-sketch__button" title=${this.labels.stepNext}><span aria-hidden="true">&gt;</span><span class="visually-hidden">${this.labels.stepNext}</span></span>` : nothing}
+              </div>` : nothing}
           </section>`)}
+        ${steps ? html`<p class="ps-prop__help">${this.labels.stepsNote}</p>` : nothing}
       </div>`;
   }
 
@@ -675,7 +794,7 @@ export class PowermailStudioEditor extends LitElement {
       </details>
       ${this.draft.pages.length === 1 ? nothing : html`
         <div class="ps-inspector__danger">
-          <button type="button" class="btn btn-sm btn-danger" @click=${() => { this.selection = null; this.apply(doc.removePage(this.draft, page.id), '[data-select]'); }}>${this.labels.remove}</button>
+          <button type="button" class="btn btn-sm btn-danger" data-remove-page @click=${() => { this.selection = null; this.apply(doc.removePage(this.draft, page.id), '[data-select]'); }}>${this.labels.removePage(page.fields.length)}</button>
         </div>`}`;
   }
 
@@ -686,14 +805,38 @@ export class PowermailStudioEditor extends LitElement {
       <h3 class="ps-inspector__title">${this.labels.form}</h3>
       ${this.text(this.labels.name, form.title, value => set({ title: value }))}
       ${this.text(this.labels.note, form.note, value => set({ note: value }), { rows: 2 })}
-      <div class="ps-prop">
+      <div class="ps-prop" data-used-on>
         <span class="ps-prop__label">${this.labels.usedOn}</span>
         ${form.usage.length === 0
           ? html`<span class="ps-prop__help">${this.labels.notUsed}</span>`
-          : html`<ul class="ps-sentences">${doc.placesOf(form.usage).map(place => html`<li>${place.title}${place.pages > 1 ? ` (${this.labels.pageCount(place.pages)})` : ''}</li>`)}</ul>`}
-        <span class="ps-prop__help">${this.labels.mails(form.mails.count)}</span>
+          : html`<ul class="ps-sitepages">${doc.sitePagesOf(form.usage).map(entry => this.renderSitePage(entry))}</ul>`}
+        <span class="ps-prop__help" data-mails>${this.mailsLink(form.mails) === ''
+          ? this.labels.mails(form.mails.count)
+          : html`<a class="ps-anchor" href=${this.mailsLink(form.mails)} title=${this.labels.openMails}>${this.labels.mails(form.mails.count)}</a>`}</span>
       </div>
       <p class="ps-prop__help">${this.labels.nothingSelected}</p>`;
+  }
+
+  /** One page of the site that shows the form: its title (to the page module where the user may go), the path, the languages, and the frontend. */
+  renderSitePage(entry) {
+    const pageLink = entry.access && (this.links?.page ?? '') !== '' ? String(this.links.page).replace('__PAGE__', String(entry.page)) : '';
+    return html`
+      <li class="ps-sitepage" data-site-page=${entry.page}>
+        <span class="ps-sitepage__title">
+          ${pageLink === '' ? html`<span data-page-title>${entry.title}</span>` : html`<a class="ps-anchor" href=${pageLink} data-page-link title=${this.labels.openInPageModule(entry.title)}>${entry.title}</a>`}
+          ${entry.url === '' ? nothing : html`<a class="ps-sitepage__view" href=${entry.url} target="_blank" rel="noopener" data-view-link title=${this.labels.viewPage(entry.title)} aria-label=${this.labels.viewPage(entry.title)}><typo3-backend-icon identifier="actions-view" size="small"></typo3-backend-icon></a>`}
+        </span>
+        ${entry.path.length === 0 ? nothing : html`<span class="ps-sitepage__path text-variant">${entry.path.join(' › ')}</span>`}
+        ${entry.languages.length === 0 ? nothing : html`<span class="ps-sitepage__languages text-variant">${this.labels.languagesOn(entry.languages.length, entry.languages.join(', '))}</span>`}
+      </li>`;
+  }
+
+  /** Powermail's mail list on the folder that holds the form's mails, when there are mails and the user may open it. */
+  mailsLink(mails) {
+    if (!(mails?.count > 0) || !(mails.folder > 0) || mails.access !== true || (this.links?.mails ?? '') === '') {
+      return '';
+    }
+    return String(this.links.mails).replace('__PID__', String(mails.folder)).replace('__FORM__', String(this.draft.form.uid));
   }
 
   renderInspector() {
@@ -734,7 +877,7 @@ export class PowermailStudioEditor extends LitElement {
               ${used.map(entry => html`
                 <li data-decision=${entry.uid}>
                   ${entry.title === null || this.jevLink(entry.uid) === '' ? html`<span>${name(entry)}</span>` : html`<a class="ps-anchor" href=${this.jevLink(entry.uid)}>${name(entry)}</a>`}
-                  <span class="ps-muted">${this.labels.jevUse(entry)}</span>
+                  <span class="ps-muted">${[entry.rules === 0 ? '' : this.labels.jevRules(entry.rules), entry.routing ? this.labels.jevRouting : ''].filter(part => part !== '').join(', ')}</span>
                 </li>`)}
             </ul>`}
         ${this.jevLink(0) === '' ? nothing : html`
@@ -831,6 +974,11 @@ export class PowermailStudioEditor extends LitElement {
               <button type="button" class="btn btn-sm btn-primary" data-save ?disabled=${!this.changed || errors > 0 || this.saving} @click=${() => this.save()}><typo3-backend-icon identifier="actions-save" size="small"></typo3-backend-icon> ${this.labels.save}</button>`}
           </div>
         </header>
+        ${this.tab === 'build' ? html`
+          <div class="ps-model">
+            <p data-model>${this.labels.model}</p>
+            ${this.modelForThisForm() === '' ? nothing : html`<p data-model-form>${this.modelForThisForm()}</p>`}
+          </div>` : nothing}
         <div id="ps-panel" role="tabpanel" aria-labelledby="ps-tab-${this.tab}" class="ps-panel ps-panel--${this.tab}">
           ${this.tab === 'build' ? html`${this.renderOutline(problems)}${this.renderCanvas()}${this.renderInspector()}` : nothing}
           ${this.tab === 'logic' ? html`

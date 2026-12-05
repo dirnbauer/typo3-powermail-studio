@@ -19,6 +19,14 @@ class TemplateProvider
     /** @var (\Closure(string): string)|null */
     private ?\Closure $label = null;
 
+    /** Desiderio's definitions carry English and German; German for a German backend user. */
+    private bool $german = false;
+
+    public function setGerman(bool $german): void
+    {
+        $this->german = $german;
+    }
+
     /**
      * @param \Closure(string): string $label label key → text in the user's language
      */
@@ -145,8 +153,10 @@ class TemplateProvider
         $options = [];
         foreach (Cast::list($definition['options'] ?? []) as $option) {
             $option = Cast::list($option);
-            $label = Cast::string($option[0] ?? '');
-            $options[] = ['label' => $label, 'value' => Cast::string($option[2] ?? $label), 'selected' => false];
+            $english = Cast::string($option[0] ?? '');
+            $german = Cast::string($option[1] ?? '');
+            $label = $this->german && $german !== '' ? $german : $english;
+            $options[] = ['label' => $label, 'value' => Cast::string($option[2] ?? $english), 'selected' => false];
         }
         $validation = Cast::int($definition['validation'] ?? 0);
 
@@ -154,20 +164,20 @@ class TemplateProvider
             'id' => 'new-field-' . $counter,
             'uid' => 0,
             'type' => Cast::string($definition['type'] ?? 'input'),
-            'label' => Cast::string($definition['title'] ?? $definition['titleEn'] ?? ''),
+            'label' => Cast::string($definition['title'] ?? $this->pick($definition, 'title')),
             'marker' => Cast::string($definition['marker'] ?? ''),
             'markerLocked' => false,
             'required' => Cast::bool($definition['mandatory'] ?? false),
             'requiredText' => '',
             'validation' => $validation === 0 ? '' : (string)$validation,
             'validationValue' => Cast::string($definition['validationConfiguration'] ?? ''),
-            'placeholder' => Cast::string($definition['placeholderEn'] ?? ''),
+            'placeholder' => $this->pick($definition, 'placeholder'),
             'prefill' => Cast::string($definition['prefill'] ?? ''),
             'description' => '',
             'options' => $options,
             'multiple' => false,
             'css' => '',
-            'text' => Cast::string($definition['textEn'] ?? ''),
+            'text' => $this->pick($definition, 'text'),
             'senderEmail' => Cast::bool($definition['sender_email'] ?? false),
             'senderName' => Cast::bool($definition['sender_name'] ?? false),
             'autocomplete' => Cast::string($definition['autocompleteToken'] ?? ''),
@@ -190,10 +200,16 @@ class TemplateProvider
                 ]],
             ],
         ];
+        // Desiderio is optional: without it, its definitions are not there to call.
         if (!class_exists(self::DESIDERIO_DEFINITIONS)) {
             return $definitions;
         }
-        foreach (Cast::listOfMaps(call_user_func([self::DESIDERIO_DEFINITIONS, 'demoForms'])) as $form) {
+        try {
+            $demoForms = (new \ReflectionMethod(self::DESIDERIO_DEFINITIONS, 'demoForms'))->invoke(null);
+        } catch (\ReflectionException) {
+            return $definitions;
+        }
+        foreach (Cast::listOfMaps($demoForms) as $form) {
             $key = Cast::string($form['slug'] ?? '');
             if ($key === '' || $key === 'empty') {
                 continue;
@@ -201,18 +217,34 @@ class TemplateProvider
             $pages = [];
             foreach (Cast::listOfMaps($form['pages'] ?? []) as $page) {
                 $pages[] = [
-                    'title' => Cast::string($page['titleEn'] ?? ''),
+                    'title' => $this->pick($page, 'title'),
                     'fields' => Cast::listOfMaps($page['fields'] ?? []),
                 ];
             }
             $definitions[$key] = [
-                'title' => Cast::string($form['titleEn'] ?? $key),
-                'description' => Cast::string($form['introEn'] ?? ''),
+                'title' => $this->pick($form, 'title', $key),
+                'description' => $this->pick($form, 'intro'),
                 'pages' => $pages,
             ];
         }
 
         return $definitions;
+    }
+
+    /**
+     * `<name>De` for a German user when it has a value, else `<name>En`.
+     *
+     * @param array<string, mixed> $definition
+     */
+    private function pick(array $definition, string $name, string $fallback = ''): string
+    {
+        $german = Cast::string($definition[$name . 'De'] ?? '');
+        if ($this->german && $german !== '') {
+            return $german;
+        }
+        $english = Cast::string($definition[$name . 'En'] ?? '');
+
+        return $english !== '' ? $english : $fallback;
     }
 
     private function label(string $key, string $fallback): string

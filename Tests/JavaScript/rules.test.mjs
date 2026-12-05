@@ -20,7 +20,7 @@ test('the fixture reads as three sentences', () => {
 test('a page target, hide and "any" read as such', () => {
   let document = fixture();
   document = rules.updateRule(document, 'rule-77', { action: 'hide', target: { kind: 'page', id: 'page-3002' } });
-  assert.equal(rules.sentenceText(document, document.rules[0]), 'Hide page Details when Topic is Billing');
+  assert.equal(rules.sentenceText(document, document.rules[0]), 'Hide form page Details when Topic is Billing');
 });
 
 test('a rule without conditions says so, and parts that are gone are marked', () => {
@@ -108,7 +108,7 @@ test('a new rule starts from the nearest choice above its target', () => {
   // A page target looks above the page's first field.
   ({ document, id } = rules.addRule(start, { kind: 'page', id: 'page-3002' }, 'hide'));
   rule = document.rules.find(entry => entry.id === id);
-  assert.equal(rules.sentenceText(document, rule), 'Hide page Details when Call me back is Yes, please call me');
+  assert.equal(rules.sentenceText(document, rule), 'Hide form page Details when Call me back is Yes, please call me');
 
   // Nothing above the first field: the first other field that carries a value.
   ({ document, id } = rules.addRule(start, { kind: 'field', id: 'field-9001' }));

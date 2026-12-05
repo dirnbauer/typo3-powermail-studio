@@ -135,10 +135,19 @@ test('Powermail Studio: mail defaults, a form with a rule, and the row actions b
   assert.equal(await frame.locator('.module-docheader [data-powermail-studio-action="new"]').count(), 1);
   assert.equal(await frame.locator('.module-docheader a', { hasText: 'Settings' }).count(), 1);
   const urls = JSON.parse(await frame.locator('powermail-studio-app').getAttribute('urls'));
+  // "12 mails received" leads to Powermail's mail list on the folder, filtered to the form.
+  const links = JSON.parse(await frame.locator('powermail-studio-app').getAttribute('links'));
+  const mailsLink = new URL(links.mails, base);
+  assert.match(mailsLink.pathname, /\/module\/powermail\/list$/);
+  assert.equal(mailsLink.searchParams.get('id'), '__PID__');
+  assert.equal(mailsLink.searchParams.get('filter[form]'), '__FORM__');
   // The session's cookies, not a frame: the frame changes with every view.
   const post = async (route, payload) => {
     const response = await page.request.post(new URL(urls[route], base).toString(), { data: payload, headers: { Accept: 'application/json' } });
-    return { status: response.status(), body: await response.json().catch(() => null) };
+    const text = await response.text();
+    let body = null;
+    try { body = JSON.parse(text); } catch { /* not JSON: kept as text for the report */ }
+    return { status: response.status(), type: response.headers()['content-type'] ?? '', body, text: body === null ? text : '' };
   };
   const list = async () => (await page.request.get(new URL(`${urls.powermail_studio_list}&site=${site}`, base).toString())).json();
   const original = (await list()).settings;
@@ -167,7 +176,7 @@ test('Powermail Studio: mail defaults, a form with a rule, and the row actions b
     assert.deepEqual([stored.sender, stored.receiver], [{ name: 'Desiderio Lab', email: 'forms@example.org' }, { email: 'office@example.org', subject: 'New message' }]);
     // The server checks too: an address that is none is refused, with the field named.
     const refused = await post('powermail_studio_settings_save', { site, settings: { sender: { email: 'forms@' } } });
-    assert.equal(refused.status, 400, `the server refuses "forms@": ${JSON.stringify(refused.body)}`);
+    assert.equal(refused.status, 400, `the server refuses "forms@": ${refused.status} ${refused.type} ${JSON.stringify(refused.body)?.slice(0, 300)} ${refused.text?.slice(0, 300)}`);
     assert.deepEqual(Object.keys(refused.body.fields), ['sender.email']);
 
     // Create from the contact template with the DocHeader's "New form": the app opens the editor.
@@ -181,6 +190,11 @@ test('Powermail Studio: mail defaults, a form with a rule, and the row actions b
     frame = await moduleFrame(page, '.ps-outline__field');
     assert.match(frame.url(), /\/powermail-studio\/edit\?/);
     const save = frame.locator('.module-docheader [data-powermail-studio-action="save"]');
+    // A form page says what it is; one sentence under the tabs explains the model.
+    assert.match((await frame.locator('.ps-outline__page-head').first().innerText()).replace(/\s+/g, ' '), /^Form page 1 .+ \d+ fields$/);
+    assert.match(await frame.locator('[data-model]').innerText(), /^A form consists of form pages\./);
+    assert.equal((await frame.locator('[data-add-page]').innerText()).trim(), 'Add form page');
+    assert.match(await frame.locator('[data-used-on]').innerText(), /No page of the site shows this form yet\./);
     assert.equal(await save.isDisabled(), true, 'nothing to save yet');
 
     // Add a text field "Company name" and move it above the send button.
@@ -229,7 +243,7 @@ test('Powermail Studio: mail defaults, a form with a rule, and the row actions b
     const preview = await context.newPage();
     const response = await preview.goto(saved.meta.preview.url);
     assert.equal(response.status(), 200);
-    assert.equal(response.headers()['x-robots-tag'], 'noindex, nofollow');
+    assert.equal(response.headers()['x-robots-tag'], 'noindex, nofollow', `preview headers: ${JSON.stringify(response.headers())} url: ${response.url()} body: ${(await response.text()).slice(0, 200)}`);
     const field = preview.locator(`[name="tx_powermail_pi1[field][${company.marker}]"]`);
     await field.waitFor({ state: 'attached' });
     assert.equal(await field.isVisible(), false, 'hidden before Topic is answered');
@@ -253,7 +267,7 @@ test('Powermail Studio: mail defaults, a form with a rule, and the row actions b
       await login(other, secondUser, secondPasswordFile);
       assert.equal(await lockNote(), 1, 'the second session sees who is editing');
       const note = await moduleFrame(other, `[data-form="${formUid}"] [data-locked]`);
-      assert.match(await note.locator(`[data-form="${formUid}"] [data-locked]`).innerText(), new RegExp(`${user} is editing`));
+      assert.match(await note.locator(`[data-form="${formUid}"] [data-locked]`).innerText(), new RegExp(`${user} bearbeitet es`), 'the second admin reads German');
     }
 
     // Back to the overview with the DocHeader's Close; the row actions are icon buttons with names.
@@ -267,7 +281,6 @@ test('Powermail Studio: mail defaults, a form with a rule, and the row actions b
         notes = await lockNote();
       }
       assert.equal(notes, 0, 'after Close the overview names nobody');
-      await other.context().close();
     }
     const row = frame.locator(`[data-form="${formUid}"]`);
     const named = (action, name) => row.getByRole(action === 'Edit' ? 'link' : 'button', { name: `${action} “${name}”`, exact: true });
@@ -309,6 +322,14 @@ test('Powermail Studio: mail defaults, a form with a rule, and the row actions b
     }
     await page.setViewportSize({ width: 1600, height: 1000 });
 
+    // The second admin's backend is German: so is every word of the module.
+    if (other !== null) {
+      await germanInterface(other);
+      await other.context().close();
+    }
+
+    await placesOfTheSite(page);
+
     if (screenshots !== '') {
       await designScreenshots(page);
     }
@@ -324,6 +345,102 @@ test('Powermail Studio: mail defaults, a form with a rule, and the row actions b
   }
   assert.deepEqual(errors, []);
 });
+
+/**
+ * Where a lab form is used, as links: the overview's disclosure for a title several pages share, and
+ * the editor's list of every page of the site with its path, languages, page-module link and frontend
+ * link. Only looked at; leaving the editor releases its lock.
+ */
+async function placesOfTheSite(page) {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.goto(`${base}/typo3/module/content/powermail-studio?site=${site}`);
+  let frame = await moduleFrame(page, '.ps-table');
+  // A title several pages share opens the list of them.
+  const more = frame.locator('details.ps-places__more').first();
+  if (await more.count() > 0) {
+    const shared = await more.locator('[data-site-page]').count();
+    assert.match(await more.locator('summary').innerText(), new RegExp(`\\(${shared} pages\\)$`));
+    await more.locator('summary').click();
+    assert.ok(await more.locator('[data-page-link]').count() === shared, 'an admin may open every page');
+    assert.match(await more.locator('[data-page-link]').first().getAttribute('href'), /\/module\/web\/layout\?.*id=\d+/);
+  }
+  // The editor of the form used on most pages of the site.
+  const rows = frame.locator('tbody tr');
+  let best = { uid: 0, places: -1 };
+  for (const row of await rows.all()) {
+    const places = await row.locator('[data-site-page]').count();
+    if (places > best.places) {
+      best = { uid: Number(await row.getAttribute('data-form')), places };
+    }
+  }
+  await frame.locator(`[data-form="${best.uid}"] [data-open]`).click();
+  frame = await moduleFrame(page, '[data-used-on]');
+  const places = frame.locator('[data-used-on] [data-site-page]');
+  assert.ok(await places.count() >= 1, 'the form is used somewhere');
+  const first = places.first();
+  assert.match(await first.locator('[data-page-link]').getAttribute('href'), /\/module\/web\/layout\?.*id=\d+/);
+  // Folders have no frontend address (the lab shows forms in "Element Library" folders): no link there.
+  const viewable = places.filter({ has: frame.locator('[data-view-link]') }).first();
+  assert.ok(await viewable.count() > 0, 'a viewable page of the site shows the form');
+  const view = viewable.locator('[data-view-link]');
+  assert.match(await view.getAttribute('href'), /^https?:\/\//);
+  assert.equal(await view.getAttribute('target'), '_blank');
+  assert.equal(await view.locator('typo3-backend-icon').getAttribute('identifier'), 'actions-view');
+  assert.notEqual((await first.locator('.ps-sitepage__path').innerText()).trim(), '', 'each page shows its path');
+  const titles = await places.locator('[data-page-link], [data-page-title]').allInnerTexts();
+  const paths = await places.locator('.ps-sitepage__path').allInnerTexts();
+  const seen = new Set(titles.map((title, index) => `${title}|${paths[index] ?? ''}`));
+  assert.equal(seen.size, titles.length, 'every row is told apart by title and path');
+  const response = await page.request.get(await view.getAttribute('href'));
+  assert.ok(response.status() < 400, `the frontend link answers (${response.status()}): ${await view.getAttribute("href")} — ${await viewable.innerText()}`);
+  await shoot(page, 'editor-used-on');
+  await page.goto(`${base}/typo3/module/content/powermail-studio?site=${site}`);
+  await moduleFrame(page, '.ps-table');
+}
+
+/**
+ * The module for a German backend user: the overview, an editor (the lab's first form, only looked
+ * at; leaving it releases its lock) and the settings, each checked by words that only the German
+ * label files give, and photographed for the review when SCREENSHOTS is set.
+ */
+async function germanInterface(other) {
+  await other.setViewportSize({ width: 1600, height: 1000 });
+  await other.goto(`${base}/typo3/module/content/powermail-studio?site=${site}`);
+  let frame = await moduleFrame(other, '.ps-table');
+  assert.match(await frame.locator('h1').innerText(), /^Formulare von /);
+  assert.equal((await frame.locator('.module-docheader [data-powermail-studio-action="new"]').innerText()).trim(), 'Neues Formular');
+  assert.equal(await frame.locator('powermail-studio-mail-defaults h2').first().innerText(), 'Mail-Vorgaben');
+  assert.match(await frame.locator('.ps-tools__count').innerText(), /^\d+ Formulare$/);
+  assert.match((await frame.locator('[data-filter="all"]').innerText()).replace(/\s+/g, ' '), /^Alle \d+$/);
+  assert.equal(await frame.locator('th[aria-sort="ascending"]').innerText(), 'Name');
+  const firstRow = frame.locator('tbody tr').first();
+  const firstName = (await firstRow.locator('[data-open]').innerText()).trim();
+  assert.equal(await firstRow.getByRole('button', { name: `„${firstName}“ löschen`, exact: true }).count(), 1);
+  assert.equal(await firstRow.getByRole('button', { name: `„${firstName}“ umbenennen`, exact: true }).count(), 1);
+  await shoot(other, 'german-overview');
+
+  await firstRow.locator('[data-open]').click();
+  frame = await moduleFrame(other, '.ps-outline__field');
+  assert.equal(await frame.locator('#ps-tab-build').innerText(), 'Aufbau');
+  assert.equal(await frame.locator('#ps-tab-delivery').innerText(), 'Zustellung');
+  assert.equal((await frame.locator('.module-docheader [data-powermail-studio-action="save"]').innerText()).trim(), 'Speichern');
+  assert.equal((await frame.locator('[data-add-page]').innerText()).trim(), 'Formularseite hinzufügen');
+  assert.match((await frame.locator('.ps-outline__page-head').first().innerText()).replace(/\s+/g, ' '), /^Formularseite 1 .+ \d+ Felder?$/);
+  assert.match(await frame.locator('[data-model]').innerText(), /^Ein Formular besteht aus Formularseiten\./);
+  assert.match(await frame.locator('.ps-sketch__step').first().innerText(), /^Formularseite 1 von \d+$/);
+  assert.match(await frame.locator('[data-used-on] .ps-prop__label').innerText(), /^Verwendet auf$/);
+  await shoot(other, 'german-editor');
+  await shoot(other, 'editor-form-pages-german');
+
+  await other.goto(`${base}/typo3/module/content/powermail-studio/settings?site=${site}`);
+  frame = await moduleFrame(other, '.ps-settings');
+  assert.match(await frame.locator('h1').innerText(), /^Einstellungen von /);
+  assert.equal(await frame.locator('label[for="ps-setting-sender-email"]').innerText(), 'Absenderadresse');
+  await shoot(other, 'german-settings');
+  // Back to the overview: leaving the editor above released its lock.
+  await other.goto(`${base}/typo3/module/content/powermail-studio?site=${site}`);
+  frame = await moduleFrame(other, '.ps-table');
+}
 
 /**
  * The screenshots of the design review: the overview with mail defaults set and missing, 1600 and
@@ -363,6 +480,18 @@ async function designScreenshots(page) {
     for (const width of [1600, 1100]) {
       await take(`overview-missing-${width}-${scheme}`, width, scheme);
     }
+  }
+  // The module menu: TYPO3's module icon, drawn like its neighbours, light and dark.
+  for (const scheme of ['light', 'dark']) {
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.goto(overview);
+    await moduleFrame(page, '.ps-table');
+    const item = page.locator('[data-modulemenu-identifier="powermail_studio"]').first();
+    assert.equal(await item.locator('.modulemenu-icon [data-identifier]').first().getAttribute('data-identifier'), 'module-taskcenter');
+    await page.waitForTimeout(800);
+    const box = await item.boundingBox();
+    await page.screenshot({ path: join(screenshots, `module-menu-${scheme}.png`), clip: { x: 0, y: Math.max(0, box.y - 260), width: 260, height: 520 } });
   }
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.emulateMedia({ colorScheme: 'light' });

@@ -6,7 +6,6 @@ namespace Webconsulting\PowermailStudio\Configuration;
 
 use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml;
-use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\SiteSettingsService;
@@ -27,7 +26,7 @@ class SettingsFile
 {
     public function __construct(
         private readonly SiteSettingsService $siteSettingsService,
-        private readonly CacheManager $cacheManager,
+        private readonly SiteConfigurationCache $siteConfigurationCache,
     ) {}
 
     /**
@@ -60,8 +59,10 @@ class SettingsFile
             if (!GeneralUtility::writeFile($file, $patched, true)) {
                 throw new \RuntimeException('Unable to write ' . $file, 1764921001);
             }
-            // As SiteSettingsService::writeSettings(): the site configuration is cached in "core".
-            $this->cacheManager->getCache('core')->flush();
+            // The site configuration is cached in "core": that entry is built again from the files at
+            // once (SiteConfigurationCache), so the window in which a parallel request can store the
+            // old configuration again is as short as it gets; SiteSettingsReader heals what is left.
+            $this->siteConfigurationCache->refresh();
         }
     }
 

@@ -14,11 +14,12 @@
  */
 
 import { html, LitElement, nothing } from 'lit';
+import { icu, localize } from './i18n.js';
 
 export const LABELS = {
   title: 'Settings',
-  heading: site => (site === '' ? 'Settings' : `Settings of ${site}`),
-  intro: 'What every form of this site starts from. A page that shows a form can still set its own sender and receiver.',
+  heading: icu('Settings of {site}', 'site'),
+  intro: 'What every form of this site starts from. The content element that shows a form can still set its own sender and receiver.',
   mail: 'Mail',
   senderName: 'Sender name',
   senderEmail: 'Sender address',
@@ -30,8 +31,8 @@ export const LABELS = {
   storagePid: 'Folder for forms',
   storageHelp: 'New forms are created here. Forms stored elsewhere stay where they are and stay listed.',
   mailStoragePid: 'Folder for received mails',
-  mailStorageHelp: 'Empty: the page that shows the form.',
-  confirmationPage: 'Page shown after sending',
+  mailStorageHelp: 'Empty: the page of the site that shows the form.',
+  confirmationPage: 'Page of the site shown after sending',
   confirmationHelp: 'Empty: the form shows its own thank-you text.',
   newForms: 'New forms',
   spamProtection: 'Start with spam protection',
@@ -110,7 +111,7 @@ export class PowermailStudioSettings extends LitElement {
   constructor() {
     super();
     this.settings = null;
-    this.labels = LABELS;
+    this.labels = localize(LABELS, 'settings');
     this.saving = false;
     this.readonly = false;
     this.external = false; // true: Save is the DocHeader's (the module), not the element's own
@@ -222,7 +223,7 @@ export class PowermailStudioSettings extends LitElement {
     return html`
       <form class="ps-settings" novalidate aria-labelledby="ps-settings-title" @submit=${event => this.save(event)}>
         <header>
-          <h1 id="ps-settings-title">${this.labels.heading(this.siteTitle)}</h1>
+          <h1 id="ps-settings-title">${this.siteTitle === '' ? this.labels.title : this.labels.heading(this.siteTitle)}</h1>
           <p class="ps-logic__intro">${this.labels.intro}</p>
         </header>
         <fieldset class="ps-settings__group">

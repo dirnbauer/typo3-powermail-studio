@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # The job token is for the API rate limit of the public packages.
+  COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ github.token }}"}}'
+
+# Powermail 14 comes from in2code's Early Access Packagist, which needs a licensed token. GitHub
+# has no copy of it, so every job drops in2code/powermail and its repository from the runner's
+# throw-away checkout before `composer install` (Build/Scripts/ci-drop-private-packages.sh), the
+# way webconsulting/webcon-jev does. What needs Powermail runs where it is installed, with the token:
+# the functional tests (`composer ci:tests:functional`, real Powermail and powermail_cond TCA), the
+# interface's browser test and the backend journey (Build/e2e.sh), in the TYPO3 lab.
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+          extensions: intl
+      - run: composer validate --strict
+      - name: Drop the licensed in2code package from this checkout
+        run: Build/Scripts/ci-drop-private-packages.sh
+      - run: composer install --no-interaction --no-progress
+      - name: Audit all dependencies
+        run: composer audit --abandoned=fail
+      - name: Lint PHP
+        run: composer ci:lint
+      # The interface is plain ES modules, loaded as they are through the import map: there is
+      # no build that would catch a syntax error before a browser does.
+      - name: Lint JavaScript
+        run: |
+          for file in Resources/Public/JavaScript/*.js; do
+            node --input-type=module --check < "$file" || exit 1
+          done
+      - name: Lint XLIFF
+        run: |
+          find Resources/Private/Language Configuration/Sets -name '*.xlf' -print0 \
+            | xargs -0 -n1 php -r 'exit(simplexml_load_file($argv[1]) === false ? 1 : 0);'
+
+  phpstan:
+    name: Static analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+          extensions: intl
+      - name: Drop the licensed in2code package from this checkout
+        run: Build/Scripts/ci-drop-private-packages.sh
+      - run: composer install --no-interaction --no-progress
+      - run: composer ci:phpstan
+
+  unit:
+    name: Unit tests (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2
+          extensions: intl
+      - name: Drop the licensed in2code package from this checkout
+        run: Build/Scripts/ci-drop-private-packages.sh
+      - run: composer install --no-interaction --no-progress
+      - run: composer ci:tests:unit
+
+  javascript:
+    name: Interface unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+          extensions: intl
+      # The label tests compare the interface's words with TYPO3's own ICU formatter, which comes
+      # with typo3/cms-core.
+      - name: Drop the licensed in2code package from this checkout
+        run: Build/Scripts/ci-drop-private-packages.sh
+      - run: composer install --no-interaction --no-progress
+      - run: composer ci:tests:javascript

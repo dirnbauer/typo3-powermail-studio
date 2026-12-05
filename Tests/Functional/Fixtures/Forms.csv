@@ -49,4 +49,4 @@ Anderes|other",0,0,1,32,3
 "tt_content"
 ,"uid","pid","CType","pi_flexform","sys_language_uid","hidden"
 ,80,3,"powermail_pi1","<?xml version=""1.0"" encoding=""utf-8"" standalone=""yes"" ?><T3FlexForms><data><sheet index=""main""><language index=""lDEF""><field index=""settings.flexform.main.form""><value index=""vDEF"">10</value></field></language></sheet></data></T3FlexForms>",0,0
-,81,3,"powermail_pi1","<?xml version=""1.0"" encoding=""utf-8"" standalone=""yes"" ?><T3FlexForms><data><sheet index=""main""><language index=""lDEF""><field index=""settings.flexform.main.form""><value index=""vDEF"">11</value></field></language></sheet></data></T3FlexForms>",1,0
+,81,3,"powermail_pi1","<?xml version=""1.0"" encoding=""utf-8"" standalone=""yes"" ?><T3FlexForms><data><sheet index=""main""><language index=""lDEF""><field index=""settings.flexform.main.form""><value index=""vDEF"">11</value></field><field index=""settings.flexform.main.moresteps""><value index=""vDEF"">1</value></field></language></sheet></data></T3FlexForms>",1,0

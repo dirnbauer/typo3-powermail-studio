@@ -19,20 +19,22 @@
 
 import { html, LitElement, nothing } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
-import { pagesOf, placesOf } from './document.js';
+import { pagesOf, placesOf, sitePagesOf } from './document.js';
 import { DEFAULT_STATE, mailDefaults, offeredFilters, readState, sortBy, usualFolder, visibleForms, writeState } from './overview-state.js';
 import './mail-defaults.js';
+import { icu, localize } from './i18n.js';
 
 export const LABELS = {
-  heading: site => `Forms of ${site}`,
+  heading: icu('Forms of {site}', 'site'),
   newForm: 'New form',
   search: 'Find a form',
   filter: 'Show',
   filters: { all: 'All', used: 'In use', unused: 'Not used', hidden: 'Hidden' },
-  shown: (count, total) => (count === total ? (total === 1 ? '1 form' : `${total} forms`) : `${count} of ${total} forms`),
+  shownAll: icu('{count, plural, one {1 form} other {# forms}}', 'count'),
+  shownSome: icu('{count} of {total} forms', 'count', 'total'),
   type: 'Type',
   name: 'Name',
-  pagesAndFields: 'Pages and fields',
+  pagesAndFields: 'Form pages and fields',
   logic: 'Logic',
   usedOn: 'Used on',
   mails: 'Mails',
@@ -40,38 +42,40 @@ export const LABELS = {
   actions: 'Actions',
   form: 'Form',
   hiddenForm: 'Hidden form',
-  size: (pages, fields) => `${pages === 1 ? '1 page' : `${pages} pages`} · ${fields === 1 ? '1 field' : `${fields} fields`}`,
-  rules: count => (count === 1 ? '1 rule' : `${count} rules`),
+  size: icu('{pages, plural, one {1 form page} other {# form pages}} · {fields, plural, one {1 field} other {# fields}}', 'pages', 'fields'),
+  rules: icu('{count, plural, one {1 rule} other {# rules}}', 'count'),
   jev: 'Jev',
-  isEditing: user => `${user} is editing`,
+  isEditing: icu('{user} is editing', 'user'),
   notUsed: 'Not used',
-  languages: count => `${count} languages`,
-  pages: count => `${count} pages`,
-  storedIn: title => `in ${title}`,
-  openPage: title => `Open “${title}” in the page module`,
-  sortBy: column => `Sort by ${column}`,
-  edit: title => `Edit “${title}”`,
-  rename: title => `Rename “${title}”`,
-  duplicate: title => `Duplicate “${title}”`,
-  copyOf: title => `${title} (copy)`,
-  hide: title => `Hide “${title}”`,
-  show: title => `Show “${title}”`,
-  remove: title => `Delete “${title}”`,
-  newName: title => `New name for “${title}”`,
+  languages: icu('{count, plural, one {1 language} other {# languages}}', 'count'),
+  pages: icu('{count, plural, one {1 page} other {# pages}}', 'count'),
+  storedIn: icu('in {title}', 'title'),
+  openPage: icu('Open “{title}” in the page module', 'title'),
+  showPlaces: icu('Show the {count} pages called “{title}”', 'count', 'title'),
+  sortBy: icu('Sort by {column}', 'column'),
+  edit: icu('Edit “{title}”', 'title'),
+  rename: icu('Rename “{title}”', 'title'),
+  duplicate: icu('Duplicate “{title}”', 'title'),
+  copyOf: icu('{title} (copy)', 'title'),
+  hide: icu('Hide “{title}”', 'title'),
+  show: icu('Show “{title}”', 'title'),
+  remove: icu('Delete “{title}”', 'title'),
+  newName: icu('New name for “{title}”', 'title'),
   save: 'Save',
   cancel: 'Cancel',
   empty: 'This site has no forms yet.',
-  noMatch: query => (query === '' ? 'No form matches this filter.' : `No form matches “${query}”.`),
+  noMatchFilter: 'No form matches this filter.',
+  noMatch: icu('No form matches “{query}”.', 'query'),
   clear: 'Show all forms',
   createTitle: 'New form',
   createName: 'Name',
   createStart: 'Start from',
   create: 'Create form',
-  templateSize: (pages, fields) => `${pages === 1 ? '1 page' : `${pages} pages`}, ${fields === 1 ? '1 field' : `${fields} fields`}`,
-  removeTitle: title => `Delete “${title}”?`,
-  removeUnused: 'No page uses this form.',
-  removeUsed: count => (count === 1 ? 'One page shows this form. It will show nothing in its place:' : `${count} pages show this form. They will show nothing in its place:`),
-  removeMails: count => (count === 1 ? 'The 1 mail it received stays.' : `The ${count} mails it received stay.`),
+  templateSize: icu('{pages, plural, one {1 form page} other {# form pages}}, {fields, plural, one {1 field} other {# fields}}', 'pages', 'fields'),
+  removeTitle: icu('Delete “{title}”?', 'title'),
+  removeUnused: 'No page of the site shows this form.',
+  removeUsed: icu('{count, plural, one {One page of the site shows this form. It will show nothing in its place:} other {# pages of the site show this form. They will show nothing in its place:}}', 'count'),
+  removeMails: icu('{count, plural, one {The 1 mail it received stays.} other {The # mails it received stay.}}', 'count'),
   removeConfirm: 'Delete form',
 };
 
@@ -94,7 +98,7 @@ export class PowermailStudioOverview extends LitElement {
   constructor() {
     super();
     this.data = null;
-    this.labels = LABELS;
+    this.labels = localize(LABELS, 'overview');
     this.links = {};
     this.locale = 'en';
     this.state = readState(globalThis.location?.search ?? '');
@@ -242,14 +246,40 @@ export class PowermailStudioOverview extends LitElement {
         </div>`}`;
   }
 
+  /** A page of the site: its title, linked to the page module where the user may open it, and its path. */
+  renderSitePage(entry) {
+    const href = entry.access ? this.pageUrl(entry.page) : '';
+    return html`
+      <li data-site-page=${entry.page}>
+        ${href === '' ? html`<span data-page-title>${entry.title}</span>` : html`<a class="ps-anchor" href=${href} data-page-link title=${this.labels.openPage(entry.title)}>${entry.title}</a>`}
+        ${entry.path.length === 0 ? nothing : html`<span class="ps-places__path text-variant">${entry.path.join(' › ')}</span>`}
+      </li>`;
+  }
+
+  /**
+   * Compact: one line per title. A title several pages share is a disclosure ("Element Library
+   * (4 pages)") that opens the list of those pages, each with its link and path.
+   */
   renderUsage(form) {
     if (form.usage.length === 0) {
       return html`<span class="text-variant">${this.labels.notUsed}</span>`;
     }
+    const sitePages = sitePagesOf(form.usage);
     return html`<ul class="ps-places">${placesOf(form.usage).map(place => {
-      const href = place.pages === 1 ? this.pageUrl(place.page) : '';
       const note = this.placeNote(place);
-      return html`<li>${href === '' ? place.title : html`<a href=${href} title=${this.labels.openPage(place.title)}>${place.title}</a>`}${note === '' ? nothing : html` <span class="text-variant">${note}</span>`}</li>`;
+      const pages = sitePages.filter(entry => entry.title === place.title);
+      if (pages.length > 1) {
+        return html`
+          <li>
+            <details class="ps-places__more" data-places=${place.title}>
+              <summary title=${this.labels.showPlaces(pages.length, place.title)}>${place.title} <span class="text-variant">(${note})</span></summary>
+              <ul class="ps-places__list">${pages.map(entry => this.renderSitePage(entry))}</ul>
+            </details>
+          </li>`;
+      }
+      const entry = pages[0];
+      const href = entry?.access ? this.pageUrl(entry.page) : '';
+      return html`<li data-site-page=${entry?.page ?? place.page}>${href === '' ? place.title : html`<a href=${href} data-page-link title=${this.labels.openPage(place.title)}>${place.title}</a>`}${note === '' ? nothing : html` <span class="text-variant">${note}</span>`}</li>`;
     })}</ul>`;
   }
 
@@ -319,7 +349,7 @@ export class PowermailStudioOverview extends LitElement {
               aria-pressed=${this.state.filter === filter ? 'true' : 'false'}
               @click=${() => this.setState({ ...this.state, filter })}>${this.labels.filters[filter]} <span class="badge">${count}</span></button>`)}
         </div>
-        <p class="ps-tools__count text-variant" role="status" aria-live="polite">${this.labels.shown(shown, total)}</p>
+        <p class="ps-tools__count text-variant" role="status" aria-live="polite">${shown === total ? this.labels.shownAll(total) : this.labels.shownSome(shown, total)}</p>
       </div>`;
   }
 
@@ -420,7 +450,7 @@ export class PowermailStudioOverview extends LitElement {
     return html`
       ${this.renderTools(forms.length, total)}
       ${forms.length === 0
-        ? this.renderCallout('info', 'actions-info', this.labels.noMatch(this.state.q.trim()), html`
+        ? this.renderCallout('info', 'actions-info', (this.state.q.trim() === '' ? this.labels.noMatchFilter : this.labels.noMatch(this.state.q.trim())), html`
           <p><button type="button" class="btn btn-default" data-clear
             @click=${() => { this.setState({ ...this.state, q: '', filter: DEFAULT_STATE.filter }); this.focusAfterUpdate = '[data-search]'; }}>${this.labels.clear}</button></p>`)
         : this.renderTable(forms)}`;

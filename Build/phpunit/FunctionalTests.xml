@@ -11,7 +11,7 @@
          colors="true"
          failOnWarning="true"
          failOnRisky="true"
-         cacheDirectory="../../../../var/phpunit-powermail-studio-functional">
+         cacheDirectory="../../var/phpunit-functional">
     <testsuites>
         <testsuite name="functional">
             <directory>../../Tests/Functional</directory>

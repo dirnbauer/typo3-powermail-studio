@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Webconsulting\PowermailStudio\Domain;
 
+use TYPO3\CMS\Core\Domain\Repository\PageRepository;
 use TYPO3\CMS\Core\Exception\SiteNotFoundException;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\SiteFinder;
 use Webconsulting\PowermailStudio\Backend\Access;
 use Webconsulting\PowermailStudio\Configuration\Settings;
+use Webconsulting\PowermailStudio\Configuration\SiteSettingsReader;
 use Webconsulting\PowermailStudio\Domain\Model\FormState;
 use Webconsulting\PowermailStudio\Preview\PreviewUrl;
 use Webconsulting\PowermailStudio\Support\Cast;
@@ -18,8 +20,11 @@ use Webconsulting\PowermailStudio\Support\Cast;
  */
 class FormReader
 {
-    /** @var list<array{content: int, page: int, form: int, language: int, hidden: bool}>|null */
+    /** @var list<array{content: int, page: int, form: int, language: int, hidden: bool, steps: bool}>|null */
     private ?array $plugins = null;
+
+    /** @var array<int, list<string>> page uid → titles of its ancestors, root first */
+    private array $paths = [];
 
     public function __construct(
         private readonly FormRepository $forms,
@@ -29,6 +34,7 @@ class FormReader
         private readonly Access $access,
         private readonly PreviewUrl $previewUrl,
         private readonly SiteFinder $siteFinder,
+        private readonly SiteSettingsReader $settingsReader,
     ) {}
 
     /** Forget what was read in this request (after a write). */
@@ -238,7 +244,7 @@ class FormReader
     {
         $site = $this->siteFor($pid);
 
-        return $site === null ? new Settings() : Settings::fromSite($site);
+        return $site === null ? new Settings() : $this->settingsReader->forSite($site);
     }
 
     public function siteFor(int $pid): ?Site
@@ -260,7 +266,11 @@ class FormReader
      *
      * @param list<int> $translationUids
      *
-     * @return list<array{page: int, pageTitle: string, content: int, language: int, hidden: bool}>
+     * Each entry is one plugin: the page of the site (title in the plugin's language, the path of its
+     * ancestors to tell same-named pages apart), the language, whether the user may open the page,
+     * its address in the frontend, and whether the plugin shows the form step by step.
+     *
+     * @return list<array{page: int, pageTitle: string, content: int, language: int, hidden: bool, path: list<string>, languageTitle: string, access: bool, url: string, steps: bool}>
      */
     public function usage(int $formUid, array $translationUids = []): array
     {
@@ -271,20 +281,27 @@ class FormReader
             if (!in_array($plugin['form'], $uids, true)) {
                 continue;
             }
-            $page = $this->forms->findPage($plugin['page']);
-            if ($page === null) {
+            $default = $this->forms->findPage($plugin['page']);
+            if ($default === null) {
                 continue;
             }
+            $page = $default;
             if ($plugin['language'] > 0) {
                 // The page as visitors of that language see it.
                 $page = $this->forms->findPageTranslation($plugin['page'], $plugin['language']) ?? $page;
             }
+            $site = $this->siteFor($plugin['page']);
             $usage[] = [
                 'page' => $plugin['page'],
                 'pageTitle' => Cast::string($page['title'] ?? ''),
                 'content' => $plugin['content'],
                 'language' => $plugin['language'],
                 'hidden' => $plugin['hidden'] || Cast::bool($page['hidden'] ?? false),
+                'path' => $this->pathOf(Cast::int($default['pid'] ?? 0)),
+                'languageTitle' => $this->languageTitle($site, $plugin['language']),
+                'access' => $this->access->canShowPage($default),
+                'url' => self::isViewable($default) ? $this->frontendUrl($site, $plugin['page'], $plugin['language']) : '',
+                'steps' => $plugin['steps'],
             ];
         }
 
@@ -315,10 +332,95 @@ class FormReader
             'css' => Cast::string($form['css'] ?? ''),
             'changed' => Cast::int($form['tstamp'] ?? 0),
             'usage' => $this->usage($uid, $translationUids),
-            'mails' => $this->forms->mailStatistics(array_merge([$uid], $translationUids)),
+            'mails' => $this->mails(array_merge([$uid], $translationUids)),
             'languages' => $this->languages($state, $translations),
             'lockedBy' => $this->access->lockedBy($uid),
         ];
+    }
+
+    /**
+     * Count and date of the last mail, the folder that holds them, and whether the user may open it
+     * (for the link to Powermail's mail list).
+     *
+     * @param list<int> $formUids
+     *
+     * @return array{count: int, last: int, folder: int, access: bool}
+     */
+    private function mails(array $formUids): array
+    {
+        $statistics = $this->forms->mailStatistics($formUids);
+        $folder = $statistics['count'] > 0 ? $this->forms->mailFolder($formUids) : 0;
+        $row = $folder > 0 ? $this->forms->findPage($folder) : null;
+
+        return $statistics + ['folder' => $folder, 'access' => $row !== null && $this->access->canShowPage($row)];
+    }
+
+    /**
+     * Titles of a page and its ancestors up to the site's root, root first (the path behind a page's
+     * title that tells pages of the same name apart).
+     *
+     * @return list<string>
+     */
+    private function pathOf(int $uid): array
+    {
+        if ($uid <= 0) {
+            return [];
+        }
+        if (isset($this->paths[$uid])) {
+            return $this->paths[$uid];
+        }
+        $titles = [];
+        $seen = [];
+        for ($current = $uid; $current > 0 && !isset($seen[$current]) && count($titles) < 20; ) {
+            $seen[$current] = true;
+            $row = $this->forms->findPage($current);
+            if ($row === null) {
+                break;
+            }
+            array_unshift($titles, Cast::string($row['title'] ?? ''));
+            if (Cast::bool($row['is_siteroot'] ?? false)) {
+                break;
+            }
+            $current = Cast::int($row['pid'] ?? 0);
+        }
+
+        return $this->paths[$uid] = $titles;
+    }
+
+    private function languageTitle(?Site $site, int $languageId): string
+    {
+        if ($site === null) {
+            return '';
+        }
+        try {
+            return $site->getLanguageById($languageId)->getTitle();
+        } catch (\InvalidArgumentException) {
+            return '';
+        }
+    }
+
+    /**
+     * Whether the frontend shows this page at all: folders, spacers and the recycler (255, no constant left in 14.3) have no address
+     * (TYPO3's own "View" button is off for them too).
+     *
+     * @param array<string, mixed> $page
+     */
+    private static function isViewable(array $page): bool
+    {
+        return !in_array(Cast::int($page['doktype'] ?? 1), [PageRepository::DOKTYPE_SYSFOLDER, PageRepository::DOKTYPE_SPACER, 255], true);
+    }
+
+    /** The page's address in the frontend, in the plugin's language; empty when there is none. */
+    private function frontendUrl(?Site $site, int $page, int $languageId): string
+    {
+        if ($site === null) {
+            return '';
+        }
+        try {
+            return (string)$site->getRouter()->generateUri($page, ['_language' => $languageId]);
+        } catch (\Throwable) {
+            return '';
+        }
     }
 
     /**

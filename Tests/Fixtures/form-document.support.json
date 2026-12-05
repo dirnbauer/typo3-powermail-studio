@@ -2,85 +2,776 @@
   "version": 1,
   "hash": "fixture",
   "form": {
-    "uid": 1486, "pid": 712, "title": "Support request", "hidden": false, "note": "", "css": "", "changed": 1764839000,
-    "usage": [{ "page": 716, "pageTitle": "Support", "content": 9002, "language": 0, "hidden": false }],
-    "mails": { "count": 12, "last": 1764830000 },
-    "languages": [{ "id": 1, "title": "Deutsch", "form": 1502, "complete": true }],
+    "uid": 1486,
+    "pid": 712,
+    "title": "Support request",
+    "hidden": false,
+    "note": "",
+    "css": "",
+    "changed": 1764839000,
+    "usage": [
+      {
+        "page": 716,
+        "pageTitle": "Support",
+        "content": 9002,
+        "language": 0,
+        "hidden": false,
+        "path": [
+          "Desiderio",
+          "Service"
+        ],
+        "languageTitle": "English",
+        "access": true,
+        "url": "https://lab.test/service/support",
+        "steps": true
+      },
+      {
+        "page": 716,
+        "pageTitle": "Support DE",
+        "content": 9003,
+        "language": 1,
+        "hidden": false,
+        "path": [
+          "Desiderio",
+          "Service"
+        ],
+        "languageTitle": "Deutsch",
+        "access": true,
+        "url": "https://lab.test/de/service/support",
+        "steps": true
+      },
+      {
+        "page": 1026,
+        "pageTitle": "Element Library",
+        "content": 9010,
+        "language": 0,
+        "hidden": false,
+        "path": [
+          "Desiderio",
+          "Content types"
+        ],
+        "languageTitle": "English",
+        "access": true,
+        "url": "https://lab.test/content-types/element-library",
+        "steps": false
+      },
+      {
+        "page": 1064,
+        "pageTitle": "Element Library",
+        "content": 9011,
+        "language": 0,
+        "hidden": false,
+        "path": [
+          "Innesto",
+          "Library"
+        ],
+        "languageTitle": "English",
+        "access": false,
+        "url": "https://lab.test/innesto/element-library",
+        "steps": false
+      }
+    ],
+    "mails": {
+      "count": 12,
+      "last": 1764830000,
+      "folder": 730,
+      "access": true
+    },
+    "languages": [
+      {
+        "id": 1,
+        "title": "Deutsch",
+        "form": 1502,
+        "complete": true
+      }
+    ],
     "lockedBy": null
   },
   "pages": [
     {
-      "id": "page-3001", "uid": 3001, "title": "Your request", "css": "",
+      "id": "page-3001",
+      "uid": 3001,
+      "title": "Your request",
+      "css": "",
       "fields": [
-        { "id": "field-9001", "uid": 9001, "type": "input", "label": "Name", "marker": "name", "markerLocked": false, "required": true, "requiredText": "", "validation": "", "validationValue": "", "placeholder": "", "prefill": "", "description": "", "options": [], "multiple": false, "css": "", "text": "", "senderEmail": false, "senderName": true, "autocomplete": "name", "extra": {} },
-        { "id": "field-9002", "uid": 9002, "type": "input", "label": "Email", "marker": "email", "markerLocked": false, "required": true, "requiredText": "", "validation": "1", "validationValue": "", "placeholder": "", "prefill": "", "description": "", "options": [], "multiple": false, "css": "", "text": "", "senderEmail": true, "senderName": false, "autocomplete": "email", "extra": {} },
-        { "id": "field-9003", "uid": 9003, "type": "select", "label": "Topic", "marker": "topic", "markerLocked": false, "required": true, "requiredText": "", "validation": "", "validationValue": "", "placeholder": "", "prefill": "", "description": "", "options": [{ "label": "Billing", "value": "billing", "selected": false }, { "label": "Technical problem", "value": "technical", "selected": false }, { "label": "Something else", "value": "other", "selected": false }], "multiple": false, "css": "", "text": "", "senderEmail": false, "senderName": false, "autocomplete": "", "extra": {} },
-        { "id": "field-9004", "uid": 9004, "type": "input", "label": "Invoice number", "marker": "invoicenumber", "markerLocked": false, "required": false, "requiredText": "", "validation": "", "validationValue": "", "placeholder": "", "prefill": "", "description": "", "options": [], "multiple": false, "css": "", "text": "", "senderEmail": false, "senderName": false, "autocomplete": "", "extra": {} },
-        { "id": "field-9005", "uid": 9005, "type": "check", "label": "Call me back", "marker": "callback", "markerLocked": false, "required": false, "requiredText": "", "validation": "", "validationValue": "", "placeholder": "", "prefill": "", "description": "", "options": [{ "label": "Yes, please call me", "value": "yes", "selected": false }], "multiple": false, "css": "", "text": "", "senderEmail": false, "senderName": false, "autocomplete": "", "extra": {} },
-        { "id": "field-9006", "uid": 9006, "type": "input", "label": "Phone number", "marker": "phone", "markerLocked": false, "required": false, "requiredText": "", "validation": "", "validationValue": "", "placeholder": "", "prefill": "", "description": "", "options": [], "multiple": false, "css": "", "text": "", "senderEmail": false, "senderName": false, "autocomplete": "tel", "extra": {} }
+        {
+          "id": "field-9001",
+          "uid": 9001,
+          "type": "input",
+          "label": "Name",
+          "marker": "name",
+          "markerLocked": false,
+          "required": true,
+          "requiredText": "",
+          "validation": "",
+          "validationValue": "",
+          "placeholder": "",
+          "prefill": "",
+          "description": "",
+          "options": [],
+          "multiple": false,
+          "css": "",
+          "text": "",
+          "senderEmail": false,
+          "senderName": true,
+          "autocomplete": "name",
+          "extra": {}
+        },
+        {
+          "id": "field-9002",
+          "uid": 9002,
+          "type": "input",
+          "label": "Email",
+          "marker": "email",
+          "markerLocked": false,
+          "required": true,
+          "requiredText": "",
+          "validation": "1",
+          "validationValue": "",
+          "placeholder": "",
+          "prefill": "",
+          "description": "",
+          "options": [],
+          "multiple": false,
+          "css": "",
+          "text": "",
+          "senderEmail": true,
+          "senderName": false,
+          "autocomplete": "email",
+          "extra": {}
+        },
+        {
+          "id": "field-9003",
+          "uid": 9003,
+          "type": "select",
+          "label": "Topic",
+          "marker": "topic",
+          "markerLocked": false,
+          "required": true,
+          "requiredText": "",
+          "validation": "",
+          "validationValue": "",
+          "placeholder": "",
+          "prefill": "",
+          "description": "",
+          "options": [
+            {
+              "label": "Billing",
+              "value": "billing",
+              "selected": false
+            },
+            {
+              "label": "Technical problem",
+              "value": "technical",
+              "selected": false
+            },
+            {
+              "label": "Something else",
+              "value": "other",
+              "selected": false
+            }
+          ],
+          "multiple": false,
+          "css": "",
+          "text": "",
+          "senderEmail": false,
+          "senderName": false,
+          "autocomplete": "",
+          "extra": {}
+        },
+        {
+          "id": "field-9004",
+          "uid": 9004,
+          "type": "input",
+          "label": "Invoice number",
+          "marker": "invoicenumber",
+          "markerLocked": false,
+          "required": false,
+          "requiredText": "",
+          "validation": "",
+          "validationValue": "",
+          "placeholder": "",
+          "prefill": "",
+          "description": "",
+          "options": [],
+          "multiple": false,
+          "css": "",
+          "text": "",
+          "senderEmail": false,
+          "senderName": false,
+          "autocomplete": "",
+          "extra": {}
+        },
+        {
+          "id": "field-9005",
+          "uid": 9005,
+          "type": "check",
+          "label": "Call me back",
+          "marker": "callback",
+          "markerLocked": false,
+          "required": false,
+          "requiredText": "",
+          "validation": "",
+          "validationValue": "",
+          "placeholder": "",
+          "prefill": "",
+          "description": "",
+          "options": [
+            {
+              "label": "Yes, please call me",
+              "value": "yes",
+              "selected": false
+            }
+          ],
+          "multiple": false,
+          "css": "",
+          "text": "",
+          "senderEmail": false,
+          "senderName": false,
+          "autocomplete": "",
+          "extra": {}
+        },
+        {
+          "id": "field-9006",
+          "uid": 9006,
+          "type": "input",
+          "label": "Phone number",
+          "marker": "phone",
+          "markerLocked": false,
+          "required": false,
+          "requiredText": "",
+          "validation": "",
+          "validationValue": "",
+          "placeholder": "",
+          "prefill": "",
+          "description": "",
+          "options": [],
+          "multiple": false,
+          "css": "",
+          "text": "",
+          "senderEmail": false,
+          "senderName": false,
+          "autocomplete": "tel",
+          "extra": {}
+        }
       ]
     },
     {
-      "id": "page-3002", "uid": 3002, "title": "Details", "css": "",
+      "id": "page-3002",
+      "uid": 3002,
+      "title": "Details",
+      "css": "",
       "fields": [
-        { "id": "field-9007", "uid": 9007, "type": "textarea", "label": "What happened?", "marker": "message", "markerLocked": false, "required": true, "requiredText": "", "validation": "", "validationValue": "", "placeholder": "", "prefill": "", "description": "", "options": [], "multiple": false, "css": "", "text": "", "senderEmail": false, "senderName": false, "autocomplete": "", "extra": {} },
-        { "id": "field-9008", "uid": 9008, "type": "input", "label": "Urgent callback slot", "marker": "urgentslot", "markerLocked": false, "required": false, "requiredText": "", "validation": "", "validationValue": "", "placeholder": "", "prefill": "", "description": "", "options": [], "multiple": false, "css": "", "text": "", "senderEmail": false, "senderName": false, "autocomplete": "", "extra": {} },
-        { "id": "field-9009", "uid": 9009, "type": "submit", "label": "Send request", "marker": "submit", "markerLocked": false, "required": false, "requiredText": "", "validation": "", "validationValue": "", "placeholder": "", "prefill": "", "description": "", "options": [], "multiple": false, "css": "", "text": "", "senderEmail": false, "senderName": false, "autocomplete": "", "extra": {} }
+        {
+          "id": "field-9007",
+          "uid": 9007,
+          "type": "textarea",
+          "label": "What happened?",
+          "marker": "message",
+          "markerLocked": false,
+          "required": true,
+          "requiredText": "",
+          "validation": "",
+          "validationValue": "",
+          "placeholder": "",
+          "prefill": "",
+          "description": "",
+          "options": [],
+          "multiple": false,
+          "css": "",
+          "text": "",
+          "senderEmail": false,
+          "senderName": false,
+          "autocomplete": "",
+          "extra": {}
+        },
+        {
+          "id": "field-9008",
+          "uid": 9008,
+          "type": "input",
+          "label": "Urgent callback slot",
+          "marker": "urgentslot",
+          "markerLocked": false,
+          "required": false,
+          "requiredText": "",
+          "validation": "",
+          "validationValue": "",
+          "placeholder": "",
+          "prefill": "",
+          "description": "",
+          "options": [],
+          "multiple": false,
+          "css": "",
+          "text": "",
+          "senderEmail": false,
+          "senderName": false,
+          "autocomplete": "",
+          "extra": {}
+        },
+        {
+          "id": "field-9009",
+          "uid": 9009,
+          "type": "submit",
+          "label": "Send request",
+          "marker": "submit",
+          "markerLocked": false,
+          "required": false,
+          "requiredText": "",
+          "validation": "",
+          "validationValue": "",
+          "placeholder": "",
+          "prefill": "",
+          "description": "",
+          "options": [],
+          "multiple": false,
+          "css": "",
+          "text": "",
+          "senderEmail": false,
+          "senderName": false,
+          "autocomplete": "",
+          "extra": {}
+        }
       ]
     }
   ],
   "rules": [
-    { "id": "rule-77", "uid": 77, "title": "", "action": "show", "target": { "kind": "field", "id": "field-9004" }, "match": "all",
-      "when": [{ "id": "when-201", "uid": 201, "source": { "kind": "field", "id": "field-9003" }, "operator": "is", "value": "billing", "compareField": null }] },
-    { "id": "rule-78", "uid": 78, "title": "", "action": "show", "target": { "kind": "field", "id": "field-9006" }, "match": "all",
-      "when": [{ "id": "when-202", "uid": 202, "source": { "kind": "field", "id": "field-9005" }, "operator": "isSet", "value": "", "compareField": null }] },
-    { "id": "rule-79", "uid": 79, "title": "", "action": "show", "target": { "kind": "field", "id": "field-9008" }, "match": "any",
+    {
+      "id": "rule-77",
+      "uid": 77,
+      "title": "",
+      "action": "show",
+      "target": {
+        "kind": "field",
+        "id": "field-9004"
+      },
+      "match": "all",
       "when": [
-        { "id": "when-203", "uid": 203, "source": { "kind": "jev", "decision": 293, "question": "urgency" }, "operator": "jevChoiceIs", "value": "high", "compareField": null },
-        { "id": "when-204", "uid": 204, "source": { "kind": "jev", "decision": 293, "question": "frustration" }, "operator": "jevScoreAtLeast", "value": "0.8", "compareField": null }
-      ] }
+        {
+          "id": "when-201",
+          "uid": 201,
+          "source": {
+            "kind": "field",
+            "id": "field-9003"
+          },
+          "operator": "is",
+          "value": "billing",
+          "compareField": null
+        }
+      ]
+    },
+    {
+      "id": "rule-78",
+      "uid": 78,
+      "title": "",
+      "action": "show",
+      "target": {
+        "kind": "field",
+        "id": "field-9006"
+      },
+      "match": "all",
+      "when": [
+        {
+          "id": "when-202",
+          "uid": 202,
+          "source": {
+            "kind": "field",
+            "id": "field-9005"
+          },
+          "operator": "isSet",
+          "value": "",
+          "compareField": null
+        }
+      ]
+    },
+    {
+      "id": "rule-79",
+      "uid": 79,
+      "title": "",
+      "action": "show",
+      "target": {
+        "kind": "field",
+        "id": "field-9008"
+      },
+      "match": "any",
+      "when": [
+        {
+          "id": "when-203",
+          "uid": 203,
+          "source": {
+            "kind": "jev",
+            "decision": 293,
+            "question": "urgency"
+          },
+          "operator": "jevChoiceIs",
+          "value": "high",
+          "compareField": null
+        },
+        {
+          "id": "when-204",
+          "uid": 204,
+          "source": {
+            "kind": "jev",
+            "decision": 293,
+            "question": "frustration"
+          },
+          "operator": "jevScoreAtLeast",
+          "value": "0.8",
+          "compareField": null
+        }
+      ]
+    }
   ],
-  "delivery": { "routing": { "decision": 0, "question": "" } },
+  "delivery": {
+    "routing": {
+      "decision": 0,
+      "question": ""
+    }
+  },
   "meta": {
     "fieldTypes": [
-      { "type": "input", "label": "Text", "icon": "form-text", "group": "input", "properties": ["label", "required", "validation", "placeholder", "prefill", "description", "css", "autocomplete", "senderEmail", "senderName"], "canBeSource": true, "canBeTarget": true },
-      { "type": "textarea", "label": "Long text", "icon": "form-textarea", "group": "input", "properties": ["label", "required", "validation", "placeholder", "prefill", "description", "css"], "canBeSource": true, "canBeTarget": true },
-      { "type": "select", "label": "Dropdown", "icon": "form-single-select", "group": "choice", "properties": ["label", "required", "options", "multiple", "description", "css"], "canBeSource": true, "canBeTarget": true },
-      { "type": "check", "label": "Checkboxes", "icon": "form-multi-checkbox", "group": "choice", "properties": ["label", "required", "options", "description", "css"], "canBeSource": true, "canBeTarget": true },
-      { "type": "radio", "label": "Radio buttons", "icon": "form-radio-button", "group": "choice", "properties": ["label", "required", "options", "description", "css"], "canBeSource": true, "canBeTarget": true },
-      { "type": "date", "label": "Date", "icon": "form-date-picker", "group": "input", "properties": ["label", "required", "placeholder", "description", "css"], "canBeSource": true, "canBeTarget": true },
-      { "type": "file", "label": "File upload", "icon": "form-file-upload", "group": "input", "properties": ["label", "required", "description", "css"], "canBeSource": false, "canBeTarget": true },
-      { "type": "hidden", "label": "Hidden value", "icon": "form-hidden", "group": "other", "properties": ["label", "prefill"], "canBeSource": true, "canBeTarget": false },
-      { "type": "text", "label": "Text block", "icon": "form-static-text", "group": "content", "properties": ["label", "text", "css"], "canBeSource": false, "canBeTarget": true },
-      { "type": "submit", "label": "Send button", "icon": "form-finisher", "group": "other", "properties": ["label", "css"], "canBeSource": false, "canBeTarget": true }
+      {
+        "type": "input",
+        "label": "Text",
+        "icon": "form-text",
+        "group": "input",
+        "properties": [
+          "label",
+          "required",
+          "validation",
+          "placeholder",
+          "prefill",
+          "description",
+          "css",
+          "autocomplete",
+          "senderEmail",
+          "senderName"
+        ],
+        "canBeSource": true,
+        "canBeTarget": true
+      },
+      {
+        "type": "textarea",
+        "label": "Long text",
+        "icon": "form-textarea",
+        "group": "input",
+        "properties": [
+          "label",
+          "required",
+          "validation",
+          "placeholder",
+          "prefill",
+          "description",
+          "css"
+        ],
+        "canBeSource": true,
+        "canBeTarget": true
+      },
+      {
+        "type": "select",
+        "label": "Dropdown",
+        "icon": "form-single-select",
+        "group": "choice",
+        "properties": [
+          "label",
+          "required",
+          "options",
+          "multiple",
+          "description",
+          "css"
+        ],
+        "canBeSource": true,
+        "canBeTarget": true
+      },
+      {
+        "type": "check",
+        "label": "Checkboxes",
+        "icon": "form-multi-checkbox",
+        "group": "choice",
+        "properties": [
+          "label",
+          "required",
+          "options",
+          "description",
+          "css"
+        ],
+        "canBeSource": true,
+        "canBeTarget": true
+      },
+      {
+        "type": "radio",
+        "label": "Radio buttons",
+        "icon": "form-radio-button",
+        "group": "choice",
+        "properties": [
+          "label",
+          "required",
+          "options",
+          "description",
+          "css"
+        ],
+        "canBeSource": true,
+        "canBeTarget": true
+      },
+      {
+        "type": "date",
+        "label": "Date",
+        "icon": "form-date-picker",
+        "group": "input",
+        "properties": [
+          "label",
+          "required",
+          "placeholder",
+          "description",
+          "css"
+        ],
+        "canBeSource": true,
+        "canBeTarget": true
+      },
+      {
+        "type": "file",
+        "label": "File upload",
+        "icon": "form-file-upload",
+        "group": "input",
+        "properties": [
+          "label",
+          "required",
+          "description",
+          "css"
+        ],
+        "canBeSource": false,
+        "canBeTarget": true
+      },
+      {
+        "type": "hidden",
+        "label": "Hidden value",
+        "icon": "form-hidden",
+        "group": "other",
+        "properties": [
+          "label",
+          "prefill"
+        ],
+        "canBeSource": true,
+        "canBeTarget": false
+      },
+      {
+        "type": "text",
+        "label": "Text block",
+        "icon": "form-static-text",
+        "group": "content",
+        "properties": [
+          "label",
+          "text",
+          "css"
+        ],
+        "canBeSource": false,
+        "canBeTarget": true
+      },
+      {
+        "type": "submit",
+        "label": "Send button",
+        "icon": "form-finisher",
+        "group": "other",
+        "properties": [
+          "label",
+          "css"
+        ],
+        "canBeSource": false,
+        "canBeTarget": true
+      }
     ],
-    "validations": [{ "key": "1", "label": "Email" }, { "key": "2", "label": "URL" }, { "key": "3", "label": "Phone" }, { "key": "4", "label": "Numbers only" }],
+    "validations": [
+      {
+        "key": "1",
+        "label": "Email"
+      },
+      {
+        "key": "2",
+        "label": "URL"
+      },
+      {
+        "key": "3",
+        "label": "Phone"
+      },
+      {
+        "key": "4",
+        "label": "Numbers only"
+      }
+    ],
     "operators": [
-      { "key": "isSet", "ops": 0, "needs": "none", "group": "state", "label": "is filled in" },
-      { "key": "isNotSet", "ops": 1, "needs": "none", "group": "state", "label": "is empty" },
-      { "key": "contains", "ops": 2, "needs": "value", "group": "value", "label": "contains" },
-      { "key": "containsNot", "ops": 3, "needs": "value", "group": "value", "label": "does not contain" },
-      { "key": "is", "ops": 4, "needs": "value", "group": "value", "label": "is" },
-      { "key": "isNot", "ops": 5, "needs": "value", "group": "value", "label": "is not" },
-      { "key": "greaterThan", "ops": 6, "needs": "number", "group": "value", "label": "is greater than" },
-      { "key": "lessThan", "ops": 7, "needs": "number", "group": "value", "label": "is less than" },
-      { "key": "containsField", "ops": 8, "needs": "field", "group": "field", "label": "contains the value of" },
-      { "key": "containsFieldNot", "ops": 9, "needs": "field", "group": "field", "label": "does not contain the value of" },
-      { "key": "jevChoiceIs", "ops": 100, "needs": "option", "group": "jev", "label": "with" },
-      { "key": "jevChoiceIsNot", "ops": 101, "needs": "option", "group": "jev", "label": "not with" },
-      { "key": "jevScoreAtLeast", "ops": 102, "needs": "number", "group": "jev", "label": "at least" },
-      { "key": "jevScoreBelow", "ops": 103, "needs": "number", "group": "jev", "label": "below" },
-      { "key": "jevLikelihoodAbove", "ops": 104, "needs": "number", "group": "jev", "label": "at least" },
-      { "key": "jevLikelihoodBelow", "ops": 105, "needs": "number", "group": "jev", "label": "below" }
+      {
+        "key": "isSet",
+        "ops": 0,
+        "needs": "none",
+        "group": "state",
+        "label": "is filled in"
+      },
+      {
+        "key": "isNotSet",
+        "ops": 1,
+        "needs": "none",
+        "group": "state",
+        "label": "is empty"
+      },
+      {
+        "key": "contains",
+        "ops": 2,
+        "needs": "value",
+        "group": "value",
+        "label": "contains"
+      },
+      {
+        "key": "containsNot",
+        "ops": 3,
+        "needs": "value",
+        "group": "value",
+        "label": "does not contain"
+      },
+      {
+        "key": "is",
+        "ops": 4,
+        "needs": "value",
+        "group": "value",
+        "label": "is"
+      },
+      {
+        "key": "isNot",
+        "ops": 5,
+        "needs": "value",
+        "group": "value",
+        "label": "is not"
+      },
+      {
+        "key": "greaterThan",
+        "ops": 6,
+        "needs": "number",
+        "group": "value",
+        "label": "is greater than"
+      },
+      {
+        "key": "lessThan",
+        "ops": 7,
+        "needs": "number",
+        "group": "value",
+        "label": "is less than"
+      },
+      {
+        "key": "containsField",
+        "ops": 8,
+        "needs": "field",
+        "group": "field",
+        "label": "contains the value of"
+      },
+      {
+        "key": "containsFieldNot",
+        "ops": 9,
+        "needs": "field",
+        "group": "field",
+        "label": "does not contain the value of"
+      },
+      {
+        "key": "jevChoiceIs",
+        "ops": 100,
+        "needs": "option",
+        "group": "jev",
+        "label": "with"
+      },
+      {
+        "key": "jevChoiceIsNot",
+        "ops": 101,
+        "needs": "option",
+        "group": "jev",
+        "label": "not with"
+      },
+      {
+        "key": "jevScoreAtLeast",
+        "ops": 102,
+        "needs": "number",
+        "group": "jev",
+        "label": "at least"
+      },
+      {
+        "key": "jevScoreBelow",
+        "ops": 103,
+        "needs": "number",
+        "group": "jev",
+        "label": "below"
+      },
+      {
+        "key": "jevLikelihoodAbove",
+        "ops": 104,
+        "needs": "number",
+        "group": "jev",
+        "label": "at least"
+      },
+      {
+        "key": "jevLikelihoodBelow",
+        "ops": 105,
+        "needs": "number",
+        "group": "jev",
+        "label": "below"
+      }
     ],
-    "jev": { "available": true, "decisions": [{ "uid": 293, "title": "Support triage", "threshold": 0.7, "questions": [
-      { "id": "urgency", "label": "Urgency", "type": "choice", "options": [{ "id": "low", "label": "Low" }, { "id": "normal", "label": "Normal" }, { "id": "high", "label": "High" }] },
-      { "id": "frustration", "label": "Frustration", "type": "score", "options": [] },
-      { "id": "is_complaint", "label": "Is a complaint", "type": "noul", "options": [] }
-    ] }] },
-    "conditions": { "available": true, "loopLimit": 100 },
-    "defaults": { "senderName": "Webconsulting", "senderEmail": "office@webconsulting.at", "receiverEmail": "office@webconsulting.at", "receiverSubject": "Form submission" },
-    "preview": { "url": "" },
-    "permissions": { "edit": true, "delete": true, "rules": true, "settings": true }
+    "jev": {
+      "available": true,
+      "decisions": [
+        {
+          "uid": 293,
+          "title": "Support triage",
+          "threshold": 0.7,
+          "questions": [
+            {
+              "id": "urgency",
+              "label": "Urgency",
+              "type": "choice",
+              "options": [
+                {
+                  "id": "low",
+                  "label": "Low"
+                },
+                {
+                  "id": "normal",
+                  "label": "Normal"
+                },
+                {
+                  "id": "high",
+                  "label": "High"
+                }
+              ]
+            },
+            {
+              "id": "frustration",
+              "label": "Frustration",
+              "type": "score",
+              "options": []
+            },
+            {
+              "id": "is_complaint",
+              "label": "Is a complaint",
+              "type": "noul",
+              "options": []
+            }
+          ]
+        }
+      ]
+    },
+    "conditions": {
+      "available": true,
+      "loopLimit": 100
+    },
+    "defaults": {
+      "senderName": "Webconsulting",
+      "senderEmail": "office@webconsulting.at",
+      "receiverEmail": "office@webconsulting.at",
+      "receiverSubject": "Form submission"
+    },
+    "preview": {
+      "url": ""
+    },
+    "permissions": {
+      "edit": true,
+      "delete": true,
+      "rules": true,
+      "settings": true
+    }
   }
 }

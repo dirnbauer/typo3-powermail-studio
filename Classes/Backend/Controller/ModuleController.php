@@ -20,7 +20,7 @@ use TYPO3\CMS\Core\Site\Entity\Site;
 use Webconsulting\PowermailStudio\Backend\Access;
 use Webconsulting\PowermailStudio\Backend\Labels;
 use Webconsulting\PowermailStudio\Backend\SiteSelection;
-use Webconsulting\PowermailStudio\Configuration\Settings;
+use Webconsulting\PowermailStudio\Configuration\SiteSettingsReader;
 use Webconsulting\PowermailStudio\Domain\FormReader;
 use Webconsulting\PowermailStudio\Support\Cast;
 
@@ -50,6 +50,7 @@ final readonly class ModuleController
         private FormReader $reader,
         private Access $access,
         private Labels $labels,
+        private SiteSettingsReader $settingsReader,
     ) {}
 
     public function overviewAction(ServerRequestInterface $request): ResponseInterface
@@ -139,7 +140,7 @@ final readonly class ModuleController
 
     private function mayCreate(Site $site): bool
     {
-        $settings = Settings::fromSite($site);
+        $settings = $this->settingsReader->forSite($site);
 
         return $this->access->isLive() && $settings->storagePid > 0 && $this->access->canWriteIn($settings->storagePid);
     }
@@ -161,6 +162,12 @@ final readonly class ModuleController
         // "Used on" names pages; each leads to that page in the page module, for whoever may open it.
         if ($user !== null && $this->modules->accessGranted('web_layout', $user)) {
             $links['page'] = (string)$this->uriBuilder->buildUriFromRoute('web_layout', ['id' => '__PAGE__']);
+        }
+        // "12 mails received" leads to Powermail's own mail list, on the folder that holds them and
+        // filtered to this form: Extbase modules take their arguments without a namespace in TYPO3 14,
+        // and Powermail's list reads `filter[form]` (MailRepository::getConstraintsForFindAllInPid()).
+        if ($user !== null && $this->modules->isModuleRegistered('powermail_list') && $this->modules->accessGranted('powermail_list', $user)) {
+            $links['mails'] = (string)$this->uriBuilder->buildUriFromRoute('powermail_list', ['id' => '__PID__', 'filter' => ['form' => '__FORM__']]);
         }
         if ($user !== null && $this->modules->accessGranted(self::JEV_MODULE, $user)) {
             $links['jevDecisions'] = (string)$this->uriBuilder->buildUriFromRoute(self::JEV_MODULE);

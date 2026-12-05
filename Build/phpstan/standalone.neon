@@ -1,0 +1,31 @@
+# PHPStan for a clone of this repository on its own (CI, `composer ci:phpstan`), with the packages in
+# .Build/vendor. The same level and settings as Build/phpstan.neon, which the TYPO3 lab uses.
+#
+# In GitHub Actions Powermail is not installed (Build/Scripts/ci-drop-private-packages.sh): only
+# errors that name a class of Powermail or Powermail Conditions are ignored, because those classes
+# are not there. Today the code names powermail_cond's class only as a string, so nothing matches.
+includes:
+    - ../../.Build/vendor/saschaegerer/phpstan-typo3/extension.neon
+
+parameters:
+    level: 8
+    phpVersion: 80400
+    paths:
+        - ../../Classes
+        - ../../Configuration
+        - ../../Tests
+    excludePaths:
+        analyseAndScan:
+            - ../../Tests/Fixtures (?)
+            - ../../Tests/JavaScript (?)
+            - ../../Tests/Browser (?)
+            - ../../Tests/Acceptance (?)
+    tmpDir: ../../var/phpstan
+    treatPhpDocTypesAsCertain: false
+    checkTooWideReturnTypesInProtectedAndPublicMethods: true
+    checkUninitializedProperties: true
+    ignoreErrors:
+        -
+            identifier: class.notFound
+            message: '#In2code\\Powermail(Cond)?\\#'
+            reportUnmatched: false

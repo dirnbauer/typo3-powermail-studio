@@ -10,6 +10,7 @@ use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use Webconsulting\PowermailStudio\Backend\Controller\ApiController;
 use Webconsulting\PowermailStudio\Domain\FormRepository;
+use Webconsulting\PowermailStudio\Support\Cast;
 use Webconsulting\PowermailStudio\Tests\Functional\PowermailStudioTestCase;
 
 /**
@@ -248,6 +249,25 @@ final class ApiControllerTest extends PowermailStudioTestCase
 
         self::assertSame(400, $response->getStatusCode());
         self::assertSame(['storagePid' => 'There is no page 999.'], self::json($response)['fields']);
+    }
+
+    #[Test]
+    public function aStaleSiteConfigurationCacheIsNotBelievedAndHeals(): void
+    {
+        // The cache holds the site as it was; then the file changes without a flush (as when a parallel
+        // request stores the old configuration again just after a write flushed it).
+        $finder = $this->get(SiteFinder::class);
+        $finder->getAllSites(false);
+        self::assertSame('', Cast::string($finder->getSiteByIdentifier('test')->getSettings()->get('powermailStudio.sender.email', '')));
+        file_put_contents($this->settingsFile(), "powermailStudio.storagePid: 2\npowermailStudio.sender.email: forms@example.org\n");
+        self::assertSame('', Cast::string($finder->getSiteByIdentifier('test')->getSettings()->get('powermailStudio.sender.email', '')), 'the cached site is stale');
+
+        $listed = self::json($this->api()->listAction($this->request([], ['site' => 'test'])))['settings'];
+        self::assertSame('forms@example.org', $listed['sender']['email'], 'the module reads the file');
+
+        // The core cache was flushed: the next request builds the site from the file again.
+        $this->get(\TYPO3\CMS\Core\Cache\CacheManager::class)->getCache('runtime')->flush();
+        self::assertSame('forms@example.org', Cast::string($this->get(SiteFinder::class)->getSiteByIdentifier('test')->getSettings()->get('powermailStudio.sender.email', '')));
     }
 
     #[Test]

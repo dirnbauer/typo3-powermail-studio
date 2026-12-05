@@ -92,12 +92,67 @@
           "pageTitle": "Support",
           "content": 9002,
           "language": 0,
-          "hidden": false
+          "hidden": false,
+          "path": [
+            "Desiderio",
+            "Service"
+          ],
+          "languageTitle": "English",
+          "access": true,
+          "url": "https://lab.test/service/support",
+          "steps": true
+        },
+        {
+          "page": 716,
+          "pageTitle": "Support DE",
+          "content": 9003,
+          "language": 1,
+          "hidden": false,
+          "path": [
+            "Desiderio",
+            "Service"
+          ],
+          "languageTitle": "Deutsch",
+          "access": true,
+          "url": "https://lab.test/de/service/support",
+          "steps": true
+        },
+        {
+          "page": 1026,
+          "pageTitle": "Element Library",
+          "content": 9010,
+          "language": 0,
+          "hidden": false,
+          "path": [
+            "Desiderio",
+            "Content types"
+          ],
+          "languageTitle": "English",
+          "access": true,
+          "url": "https://lab.test/content-types/element-library",
+          "steps": false
+        },
+        {
+          "page": 1064,
+          "pageTitle": "Element Library",
+          "content": 9011,
+          "language": 0,
+          "hidden": false,
+          "path": [
+            "Innesto",
+            "Library"
+          ],
+          "languageTitle": "English",
+          "access": false,
+          "url": "https://lab.test/innesto/element-library",
+          "steps": false
         }
       ],
       "mails": {
         "count": 12,
-        "last": 1764830000
+        "last": 1764830000,
+        "folder": 730,
+        "access": true
       },
       "languages": [
         {
@@ -129,19 +184,35 @@
           "pageTitle": "Contact",
           "content": 8101,
           "language": 0,
-          "hidden": false
+          "hidden": false,
+          "path": [
+            "Desiderio"
+          ],
+          "languageTitle": "English",
+          "access": true,
+          "url": "https://lab.test/contact",
+          "steps": false
         },
         {
           "page": 22,
           "pageTitle": "Imprint",
           "content": 8140,
           "language": 0,
-          "hidden": false
+          "hidden": false,
+          "path": [
+            "Desiderio"
+          ],
+          "languageTitle": "English",
+          "access": true,
+          "url": "https://lab.test/imprint",
+          "steps": false
         }
       ],
       "mails": {
         "count": 31,
-        "last": 1764820000
+        "last": 1764820000,
+        "folder": 730,
+        "access": true
       },
       "languages": [],
       "lockedBy": null,
@@ -163,7 +234,9 @@
       "usage": [],
       "mails": {
         "count": 0,
-        "last": 0
+        "last": 0,
+        "folder": 0,
+        "access": false
       },
       "languages": [],
       "lockedBy": null,
@@ -185,7 +258,9 @@
       "usage": [],
       "mails": {
         "count": 1,
-        "last": 1759100000
+        "last": 1759100000,
+        "folder": 730,
+        "access": true
       },
       "languages": [],
       "lockedBy": {

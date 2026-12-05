@@ -30,6 +30,12 @@ class Labels
         return $arguments === [] ? $text : vsprintf($text, $arguments);
     }
 
+    /** The backend user's language: "de", "en", … */
+    public function languageCode(): string
+    {
+        return $this->languageService()->getLocale()?->getLanguageCode() ?? 'en';
+    }
+
     private function languageService(): LanguageService
     {
         $language = $GLOBALS['LANG'] ?? null;

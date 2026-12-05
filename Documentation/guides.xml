@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<guides
+    xmlns="https://www.phpdoc.org/guides"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://www.phpdoc.org/guides
+        https://www.phpdoc.org/guides/guides.xsd"
+    links-are-relative="true"
+>
+    <extension class="\T3Docs\Typo3DocsTheme\DependencyInjection\Typo3DocsThemeExtension"
+        project-home="https://github.com/dirnbauer/typo3-powermail-studio"
+        project-repository="https://github.com/dirnbauer/typo3-powermail-studio"
+        project-issues="https://github.com/dirnbauer/typo3-powermail-studio/issues"
+        edit-on-github="dirnbauer/typo3-powermail-studio"
+        edit-on-github-branch="main"
+        interlink-shortcode="webconsulting/powermail-studio"
+        typo3-core-preferred="14.3"
+    />
+    <project title="Powermail Studio" release="0.1.0" version="0.1" copyright="webconsulting GmbH" />
+    <inventory id="t3coreapi" url="https://docs.typo3.org/m/typo3/reference-coreapi/main/en-us/" />
+</guides>

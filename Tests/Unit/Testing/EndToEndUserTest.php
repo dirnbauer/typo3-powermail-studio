@@ -95,6 +95,21 @@ final class EndToEndUserTest extends TestCase
     }
 
     #[Test]
+    public function languagesAreTwoLetterCodes(): void
+    {
+        EndToEndUser::assertLanguage('en');
+        EndToEndUser::assertLanguage('de');
+        foreach (['', 'default', 'DE', 'de_AT', "de'--"] as $language) {
+            try {
+                EndToEndUser::assertLanguage($language);
+                self::fail(sprintf('"%s" is accepted', $language));
+            } catch (EndToEndUserException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
+    #[Test]
     public function userNamesAreChecked(): void
     {
         EndToEndUser::assertUsername('powermail-studio-e2e');

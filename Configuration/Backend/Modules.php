@@ -15,7 +15,7 @@ return [
         'access' => 'user',
         'workspaces' => 'live',
         'path' => '/module/content/powermail-studio',
-        'iconIdentifier' => 'content-form',
+        'iconIdentifier' => 'module-taskcenter',
         // The forms of a site, not of a page: no page tree.
         'inheritNavigationComponentFromMainModule' => false,
         'labels' => 'powermail_studio.modules.studio',

@@ -68,7 +68,7 @@
         </unit>
         <unit id="api.error.inUse">
             <segment>
-                <source>Pages still show this form.</source>
+                <source>Pages of the site still show this form.</source>
             </segment>
         </unit>
         <unit id="api.error.invalid">
@@ -78,7 +78,7 @@
         </unit>
         <unit id="api.error.translations">
             <segment>
-                <source>This form has translations. Adding, moving or removing pages and fields is refused so the translations do not fall out of step.</source>
+                <source>This form has translations. Adding, moving or removing form pages and fields is refused so the translations do not fall out of step.</source>
             </segment>
         </unit>
         <unit id="api.error.writeFailed">
@@ -188,7 +188,7 @@
         </unit>
         <unit id="problem.rule.target.missing">
             <segment>
-                <source>The field or page this rule shows or hides was deleted.</source>
+                <source>The field or form page this rule shows or hides was deleted.</source>
             </segment>
         </unit>
         <unit id="problem.rule.source.missing">
@@ -208,7 +208,7 @@
         </unit>
         <unit id="problem.rule.later">
             <segment>
-                <source>This condition reads a field from a later page; visitors have not answered it yet.</source>
+                <source>This condition reads a field from a later form page; visitors have not answered it yet.</source>
             </segment>
         </unit>
         <unit id="problem.rule.conflict">
@@ -223,7 +223,7 @@
         </unit>
         <unit id="problem.submit.missing">
             <segment>
-                <source>The last page has no send button.</source>
+                <source>The last form page has no send button.</source>
             </segment>
         </unit>
         <unit id="problem.sender.missing">
@@ -243,7 +243,7 @@
         </unit>
         <unit id="template.empty.description">
             <segment>
-                <source>One page with a send button.</source>
+                <source>One form page with a send button.</source>
             </segment>
         </unit>
         <unit id="template.page">

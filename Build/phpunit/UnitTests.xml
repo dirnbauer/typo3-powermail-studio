@@ -10,7 +10,7 @@
          failOnWarning="true"
          failOnRisky="true"
          failOnNotice="true"
-         cacheDirectory="../../../../var/phpunit-powermail-studio-unit">
+         cacheDirectory="../../var/phpunit-unit">
     <testsuites>
         <testsuite name="unit">
             <directory>../../Tests/Unit</directory>

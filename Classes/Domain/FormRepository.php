@@ -213,9 +213,11 @@ final readonly class FormRepository
     }
 
     /**
-     * Powermail plugins (tt_content) with the form uid each names in its FlexForm.
+     * Powermail plugins (tt_content) with the form uid each names in its FlexForm, and whether the
+     * plugin shows the form step by step (`settings.flexform.main.moresteps`, tab "Main Settings":
+     * "Do you want to split each page (step by step)?").
      *
-     * @return list<array{content: int, page: int, form: int, language: int, hidden: bool}>
+     * @return list<array{content: int, page: int, form: int, language: int, hidden: bool, steps: bool}>
      */
     public function findPlugins(): array
     {
@@ -239,10 +241,36 @@ final readonly class FormRepository
                 'form' => $form,
                 'language' => Cast::int($row['sys_language_uid']),
                 'hidden' => Cast::bool($row['hidden']),
+                'steps' => self::stepsFromFlexForm(Cast::string($row['pi_flexform'] ?? '')),
             ];
         }
 
         return $plugins;
+    }
+
+    /** Whether a plugin's FlexForm switches Powermail's multi-step display on. */
+    public static function stepsFromFlexForm(string $flexForm): bool
+    {
+        return preg_match('#<field index="settings\.flexform\.main\.moresteps">\s*<value index="vDEF">\s*1\s*<#', $flexForm) === 1;
+    }
+
+    /**
+     * The folder that holds most of the form's received mails (where Powermail's mail list shows them).
+     *
+     * @param list<int> $formUids the form and its translations
+     */
+    public function mailFolder(array $formUids): int
+    {
+        if ($formUids === [] || !isset($GLOBALS['TCA'][self::MAIL])) {
+            return 0;
+        }
+        $query = $this->query(self::MAIL);
+        $row = $query->select('pid')->addSelectLiteral('COUNT(*) AS mails')->from(self::MAIL)
+            ->where($query->expr()->in('form', $query->createNamedParameter($formUids, Connection::PARAM_INT_ARRAY)))
+            ->groupBy('pid')->orderBy('mails', 'DESC')->setMaxResults(1)
+            ->executeQuery()->fetchAssociative();
+
+        return is_array($row) ? Cast::int($row['pid'] ?? 0) : 0;
     }
 
     public static function formFromFlexForm(string $flexForm): int

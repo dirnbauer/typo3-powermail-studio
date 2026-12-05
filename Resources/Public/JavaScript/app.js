@@ -22,6 +22,7 @@
 
 import { html, LitElement, nothing } from 'lit';
 import { ApiError, createApi } from './api.js';
+import { icu, localize, useLabels } from './i18n.js';
 import './overview.js';
 import './editor.js';
 import './settings.js';
@@ -31,15 +32,15 @@ export const LABELS = {
   retry: 'Try again',
   back: 'All forms',
   saved: 'Saved.',
-  created: title => `“${title}” created.`,
-  duplicated: title => `“${title}” created.`,
+  created: icu('“{title}” created.', 'title'),
+  duplicated: icu('“{title}” created.', 'title'),
   removed: 'Form deleted.',
   failed: 'That did not work.',
   conflict: 'Someone else changed this form while you were editing. Saving now would overwrite their work, so nothing was saved.',
   conflictTheirs: 'Load their version',
   conflictMine: 'Keep editing mine',
-  locked: user => `${user} is editing this form at the moment.`,
-  inUse: 'Pages started to use this form in the meantime. Nothing was deleted.',
+  locked: icu('{user} is editing this form at the moment.', 'user'),
+  inUse: 'Pages of the site started to use this form in the meantime. Nothing was deleted.',
   invalid: 'The form has problems that have to be solved before it can be saved.',
   forbidden: 'You are not allowed to do that.',
   leave: 'There are unsaved changes.',
@@ -202,9 +203,24 @@ export class PowermailStudioApp extends LitElement {
     }
   }
 
-  firstUpdated() {
+  async firstUpdated() {
     this.api ??= createApi(this.urls);
+    await this.loadLabels();
     this.load();
+  }
+
+  /**
+   * The interface's words in the user's language: TYPO3's label provider for this extension's
+   * domain (interface.xlf). Outside the backend (the harness) the import fails, the English stays.
+   */
+  async loadLabels() {
+    try {
+      const module = await import('~labels/powermail_studio.interface');
+      useLabels(module.default);
+    } catch {
+      useLabels(null);
+    }
+    this.labels = localize(LABELS, 'app');
   }
 
   async load() {

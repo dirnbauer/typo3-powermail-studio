@@ -96,6 +96,25 @@ class Access
         return is_array($page) && $user->doesUserHaveAccess($page, Permission::PAGE_SHOW);
     }
 
+    /**
+     * Whether the user may open this page of the site (page module, view): in a web mount, and
+     * allowed to show it.
+     *
+     * @param array<string, mixed> $page a pages row of the default language
+     */
+    public function canShowPage(array $page): bool
+    {
+        $user = $this->user();
+        if ($user === null) {
+            return false;
+        }
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        return $user->isInWebMount(Cast::int($page['uid'] ?? 0)) !== null && $user->doesUserHaveAccess($page, Permission::PAGE_SHOW);
+    }
+
     public function canEditRules(): bool
     {
         $user = $this->user();

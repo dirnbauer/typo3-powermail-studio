@@ -66,6 +66,20 @@ final class EndToEndUserTest extends FunctionalTestCase
         self::assertSame([1, 0, 0], [Cast::int($user['admin']), Cast::int($user['disable']), Cast::int($user['deleted'])]);
         self::assertTrue(EndToEndUser::isMarked($user['description']));
         self::assertTrue($this->passwordMatches($password, Cast::string($user['password'])));
+        self::assertSame('en', $user['lang'], 'English unless asked otherwise');
+    }
+
+    #[Test]
+    public function createGivesTheUserTheLanguageAskedFor(): void
+    {
+        $file = $this->folder . '/password';
+        $tester = new CommandTester($this->get(EndToEndUserCommand::class));
+        self::assertSame(0, $tester->execute(['action' => 'create', '--password-file' => $file, '--username' => 'powermail-studio-e2e-2', '--language' => 'de']));
+        self::assertSame('de', $this->users('powermail-studio-e2e-2')[0]['lang']);
+
+        self::assertSame(1, $tester->execute(['action' => 'create', '--password-file' => $file, '--username' => 'powermail-studio-e2e-3', '--language' => 'German']));
+        self::assertStringContainsString('"German" is no language code', $tester->getDisplay());
+        self::assertSame([], $this->users('powermail-studio-e2e-3'), 'nothing written');
     }
 
     #[Test]

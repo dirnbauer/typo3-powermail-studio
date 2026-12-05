@@ -52,7 +52,7 @@
   const fixture = await (await fetch('../../Tests/Fixtures/form-document.support.json')).json();
   const logic = document.querySelector('#logic');
   // What the module hands over when the user may open Jev's own module.
-  logic.links = { settings: '#settings', jevDecisions: '#jev-decisions', jevDecision: '#jev-decision-__DECISION__' };
+  logic.links = { settings: '#settings', page: '#page-__PAGE__', mails: '#mails-__PID__-__FORM__', jevDecisions: '#jev-decisions', jevDecision: '#jev-decision-__DECISION__' };
   const state = document.querySelector('#state');
   const show = next => {
     logic.document = next;

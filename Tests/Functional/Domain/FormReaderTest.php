@@ -50,7 +50,14 @@ final class FormReaderTest extends PowermailStudioTestCase
         self::assertSame([['id' => 1, 'title' => 'Deutsch', 'form' => 11, 'complete' => true]], $document['form']['languages']);
         self::assertSame([80, 81], array_column($document['form']['usage'], 'content'), 'the German plugin names the translation');
         self::assertSame(['Support', 'Support DE'], array_column($document['form']['usage'], 'pageTitle'));
-        self::assertSame(['count' => 0, 'last' => 0], $document['form']['mails']);
+        // Each place: the path behind the title, its language, the frontend address, and whether the
+        // plugin shows the form step by step (the German one has "moresteps" on).
+        self::assertSame([['Root'], ['Root']], array_column($document['form']['usage'], 'path'));
+        self::assertSame(['English', 'Deutsch'], array_column($document['form']['usage'], 'languageTitle'));
+        self::assertSame(['https://forms.test/support', 'https://forms.test/de/support'], array_column($document['form']['usage'], 'url'));
+        self::assertSame([false, true], array_column($document['form']['usage'], 'steps'));
+        self::assertSame([true, true], array_column($document['form']['usage'], 'access'));
+        self::assertSame(['count' => 0, 'last' => 0, 'folder' => 0, 'access' => false], $document['form']['mails']);
         self::assertNull($document['form']['lockedBy']);
         self::assertSame(['decision' => 0, 'question' => ''], $document['delivery']['routing']);
         self::assertTrue($document['meta']['conditions']['available']);
@@ -78,5 +85,34 @@ final class FormReaderTest extends PowermailStudioTestCase
         self::assertSame(1, $summary['rules']);
         self::assertFalse($summary['jev']);
         self::assertSame(['pid' => 2, 'title' => 'Forms'], $summary['location']);
+    }
+
+    #[Test]
+    public function placesAndMailsSayWhetherTheUserMayOpenThem(): void
+    {
+        // Two mails of the form, kept in the folder "Forms".
+        $connection = $this->getConnectionPool()->getConnectionForTable('tx_powermail_domain_model_mail');
+        foreach ([1764800000, 1764900000] as $time) {
+            $connection->insert('tx_powermail_domain_model_mail', ['pid' => 2, 'form' => 10, 'crdate' => $time, 'tstamp' => $time]);
+        }
+        $mails = $this->document(10)['form']['mails'];
+        self::assertSame(['count' => 2, 'last' => 1764900000, 'folder' => 2, 'access' => true], $mails);
+
+        // An editor who may not see the page of the site, nor the folder: no links for her.
+        $pages = $this->getConnectionPool()->getConnectionForTable('pages');
+        $pages->update('pages', ['perms_everybody' => 0], ['uid' => 3]);
+        $pages->update('pages', ['perms_everybody' => 0], ['uid' => 2]);
+        $this->loginAs(3);
+        $document = $this->document(10);
+        self::assertSame([false, false], array_column($document['form']['usage'], 'access'));
+        self::assertFalse($document['form']['mails']['access']);
+    }
+
+    #[Test]
+    public function aFolderHasNoFrontendAddress(): void
+    {
+        $this->getConnectionPool()->getConnectionForTable('pages')->update('pages', ['doktype' => 254], ['uid' => 3]);
+
+        self::assertSame(['', ''], array_column($this->document(10)['form']['usage'], 'url'), 'as TYPO3 offers no "View" for a folder');
     }
 }
