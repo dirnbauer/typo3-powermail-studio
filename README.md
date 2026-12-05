@@ -145,4 +145,10 @@ command's marker; `--username` chooses another name.
 
 ## Licence
 
-GPL-2.0-or-later — see [LICENSE](LICENSE). Security issues: see [SECURITY.md](SECURITY.md).
+[GNU General Public License, version 2 or later](LICENSE) (SPDX: `GPL-2.0-or-later`).
+
+Copyright (C) 2026 webconsulting GmbH
+
+This package contains no third-party material.
+
+Security issues: see [SECURITY.md](SECURITY.md).
