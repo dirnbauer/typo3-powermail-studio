@@ -109,7 +109,7 @@ vendor/bin/phpunit -c packages/webcon_forms/Build/phpunit/FunctionalTests.xml
 vendor/bin/phpstan analyse -c packages/webcon_forms/Build/phpstan.neon
 ```
 
-On the host: `node --test packages/webcon_forms/Tests/JavaScript/` and the interface's browser test
+On the host: `node --test "packages/webcon_forms/Tests/JavaScript/*.test.mjs"` and the interface's browser test
 (`Tests/Browser/`, see `Build/Harness/README.md`).
 
 ### The backend journey

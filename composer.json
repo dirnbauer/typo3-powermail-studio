@@ -94,6 +94,6 @@
         "ci:phpstan": ".Build/bin/phpstan analyse -c Build/phpstan/standalone.neon --no-progress --memory-limit=1G",
         "ci:tests:unit": ".Build/bin/phpunit -c Build/phpunit/UnitTests.xml",
         "ci:tests:functional": ".Build/bin/phpunit -c Build/phpunit/FunctionalTests.xml",
-        "ci:tests:javascript": "node --test Tests/JavaScript/"
+        "ci:tests:javascript": "node --test \"Tests/JavaScript/*.test.mjs\""
     }
 }
