@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Unit tests of Form Studio, run from the lab root inside the container:
+        vendor/bin/phpunit -c packages/webcon_forms/Build/phpunit/UnitTests.xml
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="../../../../vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="UnitTestsBootstrap.php"
+         colors="true"
+         failOnWarning="true"
+         failOnRisky="true"
+         failOnNotice="true"
+         cacheDirectory="../../../../var/phpunit-webcon-forms-unit">
+    <testsuites>
+        <testsuite name="unit">
+            <directory>../../Tests/Unit</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

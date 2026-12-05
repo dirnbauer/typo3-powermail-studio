@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" data-color-scheme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Form Studio harness: Editor</title>
+<!--
+  Design harness, not part of the extension at run time: the logic view with
+  the backend's real stylesheet and the backend's own Lit, fed from the
+  contract fixture instead of the API. Served from the lab through a
+  development symlink; see Build/Harness/README.md.
+-->
+<link rel="stylesheet" href="/_assets/081fa96a07de1dccb64a8a83e1567439/Css/backend.css">
+<link rel="stylesheet" href="../../Resources/Public/Css/forms.css">
+<script type="importmap">
+{
+  "imports": {
+    "lit": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/lit/index.js",
+    "lit/": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/lit/",
+    "lit-html": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/lit-html/lit-html.js",
+    "lit-html/": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/lit-html/",
+    "lit-element": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/lit-element/index.js",
+    "lit-element/": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/lit-element/",
+    "@lit/reactive-element": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/@lit/reactive-element/reactive-element.js",
+    "@lit/reactive-element/": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/@lit/reactive-element/"
+  }
+}
+</script>
+<style>
+  body { margin: 0; background: var(--typo3-surface-base); color: var(--typo3-text-color-base); font-family: var(--typo3-font-family); font-size: var(--typo3-font-size); }
+  .harness { max-width: 90rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  .harness__bar { display: flex; gap: .5rem; align-items: center; margin-bottom: 1.5rem; color: var(--typo3-text-color-variant); font-size: var(--typo3-font-size-small); }
+</style>
+</head>
+<body>
+<div class="harness module-body">
+  <div class="harness__bar">
+    <span>Harness</span>
+    <button class="btn btn-sm btn-default" id="scheme" type="button">Dark</button>
+    <button class="btn btn-sm btn-default" id="reset" type="button">Reset</button>
+    <button class="btn btn-sm btn-default" id="empty" type="button">No rules</button>
+    <button class="btn btn-sm btn-default" id="break" type="button">Break things</button>
+    <output id="state"></output>
+  </div>
+  <webcon-forms-editor id="logic"></webcon-forms-editor>
+</div>
+<script type="module">
+  import '../../Resources/Public/JavaScript/editor.js';
+  import * as doc from '../../Resources/Public/JavaScript/document.js';
+  import * as rules from '../../Resources/Public/JavaScript/rules.js';
+
+  const fixture = await (await fetch('../../Tests/Fixtures/form-document.support.json')).json();
+  const logic = document.querySelector('#logic');
+  // What the module hands over when the user may open Jev's own module.
+  logic.links = { settings: '#settings', jevDecisions: '#jev-decisions', jevDecision: '#jev-decision-__DECISION__' };
+  const state = document.querySelector('#state');
+  const show = next => {
+    logic.document = next;
+    const problems = rules.problems(next);
+    state.textContent = `${next.rules.length} rules, ${problems.filter(p => p.severity === 'error').length} errors, ${problems.filter(p => p.severity === 'warning').length} warnings`;
+    window.harnessDocument = next;
+  };
+  // The editor keeps its own document; the harness only watches and plays the server on save.
+  logic.addEventListener('document-change', event => {
+    const next = event.detail.document;
+    const problems = rules.problems(next);
+    state.textContent = `${next.rules.length} rules, ${problems.filter(p => p.severity === 'error').length} errors, ${problems.filter(p => p.severity === 'warning').length} warnings`;
+    window.harnessDocument = next;
+  });
+  logic.addEventListener('save', event => {
+    logic.saving = true;
+    setTimeout(() => { logic.saving = false; show({ ...structuredClone(event.detail.document), hash: String(Date.now()) }); }, 300);
+  });
+  document.querySelector('#reset').addEventListener('click', () => show(structuredClone(fixture)));
+  document.querySelector('#empty').addEventListener('click', () => show({ ...structuredClone(fixture), rules: [] }));
+  document.querySelector('#break').addEventListener('click', () => {
+    // A deleted source, a rule against another rule, and an answer from a later page.
+    let next = doc.removeField(logic.document, 'field-9003');
+    next = rules.addRule(next, { kind: 'field', id: 'field-9006' }, 'hide').document;
+    const added = rules.addRule(next, { kind: 'field', id: 'field-9001' });
+    next = rules.updateWhen(added.document, added.id, added.document.rules.at(-1).when[0].id, { source: { kind: 'field', id: 'field-9007' }, operator: 'contains', value: '' });
+    show(next);
+  });
+  document.querySelector('#scheme').addEventListener('click', event => {
+    const dark = document.documentElement.dataset.colorScheme !== 'dark';
+    document.documentElement.dataset.colorScheme = dark ? 'dark' : 'light';
+    event.target.textContent = dark ? 'Light' : 'Dark';
+  });
+  show(structuredClone(fixture));
+</script>
+</body>
+</html>

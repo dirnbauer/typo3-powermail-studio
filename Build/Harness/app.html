@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-color-scheme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Form Studio harness: App</title>
+<!-- Overview and editor wired to a server that lives in this page's memory. See README.md. -->
+<link rel="stylesheet" href="/_assets/081fa96a07de1dccb64a8a83e1567439/Css/backend.css">
+<link rel="stylesheet" href="../../Resources/Public/Css/forms.css">
+<script type="importmap">
+{
+  "imports": {
+    "lit": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/lit/index.js",
+    "lit/": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/lit/",
+    "lit-html": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/lit-html/lit-html.js",
+    "lit-html/": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/lit-html/",
+    "lit-element": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/lit-element/index.js",
+    "lit-element/": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/lit-element/",
+    "@lit/reactive-element": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/@lit/reactive-element/reactive-element.js",
+    "@lit/reactive-element/": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/@lit/reactive-element/"
+  }
+}
+</script>
+<style>
+  body { margin: 0; background: var(--typo3-surface-base); color: var(--typo3-text-color-base); font-family: var(--typo3-font-family); font-size: var(--typo3-font-size); }
+  .harness { max-width: 90rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  .harness__bar { display: flex; gap: .5rem; align-items: center; margin-bottom: 1.5rem; color: var(--typo3-text-color-variant); font-size: var(--typo3-font-size-small); }
+</style>
+</head>
+<body>
+<div class="harness module-body">
+  <div class="harness__bar">
+    <span>Harness</span>
+    <button class="btn btn-sm btn-default" id="someone" type="button">Someone else saves</button>
+    <button class="btn btn-sm btn-default" id="settings" type="button">Settings</button>
+    <button class="btn btn-sm btn-default" id="forms" type="button">Forms</button>
+    <output id="state"></output>
+  </div>
+  <div id="mount"></div>
+</div>
+<script type="module">
+  import '../../Resources/Public/JavaScript/app.js';
+  import { ApiError } from '../../Resources/Public/JavaScript/api.js';
+
+  // A server in memory that keeps the contract: hashes, conflicts, usage checks.
+  const listFixture = await (await fetch('../../Tests/Fixtures/form-list.json')).json();
+  const documentFixture = await (await fetch('../../Tests/Fixtures/form-document.support.json')).json();
+  const server = { list: structuredClone(listFixture), documents: new Map([[1486, structuredClone(documentFixture)]]), revision: 1 };
+  const wait = value => new Promise(resolve => setTimeout(() => resolve(structuredClone(value)), 120));
+  const api = {
+    list: async () => wait(server.list),
+    get: async form => { const found = server.documents.get(Number(form)); if (!found) { throw new ApiError(404, { error: { code: 'notFound', message: 'This form does not exist.' } }); } return wait(found); },
+    save: async (document, baseHash) => {
+      const current = server.documents.get(document.form.uid);
+      if (current.hash !== baseHash) { throw new ApiError(409, { error: { code: 'conflict', message: 'Changed' }, document: structuredClone(current) }); }
+      const saved = { ...structuredClone(document), hash: `rev-${++server.revision}` };
+      server.documents.set(document.form.uid, saved);
+      return wait({ document: saved, messages: [] });
+    },
+    create: async (site, title) => { const uid = 2000 + server.list.forms.length; const created = { ...structuredClone(documentFixture), hash: 'new', form: { ...documentFixture.form, uid, title, usage: [], mails: { count: 0, last: 0 } }, rules: [] }; server.documents.set(uid, created); server.list.forms.unshift({ uid, pid: 712, title, hidden: false, changed: Math.round(Date.now() / 1000), pages: 2, fields: 9, rules: 0, jev: false, usage: [], mails: { count: 0, last: 0 }, languages: [], lockedBy: null }); return wait(created); },
+    duplicate: async (form, title) => { const source = server.list.forms.find(entry => entry.uid === form); const copy = { ...structuredClone(source), uid: 3000 + server.list.forms.length, title, usage: [], mails: { count: 0, last: 0 } }; server.list.forms.unshift(copy); return wait({ form: copy }); },
+    rename: async (form, title) => { const found = server.list.forms.find(entry => entry.uid === form); if (found.lockedBy) { throw new ApiError(423, { error: { code: 'locked', message: 'Locked' }, lockedBy: found.lockedBy }); } found.title = title; return wait(found); },
+    setVisibility: async (form, hidden) => { const found = server.list.forms.find(entry => entry.uid === form); found.hidden = hidden; return wait(found); },
+    saveSettings: async (site, settings) => { const titles = { 712: 'Forms', 45: 'Privacy', 730: 'Received mails' }; server.list.settings = { ...settings, titles }; return wait({ settings: server.list.settings }); },
+    remove: async (form, confirmUsage) => { const found = server.list.forms.find(entry => entry.uid === form); if (found.usage.length > 0 && !confirmUsage) { throw new ApiError(409, { error: { code: 'inUse', message: 'In use' }, usage: found.usage }); } server.list.forms = server.list.forms.filter(entry => entry.uid !== form); return wait({ deleted: true }); },
+  };
+
+  const mount = document.querySelector('#mount');
+  const state = document.querySelector('#state');
+  const show = (view, form = 0) => {
+    const app = document.createElement('webcon-forms-app');
+    Object.assign(app, { view, form, site: 'desiderio', api, links: { overview: '#overview', edit: '#edit-__FORM__' } });
+    app.addEventListener('navigate', event => { event.preventDefault(); state.textContent = `navigate ${event.detail.link} ${event.detail.form ?? ''}`.trim(); show(event.detail.link === 'edit' ? 'editor' : 'overview', event.detail.form ?? 0); });
+    mount.replaceChildren(app);
+    window.harnessApp = app;
+  };
+  document.querySelector('#someone').addEventListener('click', () => {
+    const current = server.documents.get(1486);
+    server.documents.set(1486, { ...current, hash: `rev-${++server.revision}`, form: { ...current.form, title: 'Support request (changed by Anna)' } });
+    state.textContent = 'someone else saved';
+  });
+  document.querySelector('#settings').addEventListener('click', () => show('settings'));
+  document.querySelector('#forms').addEventListener('click', () => show('overview'));
+  show('overview');
+</script>
+</body>
+</html>

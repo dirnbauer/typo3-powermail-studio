@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-color-scheme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Form Studio harness: Overview</title>
+<!--
+  Design harness, not part of the extension at run time: the logic view with
+  the backend's real stylesheet and the backend's own Lit, fed from the
+  contract fixture instead of the API. Served from the lab through a
+  development symlink; see Build/Harness/README.md.
+-->
+<link rel="stylesheet" href="/_assets/081fa96a07de1dccb64a8a83e1567439/Css/backend.css">
+<link rel="stylesheet" href="../../Resources/Public/Css/forms.css">
+<script type="importmap">
+{
+  "imports": {
+    "lit": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/lit/index.js",
+    "lit/": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/lit/",
+    "lit-html": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/lit-html/lit-html.js",
+    "lit-html/": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/lit-html/",
+    "lit-element": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/lit-element/index.js",
+    "lit-element/": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/lit-element/",
+    "@lit/reactive-element": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/@lit/reactive-element/reactive-element.js",
+    "@lit/reactive-element/": "/_assets/1ee1d3e909b58d32e30dcea666dd3224/JavaScript/Contrib/@lit/reactive-element/"
+  }
+}
+</script>
+<style>
+  body { margin: 0; background: var(--typo3-surface-base); color: var(--typo3-text-color-base); font-family: var(--typo3-font-family); font-size: var(--typo3-font-size); }
+  .harness { max-width: 76rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  .harness__bar { display: flex; gap: .5rem; align-items: center; margin-bottom: 1.5rem; color: var(--typo3-text-color-variant); font-size: var(--typo3-font-size-small); }
+</style>
+</head>
+<body>
+<div class="harness module-body">
+  <div class="harness__bar">
+    <span>Harness</span>
+    <button class="btn btn-sm btn-default" id="scheme" type="button">Dark</button>
+    <button class="btn btn-sm btn-default" id="reset" type="button">Reset</button>
+    <button class="btn btn-sm btn-default" id="empty" type="button">No rules</button>
+    <button class="btn btn-sm btn-default" id="break" type="button">Break things</button>
+    <output id="state"></output>
+  </div>
+  <webcon-forms-overview id="logic"></webcon-forms-overview>
+</div>
+<script type="module">
+  import '../../Resources/Public/JavaScript/overview.js';
+
+  // The harness plays the server: every request of the overview changes the list in memory.
+  const fixture = await (await fetch('../../Tests/Fixtures/form-list.json')).json();
+  const overview = document.querySelector('#logic');
+  const state = document.querySelector('#state');
+  let data = structuredClone(fixture);
+  const show = (next, said = '') => { data = next; overview.data = next; state.textContent = said; window.harnessData = next; window.harnessLast = said; };
+  const withForms = forms => ({ ...data, forms });
+  overview.addEventListener('open', event => show(data, 'open ' + event.detail.form));
+  overview.addEventListener('rename', event => show(withForms(data.forms.map(form => form.uid === event.detail.form ? { ...form, title: event.detail.title } : form)), 'rename ' + event.detail.form));
+  overview.addEventListener('visibility', event => show(withForms(data.forms.map(form => form.uid === event.detail.form ? { ...form, hidden: event.detail.hidden } : form)), 'visibility ' + event.detail.form));
+  overview.addEventListener('duplicate', event => { const source = data.forms.find(form => form.uid === event.detail.form); show(withForms([{ ...source, uid: Date.now(), title: event.detail.title, usage: [], mails: { count: 0, last: 0 }, changed: Math.round(Date.now() / 1000) }, ...data.forms]), 'duplicate ' + event.detail.form); });
+  overview.addEventListener('create', event => show(withForms([{ uid: Date.now(), pid: 712, title: event.detail.title, hidden: false, changed: Math.round(Date.now() / 1000), pages: 1, fields: 1, rules: 0, jev: false, usage: [], mails: { count: 0, last: 0 }, languages: [], lockedBy: null }, ...data.forms]), 'create ' + event.detail.template));
+  overview.addEventListener('remove', event => show(withForms(data.forms.filter(form => form.uid !== event.detail.form)), 'remove ' + event.detail.form + ' confirmUsage=' + event.detail.confirmUsage));
+  document.querySelector('#reset').addEventListener('click', () => show(structuredClone(fixture)));
+  document.querySelector('#empty').addEventListener('click', () => show(withForms([])));
+  document.querySelector('#break').hidden = true;
+  document.querySelector('#scheme').addEventListener('click', event => {
+    const dark = document.documentElement.dataset.colorScheme !== 'dark';
+    document.documentElement.dataset.colorScheme = dark ? 'dark' : 'light';
+    event.target.textContent = dark ? 'Light' : 'Dark';
+  });
+  show(structuredClone(fixture));
+</script>
+</body>
+</html>

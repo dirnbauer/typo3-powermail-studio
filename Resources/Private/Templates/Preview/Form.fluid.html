@@ -1,0 +1,9 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>
+    Form Studio's preview around one form. The site set's setting webconForms.preview.template can
+    point at the site's own single-element template instead; it receives the form as {content}.
+</f:comment>
+<main class="webcon-forms-preview" style="max-width:48rem;margin:0 auto;padding:1.5rem">
+    {content -> f:format.raw()}
+</main>
+</html>

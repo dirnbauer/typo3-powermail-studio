@@ -1,0 +1,19 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  # Everything under Classes/ is a service: the module and API controllers through
+  # #[AsController], the CLI command through #[AsCommand]. Value objects are not.
+  Webconsulting\WebconForms\:
+    resource: '../Classes/*'
+    exclude:
+      - '../Classes/Configuration/Settings.php'
+      - '../Classes/Domain/Model/*'
+      - '../Classes/Exception/*'
+      - '../Classes/Support/*'
+
+  # Called by TypoScript (USER) through GeneralUtility::makeInstance().
+  Webconsulting\WebconForms\Preview\PreviewRenderer:
+    public: true

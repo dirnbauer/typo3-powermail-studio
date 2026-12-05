@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="de">
+    <file id="webcon_forms.set">
+        <unit id="label">
+            <segment state="final">
+                <source>Form Studio</source>
+                <target>Form Studio</target>
+            </segment>
+        </unit>
+        <unit id="description">
+            <segment state="final">
+                <source>Defaults for Powermail forms made in Form Studio: where forms and mails are stored, sender, receiver and confirmation page.</source>
+                <target>Vorgaben für Powermail-Formulare aus Form Studio: wo Formulare und Mails gespeichert werden, Absender, Empfänger und Bestätigungsseite.</target>
+            </segment>
+        </unit>
+        <unit id="categories.webconForms">
+            <segment state="final">
+                <source>Form Studio</source>
+                <target>Form Studio</target>
+            </segment>
+        </unit>
+        <unit id="categories.webconForms.storage">
+            <segment state="final">
+                <source>Storage</source>
+                <target>Speicherort</target>
+            </segment>
+        </unit>
+        <unit id="categories.webconForms.mail">
+            <segment state="final">
+                <source>Mails</source>
+                <target>Mails</target>
+            </segment>
+        </unit>
+        <unit id="categories.webconForms.newForm">
+            <segment state="final">
+                <source>New forms</source>
+                <target>Neue Formulare</target>
+            </segment>
+        </unit>
+        <unit id="categories.webconForms.preview">
+            <segment state="final">
+                <source>Preview</source>
+                <target>Vorschau</target>
+            </segment>
+        </unit>
+        <unit id="settings.webconForms.storagePid">
+            <segment state="final">
+                <source>Folder for forms</source>
+                <target>Ordner für Formulare</target>
+            </segment>
+        </unit>
+        <unit id="settings.description.webconForms.storagePid">
+            <segment state="final">
+                <source>The page (usually a folder) where Form Studio creates new forms. Forms elsewhere in the site stay where they are and are still listed.</source>
+                <target>Die Seite (meist ein Ordner), in der Form Studio neue Formulare anlegt. Formulare an anderen Stellen der Site bleiben, wo sie sind, und werden trotzdem angezeigt.</target>
+            </segment>
+        </unit>
+        <unit id="settings.webconForms.mailStoragePid">
+            <segment state="final">
+                <source>Folder for received mails</source>
+                <target>Ordner für empfangene Mails</target>
+            </segment>
+        </unit>
+        <unit id="settings.description.webconForms.mailStoragePid">
+            <segment state="final">
+                <source>Where Powermail stores submissions when a plugin does not name a folder. 0 leaves Powermail's own default.</source>
+                <target>Wo Powermail Einsendungen speichert, wenn ein Plugin keinen Ordner nennt. 0 lässt Powermails eigene Vorgabe.</target>
+            </segment>
+        </unit>
+        <unit id="settings.webconForms.sender.name">
+            <segment state="final">
+                <source>Default sender name</source>
+                <target>Standard-Absendername</target>
+            </segment>
+        </unit>
+        <unit id="settings.description.webconForms.sender.name">
+            <segment state="final">
+                <source>Name in the From line of mails, unless the plugin sets one.</source>
+                <target>Name im Absender der Mails, sofern das Plugin keinen setzt.</target>
+            </segment>
+        </unit>
+        <unit id="settings.webconForms.sender.email">
+            <segment state="final">
+                <source>Default sender address</source>
+                <target>Standard-Absenderadresse</target>
+            </segment>
+        </unit>
+        <unit id="settings.description.webconForms.sender.email">
+            <segment state="final">
+                <source>Address in the From line of mails, unless the plugin sets one.</source>
+                <target>Adresse im Absender der Mails, sofern das Plugin keine setzt.</target>
+            </segment>
+        </unit>
+        <unit id="settings.webconForms.receiver.email">
+            <segment state="final">
+                <source>Default receiver</source>
+                <target>Standard-Empfänger</target>
+            </segment>
+        </unit>
+        <unit id="settings.description.webconForms.receiver.email">
+            <segment state="final">
+                <source>Who receives a submission, unless the plugin or Jev routing names someone.</source>
+                <target>Wer eine Einsendung erhält, sofern das Plugin oder das Jev-Routing niemanden nennt.</target>
+            </segment>
+        </unit>
+        <unit id="settings.webconForms.receiver.subject">
+            <segment state="final">
+                <source>Default subject</source>
+                <target>Standard-Betreff</target>
+            </segment>
+        </unit>
+        <unit id="settings.description.webconForms.receiver.subject">
+            <segment state="final">
+                <source>Subject of the mail to the receiver, unless the plugin sets one.</source>
+                <target>Betreff der Mail an den Empfänger, sofern das Plugin keinen setzt.</target>
+            </segment>
+        </unit>
+        <unit id="settings.webconForms.confirmationPage">
+            <segment state="final">
+                <source>Confirmation page</source>
+                <target>Bestätigungsseite</target>
+            </segment>
+        </unit>
+        <unit id="settings.description.webconForms.confirmationPage">
+            <segment state="final">
+                <source>The page visitors see after sending, unless the plugin names another. 0 shows Powermail's thank-you text.</source>
+                <target>Die Seite, die Besucher nach dem Absenden sehen, sofern das Plugin keine andere nennt. 0 zeigt Powermails Danke-Text.</target>
+            </segment>
+        </unit>
+        <unit id="settings.webconForms.newForm.spamProtection">
+            <segment state="final">
+                <source>Spam protection on new forms</source>
+                <target>Spam-Schutz bei neuen Formularen</target>
+            </segment>
+        </unit>
+        <unit id="settings.description.webconForms.newForm.spamProtection">
+            <segment state="final">
+                <source>New forms made from a template keep the template's spam protection field. Off removes it.</source>
+                <target>Neue Formulare aus einer Vorlage behalten deren Spam-Schutz-Feld. Aus entfernt es.</target>
+            </segment>
+        </unit>
+        <unit id="settings.webconForms.newForm.privacyCheckbox">
+            <segment state="final">
+                <source>Privacy checkbox on new forms</source>
+                <target>Datenschutz-Checkbox bei neuen Formularen</target>
+            </segment>
+        </unit>
+        <unit id="settings.description.webconForms.newForm.privacyCheckbox">
+            <segment state="final">
+                <source>Adds a required privacy checkbox before the send button of every new form.</source>
+                <target>Fügt jedem neuen Formular vor dem Absende-Button eine Pflicht-Checkbox zum Datenschutz hinzu.</target>
+            </segment>
+        </unit>
+        <unit id="settings.webconForms.newForm.privacyPage">
+            <segment state="final">
+                <source>Privacy page</source>
+                <target>Datenschutzseite</target>
+            </segment>
+        </unit>
+        <unit id="settings.description.webconForms.newForm.privacyPage">
+            <segment state="final">
+                <source>The page the privacy checkbox links to.</source>
+                <target>Die Seite, auf die die Datenschutz-Checkbox verweist.</target>
+            </segment>
+        </unit>
+        <unit id="settings.webconForms.preview.typeNum">
+            <segment state="final">
+                <source>Page type of the preview</source>
+                <target>Seitentyp der Vorschau</target>
+            </segment>
+        </unit>
+        <unit id="settings.description.webconForms.preview.typeNum">
+            <segment state="final">
+                <source>The page type Form Studio's preview is rendered with. Change it only if another extension uses the number.</source>
+                <target>Der Seitentyp, mit dem die Vorschau von Form Studio gerendert wird. Nur ändern, wenn eine andere Extension die Nummer verwendet.</target>
+            </segment>
+        </unit>
+        <unit id="settings.webconForms.preview.template">
+            <segment state="final">
+                <source>Template of the preview</source>
+                <target>Template der Vorschau</target>
+            </segment>
+        </unit>
+        <unit id="settings.description.webconForms.preview.template">
+            <segment state="final">
+                <source>Fluid template around the form in the preview. Point it at the site's own single-element template so the preview loads the site's CSS; it receives the form as {content}.</source>
+                <target>Fluid-Template um das Formular in der Vorschau. Auf das Einzelelement-Template der Site zeigen lassen, damit die Vorschau deren CSS lädt; es erhält das Formular als {content}.</target>
+            </segment>
+        </unit>
+    </file>
+</xliff>

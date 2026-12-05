@@ -1,0 +1,66 @@
+# Form Studio: the site's defaults for every Powermail plugin.
+#
+# Powermail merges a plugin's FlexForm over plugin.tx_powermail.settings.setup and lets only a
+# non-empty FlexForm value win (ConfigurationUtility::mergeTypoScript2FlexForm()). So these values
+# sit below what a plugin sets: existing forms keep their own receiver and sender, and a plugin
+# that leaves them empty gets the site's. Each key is only set when the site setting has a value,
+# so an empty setting never replaces Powermail's own default.
+
+[site("settings").get("webconForms.mailStoragePid") > 0]
+  plugin.tx_powermail.settings.setup.main.pid = {$webconForms.mailStoragePid}
+[END]
+
+[site("settings").get("webconForms.sender.name") != ""]
+  plugin.tx_powermail.settings.setup.sender.name = {$webconForms.sender.name}
+[END]
+
+[site("settings").get("webconForms.sender.email") != ""]
+  plugin.tx_powermail.settings.setup.sender.email = {$webconForms.sender.email}
+[END]
+
+[site("settings").get("webconForms.receiver.email") != ""]
+  plugin.tx_powermail.settings.setup.receiver.email = {$webconForms.receiver.email}
+[END]
+
+[site("settings").get("webconForms.receiver.subject") != ""]
+  plugin.tx_powermail.settings.setup.receiver.subject = {$webconForms.receiver.subject}
+[END]
+
+[site("settings").get("webconForms.confirmationPage") > 0]
+  plugin.tx_powermail.settings.setup.thx.redirect = {$webconForms.confirmationPage}
+[END]
+
+# Preview of one form with the site's own templates, for Form Studio only.
+# The middleware WebconForms\Http\PreviewGuard answers 403 to this type without a valid token,
+# sends noindex and no-store, and switches the page cache off.
+webconFormsPreview = PAGE
+webconFormsPreview {
+  typeNum = {$webconForms.preview.typeNum}
+
+  config {
+    index_enable = 0
+    debug = 0
+  }
+
+  meta.robots = noindex,nofollow
+
+  shortcutIcon < page.shortcutIcon
+  bodyTagCObject < page.bodyTagCObject
+  includeCSS < page.includeCSS
+  includeCSSLibs < page.includeCSSLibs
+  includeJS < page.includeJS
+  includeJSFooter < page.includeJSFooter
+  includeJSLibs < page.includeJSLibs
+  includeJSFooterlibs < page.includeJSFooterlibs
+
+  # powermail_cond's endpoint for evaluating rules while the form is filled in.
+  3132 < page.3132
+
+  10 = FLUIDTEMPLATE
+  10 {
+    file = {$webconForms.preview.template}
+    dataProcessing.10 = site
+    variables.content = USER
+    variables.content.userFunc = Webconsulting\WebconForms\Preview\PreviewRenderer->render
+  }
+}

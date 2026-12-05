@@ -1,0 +1,7 @@
+name: webconsulting/webcon-forms
+label: 'Form Studio'
+dependencies:
+  - in2code/powermail-main
+optionalDependencies:
+  - in2code/powermail-cond
+  - webconsulting/webcon-jev

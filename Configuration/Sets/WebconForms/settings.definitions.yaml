@@ -1,0 +1,65 @@
+categories:
+  webconForms:
+    label: 'Form Studio'
+  webconForms.storage:
+    label: 'Storage'
+    parent: webconForms
+  webconForms.mail:
+    label: 'Mails'
+    parent: webconForms
+  webconForms.newForm:
+    label: 'New forms'
+    parent: webconForms
+  webconForms.preview:
+    label: 'Preview'
+    parent: webconForms
+
+settings:
+  webconForms.storagePid:
+    category: webconForms.storage
+    type: int
+    default: 0
+  webconForms.mailStoragePid:
+    category: webconForms.storage
+    type: int
+    default: 0
+  webconForms.sender.name:
+    category: webconForms.mail
+    type: string
+    default: ''
+  webconForms.sender.email:
+    category: webconForms.mail
+    type: string
+    default: ''
+  webconForms.receiver.email:
+    category: webconForms.mail
+    type: string
+    default: ''
+  webconForms.receiver.subject:
+    category: webconForms.mail
+    type: string
+    default: ''
+  webconForms.confirmationPage:
+    category: webconForms.mail
+    type: int
+    default: 0
+  webconForms.newForm.spamProtection:
+    category: webconForms.newForm
+    type: bool
+    default: true
+  webconForms.newForm.privacyCheckbox:
+    category: webconForms.newForm
+    type: bool
+    default: false
+  webconForms.newForm.privacyPage:
+    category: webconForms.newForm
+    type: int
+    default: 0
+  webconForms.preview.typeNum:
+    category: webconForms.preview
+    type: int
+    default: 1764901
+  webconForms.preview.template:
+    category: webconForms.preview
+    type: string
+    default: 'EXT:webcon_forms/Resources/Private/Templates/Preview/Form.fluid.html'

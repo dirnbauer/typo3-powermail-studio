@@ -1,0 +1,183 @@
+{
+  "site": {
+    "identifier": "desiderio",
+    "title": "Desiderio"
+  },
+  "settings": {
+    "storagePid": 712,
+    "mailStoragePid": 0,
+    "sender": {
+      "name": "Webconsulting",
+      "email": "office@webconsulting.at"
+    },
+    "receiver": {
+      "email": "office@webconsulting.at",
+      "subject": "Form submission"
+    },
+    "confirmationPage": 0,
+    "newForm": {
+      "spamProtection": true,
+      "privacyCheckbox": false,
+      "privacyPage": 0
+    },
+    "titles": {
+      "712": "Forms",
+      "45": "Privacy"
+    }
+  },
+  "permissions": {
+    "create": true,
+    "edit": true,
+    "delete": true
+  },
+  "templates": [
+    {
+      "key": "empty",
+      "title": "Empty form",
+      "description": "One page with a send button.",
+      "pages": 1,
+      "fields": 1
+    },
+    {
+      "key": "contact",
+      "title": "Contact",
+      "description": "Name, email, message.",
+      "pages": 1,
+      "fields": 5
+    },
+    {
+      "key": "callback",
+      "title": "Callback",
+      "description": "Phone number and the best time to call.",
+      "pages": 1,
+      "fields": 6
+    },
+    {
+      "key": "appointment",
+      "title": "Appointment",
+      "description": "Date, time and reason in two steps.",
+      "pages": 2,
+      "fields": 9
+    },
+    {
+      "key": "support",
+      "title": "Support request",
+      "description": "Topic, details and urgency.",
+      "pages": 2,
+      "fields": 9
+    },
+    {
+      "key": "newsletter",
+      "title": "Newsletter",
+      "description": "Email and consent.",
+      "pages": 1,
+      "fields": 3
+    }
+  ],
+  "forms": [
+    {
+      "uid": 1486,
+      "pid": 712,
+      "title": "Support request",
+      "hidden": false,
+      "changed": 1764839000,
+      "pages": 2,
+      "fields": 9,
+      "rules": 3,
+      "jev": true,
+      "usage": [
+        {
+          "page": 716,
+          "pageTitle": "Support",
+          "content": 9002,
+          "language": 0,
+          "hidden": false
+        }
+      ],
+      "mails": {
+        "count": 12,
+        "last": 1764830000
+      },
+      "languages": [
+        {
+          "id": 1,
+          "title": "Deutsch",
+          "form": 1502,
+          "complete": true
+        }
+      ],
+      "lockedBy": null
+    },
+    {
+      "uid": 1401,
+      "pid": 712,
+      "title": "Contact",
+      "hidden": false,
+      "changed": 1764400000,
+      "pages": 1,
+      "fields": 5,
+      "rules": 0,
+      "jev": false,
+      "usage": [
+        {
+          "page": 640,
+          "pageTitle": "Contact",
+          "content": 8101,
+          "language": 0,
+          "hidden": false
+        },
+        {
+          "page": 22,
+          "pageTitle": "Imprint",
+          "content": 8140,
+          "language": 0,
+          "hidden": false
+        }
+      ],
+      "mails": {
+        "count": 31,
+        "last": 1764820000
+      },
+      "languages": [],
+      "lockedBy": null
+    },
+    {
+      "uid": 1402,
+      "pid": 712,
+      "title": "Newsletter",
+      "hidden": false,
+      "changed": 1763000000,
+      "pages": 1,
+      "fields": 3,
+      "rules": 0,
+      "jev": false,
+      "usage": [],
+      "mails": {
+        "count": 0,
+        "last": 0
+      },
+      "languages": [],
+      "lockedBy": null
+    },
+    {
+      "uid": 1403,
+      "pid": 712,
+      "title": "Callback (old)",
+      "hidden": true,
+      "changed": 1759000000,
+      "pages": 1,
+      "fields": 6,
+      "rules": 1,
+      "jev": false,
+      "usage": [],
+      "mails": {
+        "count": 1,
+        "last": 1759100000
+      },
+      "languages": [],
+      "lockedBy": {
+        "user": "Editor Anna"
+      }
+    }
+  ]
+}

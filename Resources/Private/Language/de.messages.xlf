@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="de">
+    <file id="webcon_forms.messages">
+        <unit id="module.title">
+            <segment state="final">
+                <source>Form Studio</source>
+                <target>Formular-Studio</target>
+            </segment>
+        </unit>
+        <unit id="module.site">
+            <segment state="final">
+                <source>Site</source>
+                <target>Site</target>
+            </segment>
+        </unit>
+        <unit id="module.back">
+            <segment state="final">
+                <source>All forms</source>
+                <target>Alle Formulare</target>
+            </segment>
+        </unit>
+        <unit id="module.settings">
+            <segment state="final">
+                <source>Settings</source>
+                <target>Einstellungen</target>
+            </segment>
+        </unit>
+        <unit id="module.siteSettings">
+            <segment state="final">
+                <source>Edit in Site Management</source>
+                <target>In der Site-Verwaltung bearbeiten</target>
+            </segment>
+        </unit>
+        <unit id="module.liveOnly">
+            <segment state="final">
+                <source>Form Studio works in the live workspace only. Switch to the live workspace to edit forms.</source>
+                <target>Form Studio arbeitet nur im Live-Workspace. Wechseln Sie in den Live-Workspace, um Formulare zu bearbeiten.</target>
+            </segment>
+        </unit>
+        <unit id="module.noSite">
+            <segment state="final">
+                <source>No site uses Form Studio yet. Add the site set “Form Studio” to a site, or give it a folder for forms.</source>
+                <target>Noch keine Site verwendet Form Studio. Fügen Sie einer Site das Set „Form Studio“ hinzu oder geben Sie ihr einen Ordner für Formulare.</target>
+            </segment>
+        </unit>
+        <unit id="module.settingsHint">
+            <segment state="final">
+                <source>The settings of this site are edited in Site Management → Settings, category “Form Studio”, until Form Studio has its own settings view.</source>
+                <target>Die Einstellungen dieser Site werden in Site-Verwaltung → Einstellungen, Kategorie „Form Studio“, bearbeitet, bis Form Studio eine eigene Ansicht dafür hat.</target>
+            </segment>
+        </unit>
+        <unit id="api.error.notFound">
+            <segment state="final">
+                <source>This form does not exist (any more).</source>
+                <target>Dieses Formular existiert nicht (mehr).</target>
+            </segment>
+        </unit>
+        <unit id="api.error.forbidden">
+            <segment state="final">
+                <source>You are not allowed to do that.</source>
+                <target>Sie dürfen das nicht.</target>
+            </segment>
+        </unit>
+        <unit id="api.error.invalidRequest">
+            <segment state="final">
+                <source>The request is incomplete.</source>
+                <target>Die Anfrage ist unvollständig.</target>
+            </segment>
+        </unit>
+        <unit id="api.error.conflict">
+            <segment state="final">
+                <source>Someone else changed this form in the meantime.</source>
+                <target>Jemand anderer hat dieses Formular inzwischen geändert.</target>
+            </segment>
+        </unit>
+        <unit id="api.error.locked">
+            <segment state="final">
+                <source>%s is editing this form at the moment.</source>
+                <target>%s bearbeitet dieses Formular gerade.</target>
+            </segment>
+        </unit>
+        <unit id="api.error.inUse">
+            <segment state="final">
+                <source>Pages still show this form.</source>
+                <target>Seiten zeigen dieses Formular noch an.</target>
+            </segment>
+        </unit>
+        <unit id="api.error.invalid">
+            <segment state="final">
+                <source>The form has problems that have to be solved before it can be saved.</source>
+                <target>Das Formular hat Probleme, die vor dem Speichern behoben werden müssen.</target>
+            </segment>
+        </unit>
+        <unit id="api.error.translations">
+            <segment state="final">
+                <source>This form has translations. Adding, moving or removing pages and fields is refused so the translations do not fall out of step.</source>
+                <target>Dieses Formular hat Übersetzungen. Seiten und Felder hinzufügen, verschieben oder entfernen wird abgelehnt, damit die Übersetzungen nicht auseinanderlaufen.</target>
+            </segment>
+        </unit>
+        <unit id="api.error.writeFailed">
+            <segment state="final">
+                <source>The form could not be saved: %s</source>
+                <target>Das Formular konnte nicht gespeichert werden: %s</target>
+            </segment>
+        </unit>
+        <unit id="api.error.noSite">
+            <segment state="final">
+                <source>No site with this identifier.</source>
+                <target>Keine Site mit dieser Kennung.</target>
+            </segment>
+        </unit>
+        <unit id="api.error.noStorage">
+            <segment state="final">
+                <source>This site has no folder for forms. Set “Folder for forms” in the site settings first.</source>
+                <target>Diese Site hat keinen Ordner für Formulare. Legen Sie zuerst „Ordner für Formulare“ in den Site-Einstellungen fest.</target>
+            </segment>
+        </unit>
+        <unit id="api.error.unknownTemplate">
+            <segment state="final">
+                <source>There is no template “%s”.</source>
+                <target>Es gibt keine Vorlage „%s“.</target>
+            </segment>
+        </unit>
+        <unit id="api.error.liveOnly">
+            <segment state="final">
+                <source>Form Studio writes in the live workspace only.</source>
+                <target>Form Studio schreibt nur im Live-Workspace.</target>
+            </segment>
+        </unit>
+        <unit id="api.error.settingsAdmin">
+            <segment state="final">
+                <source>Only administrators can change the site settings.</source>
+                <target>Nur Administratoren können die Site-Einstellungen ändern.</target>
+            </segment>
+        </unit>
+        <unit id="problem.title.empty">
+            <segment state="final">
+                <source>Give it a name.</source>
+                <target>Geben Sie einen Namen ein.</target>
+            </segment>
+        </unit>
+        <unit id="problem.marker.duplicate">
+            <segment state="final">
+                <source>Another field already uses the variable name “%s”.</source>
+                <target>Ein anderes Feld verwendet bereits den Variablennamen „%s“.</target>
+            </segment>
+        </unit>
+        <unit id="problem.options.empty">
+            <segment state="final">
+                <source>A choice field needs at least one option.</source>
+                <target>Ein Auswahlfeld braucht mindestens eine Option.</target>
+            </segment>
+        </unit>
+        <unit id="problem.rule.target.missing">
+            <segment state="final">
+                <source>The field or page this rule shows or hides was deleted.</source>
+                <target>Das Feld oder die Seite, die diese Regel zeigt oder verbirgt, wurde gelöscht.</target>
+            </segment>
+        </unit>
+        <unit id="problem.rule.source.missing">
+            <segment state="final">
+                <source>This condition reads a field or question that no longer exists.</source>
+                <target>Diese Bedingung liest ein Feld oder eine Frage, die es nicht mehr gibt.</target>
+            </segment>
+        </unit>
+        <unit id="problem.rule.value.missing">
+            <segment state="final">
+                <source>This condition needs a value.</source>
+                <target>Diese Bedingung braucht einen Wert.</target>
+            </segment>
+        </unit>
+        <unit id="problem.rule.self">
+            <segment state="final">
+                <source>A rule cannot read the field it shows or hides.</source>
+                <target>Eine Regel kann nicht das Feld lesen, das sie zeigt oder verbirgt.</target>
+            </segment>
+        </unit>
+        <unit id="problem.rule.later">
+            <segment state="final">
+                <source>This condition reads a field from a later page; visitors have not answered it yet.</source>
+                <target>Diese Bedingung liest ein Feld einer späteren Seite; Besucher haben es noch nicht beantwortet.</target>
+            </segment>
+        </unit>
+        <unit id="problem.rule.conflict">
+            <segment state="final">
+                <source>Another rule shows or hides the same target in the opposite direction.</source>
+                <target>Eine andere Regel zeigt oder verbirgt dasselbe Ziel in die entgegengesetzte Richtung.</target>
+            </segment>
+        </unit>
+        <unit id="problem.rule.cycle">
+            <segment state="final">
+                <source>These rules show or hide each other's fields in a circle.</source>
+                <target>Diese Regeln zeigen oder verbergen sich gegenseitig im Kreis.</target>
+            </segment>
+        </unit>
+        <unit id="problem.submit.missing">
+            <segment state="final">
+                <source>The last page has no send button.</source>
+                <target>Die letzte Seite hat keinen Absende-Button.</target>
+            </segment>
+        </unit>
+        <unit id="problem.sender.missing">
+            <segment state="final">
+                <source>No field is marked as the sender's email address.</source>
+                <target>Kein Feld ist als E-Mail-Adresse des Absenders markiert.</target>
+            </segment>
+        </unit>
+        <unit id="problem.jev.unavailable">
+            <segment state="final">
+                <source>This condition uses Jev, which is not installed.</source>
+                <target>Diese Bedingung verwendet Jev, das nicht installiert ist.</target>
+            </segment>
+        </unit>
+        <unit id="template.empty.title">
+            <segment state="final">
+                <source>Empty form</source>
+                <target>Leeres Formular</target>
+            </segment>
+        </unit>
+        <unit id="template.empty.description">
+            <segment state="final">
+                <source>One page with a send button.</source>
+                <target>Eine Seite mit einem Absende-Button.</target>
+            </segment>
+        </unit>
+        <unit id="template.page">
+            <segment state="final">
+                <source>Page 1</source>
+                <target>Seite 1</target>
+            </segment>
+        </unit>
+        <unit id="template.submit">
+            <segment state="final">
+                <source>Send</source>
+                <target>Senden</target>
+            </segment>
+        </unit>
+        <unit id="template.privacy">
+            <segment state="final">
+                <source>Privacy</source>
+                <target>Datenschutz</target>
+            </segment>
+        </unit>
+        <unit id="template.privacyText">
+            <segment state="final">
+                <source>I agree that my data is processed to answer this request.</source>
+                <target>Ich stimme zu, dass meine Daten zur Beantwortung dieser Anfrage verarbeitet werden.</target>
+            </segment>
+        </unit>
+        <unit id="preview.forbidden">
+            <segment state="final">
+                <source>This preview link is not valid (any more). Open the preview again from Form Studio.</source>
+                <target>Dieser Vorschau-Link ist nicht (mehr) gültig. Öffnen Sie die Vorschau erneut aus Form Studio.</target>
+            </segment>
+        </unit>
+    </file>
+</xliff>

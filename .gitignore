@@ -1,0 +1,5 @@
+/.Build/
+/vendor/
+/composer.lock
+/var/
+.DS_Store

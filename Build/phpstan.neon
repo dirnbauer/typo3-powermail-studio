@@ -1,0 +1,21 @@
+# The lab's level and settings (Build/phpstan/phpstan.neon of the lab), for this package.
+# Run from the lab root: vendor/bin/phpstan analyse -c packages/webcon_forms/Build/phpstan.neon
+includes:
+    - ../../../vendor/saschaegerer/phpstan-typo3/extension.neon
+
+parameters:
+    level: 8
+    phpVersion: 80500
+    paths:
+        - ../Classes
+        - ../Configuration
+        - ../Tests
+    excludePaths:
+        analyseAndScan:
+            - ../Tests/Fixtures (?)
+            - ../Tests/JavaScript (?)
+            - ../Tests/Browser (?)
+    tmpDir: ../../../var/phpstan-webcon-forms
+    treatPhpDocTypesAsCertain: false
+    checkTooWideReturnTypesInProtectedAndPublicMethods: true
+    checkUninitializedProperties: true
