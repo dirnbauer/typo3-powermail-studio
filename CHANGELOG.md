@@ -19,3 +19,6 @@ Powermail forms without the list module.
   DataHandler, a concurrent change is answered with a conflict instead of being overwritten.
 - The interface is Lit in the backend's own style, without a build step, keyboard-operable and checked
   with axe against WCAG 2.2 A and AA in the light and the dark scheme.
+- `webcon-forms:e2e-user create|remove` and `Build/e2e.sh`: the backend journey runs with an admin
+  that exists only for the run (random password in a 0600 file, removed afterwards without a trace in
+  `be_users`); refused in Production.

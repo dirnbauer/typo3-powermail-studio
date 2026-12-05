@@ -64,7 +64,32 @@ vendor/bin/phpunit -c packages/webcon_forms/Build/phpunit/FunctionalTests.xml   
 vendor/bin/phpstan analyse -c packages/webcon_forms/Build/phpstan.neon
 ```
 
-On the host: `node --test packages/webcon_forms/Tests/JavaScript/`, the interface's browser test
-(`Tests/Browser/`, see `Build/Harness/README.md`) and the backend proof
-`Tests/Acceptance/backend.e2e.mjs` (needs `WEBCON_FORMS_E2E_USER` and
-`WEBCON_FORMS_E2E_PASSWORD_FILE`).
+On the host: `node --test packages/webcon_forms/Tests/JavaScript/` and the interface's browser test
+(`Tests/Browser/`, see `Build/Harness/README.md`).
+
+The backend journey `Tests/Acceptance/backend.e2e.mjs` (create a form, add a field and a rule, check
+the rule in the frontend, rename and delete the form) logs in as a backend admin that exists only for
+the run. On the host, from the lab root, with DDEV running:
+
+```bash
+packages/webcon_forms/Build/e2e.sh
+```
+
+The script creates the admin with `webcon-forms:e2e-user create`, copies its password into a 0600
+file in a private temporary folder outside the repositories, runs the journey with
+`WEBCON_FORMS_E2E_USER` and `WEBCON_FORMS_E2E_PASSWORD_FILE`, and always — also when the journey
+fails or is interrupted — removes the user and deletes the file. `BASE_URL`, `SITE` and `SCREENSHOTS`
+pass through to the journey. The journey deletes its form, which leaves its rows flagged `deleted=1`.
+
+The command on its own, inside the container (refused in the Production context):
+
+```bash
+vendor/bin/typo3 webcon-forms:e2e-user create --password-file=/tmp/<private folder>/password
+vendor/bin/typo3 webcon-forms:e2e-user remove
+```
+
+`create` writes a random password (44 characters from `random_bytes`) only into that file and prints
+the user name and the path; called again, it gives the user a new password. `remove` deletes the
+`be_users` row (no `deleted=1` left) with its sessions, record locks, dashboard and shortcuts;
+`sys_log` and `sys_history` keep their rows. Both touch only users whose description starts with the
+command's marker; `--username` chooses another name.

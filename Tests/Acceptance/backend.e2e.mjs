@@ -7,6 +7,8 @@
  *   WEBCON_FORMS_E2E_USER=<backend user> WEBCON_FORMS_E2E_PASSWORD_FILE=<file with the password> \
  *     node --test packages/webcon_forms/Tests/Acceptance/backend.e2e.mjs
  *
+ * In the lab, packages/webcon_forms/Build/e2e.sh creates such a user for the run and removes it again.
+ *
  * Optional: BASE_URL (default https://webconsulting-typo3-lab.ddev.site), SCREENSHOTS (a folder
  * for overview, editor and logic screenshots), SITE (default desiderio).
  * Needs Playwright from the lab's root (node_modules) and a backend user with access to the module.
