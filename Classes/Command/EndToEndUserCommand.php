@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Command;
+namespace Webconsulting\PowermailStudio\Command;
 
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -11,21 +11,21 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Webconsulting\WebconForms\Exception\EndToEndUserException;
-use Webconsulting\WebconForms\Support\Cast;
-use Webconsulting\WebconForms\Testing\EndToEndUser;
+use Webconsulting\PowermailStudio\Exception\EndToEndUserException;
+use Webconsulting\PowermailStudio\Support\Cast;
+use Webconsulting\PowermailStudio\Testing\EndToEndUser;
 
 /**
  * A backend admin for one run of the end-to-end journey (Tests/Acceptance/backend.e2e.mjs),
  * see Build/e2e.sh:
  *
- *   webcon-forms:e2e-user create --password-file=<file>   random password into <file> (0600), nothing else printed
- *   webcon-forms:e2e-user remove                          the user and what its login left, gone
+ *   powermail-studio:e2e-user create --password-file=<file>   random password into <file> (0600), nothing else printed
+ *   powermail-studio:e2e-user remove                          the user and what its login left, gone
  *
  * Refuses the Production context, without an override. Both directions are repeatable: create
  * gives an existing marked user a new password, remove without a user does nothing.
  */
-#[AsCommand(name: 'webcon-forms:e2e-user', description: 'Create or remove the temporary backend admin of a Form Studio end-to-end run (never in Production).')]
+#[AsCommand(name: 'powermail-studio:e2e-user', description: 'Create or remove the temporary backend admin of a Powermail Studio end-to-end run (never in Production).')]
 final class EndToEndUserCommand extends Command
 {
     public function __construct(private readonly EndToEndUser $endToEndUser)

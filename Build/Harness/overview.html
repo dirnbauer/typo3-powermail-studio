@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Form Studio harness: Overview</title>
+<title>Powermail Studio harness: Overview</title>
 <!--
   Design harness, not part of the extension at run time: the logic view with
   the backend's real stylesheet and the backend's own Lit, fed from the
@@ -29,6 +29,7 @@
 <style>
   body { margin: 0; background: var(--typo3-surface-base); color: var(--typo3-text-color-base); font-family: var(--typo3-font-family); font-size: var(--typo3-font-size); }
   .harness { max-width: 76rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  .harness__docheader { margin-bottom: 1rem; }
   .harness__bar { display: flex; gap: .5rem; align-items: center; margin-bottom: 1.5rem; color: var(--typo3-text-color-variant); font-size: var(--typo3-font-size-small); }
 </style>
 </head>
@@ -42,7 +43,9 @@
     <button class="btn btn-sm btn-default" id="break" type="button">Break things</button>
     <output id="state"></output>
   </div>
-  <webcon-forms-overview id="logic"></webcon-forms-overview>
+  <!-- Stands in for the DocHeader's "New form" (ModuleTemplate's button bar in the module). -->
+  <div class="harness__docheader"><button class="btn btn-sm btn-default" type="button" data-powermail-studio-action="new">New form</button></div>
+  <powermail-studio-overview id="logic"></powermail-studio-overview>
 </div>
 <script type="module">
   import '../../Resources/Public/JavaScript/overview.js';
@@ -54,7 +57,21 @@
   let data = structuredClone(fixture);
   const show = (next, said = '') => { data = next; overview.data = next; state.textContent = said; window.harnessData = next; window.harnessLast = said; };
   const withForms = forms => ({ ...data, forms });
-  overview.addEventListener('open', event => show(data, 'open ' + event.detail.form));
+  overview.links = { edit: '#edit-__FORM__', page: '#page-__PAGE__' };
+  document.querySelector('[data-powermail-studio-action="new"]').addEventListener('click', event => overview.openCreate(event.currentTarget));
+  overview.addEventListener('open', event => { event.preventDefault(); show(data, 'open ' + event.detail.form); });
+  // The server's answer to mail defaults: one address it refuses, everything else is kept.
+  overview.addEventListener('mail-defaults-save', event => {
+    const { settings, reply } = event.detail;
+    setTimeout(() => {
+      if (settings.sender.email === 'refused@example.org') {
+        reply({ ok: false, fields: { 'sender.email': 'The server refuses this address.' } });
+        return;
+      }
+      show({ ...data, settings: { ...data.settings, ...settings } }, 'mail defaults ' + settings.sender.email + ' ' + settings.receiver.email);
+      reply({ ok: true });
+    }, 100);
+  });
   overview.addEventListener('rename', event => show(withForms(data.forms.map(form => form.uid === event.detail.form ? { ...form, title: event.detail.title } : form)), 'rename ' + event.detail.form));
   overview.addEventListener('visibility', event => show(withForms(data.forms.map(form => form.uid === event.detail.form ? { ...form, hidden: event.detail.hidden } : form)), 'visibility ' + event.detail.form));
   overview.addEventListener('duplicate', event => { const source = data.forms.find(form => form.uid === event.detail.form); show(withForms([{ ...source, uid: Date.now(), title: event.detail.title, usage: [], mails: { count: 0, last: 0 }, changed: Math.round(Date.now() / 1000) }, ...data.forms]), 'duplicate ' + event.detail.form); });

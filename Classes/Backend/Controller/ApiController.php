@@ -2,26 +2,28 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Backend\Controller;
+namespace Webconsulting\PowermailStudio\Backend\Controller;
 
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Backend\Attribute\AsController;
 use TYPO3\CMS\Core\Http\JsonResponse;
 use TYPO3\CMS\Core\Site\SiteSettingsService;
-use Webconsulting\WebconForms\Backend\Access;
-use Webconsulting\WebconForms\Backend\Labels;
-use Webconsulting\WebconForms\Backend\SiteSelection;
-use Webconsulting\WebconForms\Configuration\Settings;
-use Webconsulting\WebconForms\Domain\FormReader;
-use Webconsulting\WebconForms\Domain\FormRepository;
-use Webconsulting\WebconForms\Domain\FormValidator;
-use Webconsulting\WebconForms\Domain\FormWriter;
-use Webconsulting\WebconForms\Domain\Model\FormState;
-use Webconsulting\WebconForms\Domain\TemplateProvider;
-use Webconsulting\WebconForms\Exception\InvalidDocumentException;
-use Webconsulting\WebconForms\Exception\WriteFailedException;
-use Webconsulting\WebconForms\Support\Cast;
+use Webconsulting\PowermailStudio\Backend\Access;
+use Webconsulting\PowermailStudio\Backend\Labels;
+use Webconsulting\PowermailStudio\Backend\SiteSelection;
+use Webconsulting\PowermailStudio\Configuration\Settings;
+use Webconsulting\PowermailStudio\Configuration\SettingsFile;
+use Webconsulting\PowermailStudio\Configuration\SettingsValidator;
+use Webconsulting\PowermailStudio\Domain\FormReader;
+use Webconsulting\PowermailStudio\Domain\FormRepository;
+use Webconsulting\PowermailStudio\Domain\FormValidator;
+use Webconsulting\PowermailStudio\Domain\FormWriter;
+use Webconsulting\PowermailStudio\Domain\Model\FormState;
+use Webconsulting\PowermailStudio\Domain\TemplateProvider;
+use Webconsulting\PowermailStudio\Exception\InvalidDocumentException;
+use Webconsulting\PowermailStudio\Exception\WriteFailedException;
+use Webconsulting\PowermailStudio\Support\Cast;
 
 /**
  * The endpoints of the contract (spec 3.1). Every request is checked for the workspace, the
@@ -43,6 +45,8 @@ final readonly class ApiController
         private SiteSettingsService $siteSettingsService,
         private Labels $labels,
         private FormRepository $forms,
+        private SettingsValidator $settingsValidator,
+        private SettingsFile $settingsFile,
     ) {
         $this->templates->setLabels(fn(string $key): string => $this->labels->get($key) === $key ? '' : $this->labels->get($key));
     }
@@ -267,6 +271,11 @@ final readonly class ApiController
         return new JsonResponse(['deleted' => true, 'form' => $state->uid()]);
     }
 
+    /**
+     * Site settings: the whole settings view, or only the four mail defaults from the overview or
+     * the Delivery tab. Admins only; what is sent is checked first (SettingsValidator) and then
+     * written into the site's settings.yaml (SettingsFile), the one place these values live.
+     */
     public function settingsSaveAction(ServerRequestInterface $request): ResponseInterface
     {
         $payload = $this->payload($request);
@@ -278,22 +287,30 @@ final readonly class ApiController
             return $this->error(403, 'forbidden', $this->labels->get('api.error.settingsAdmin'));
         }
         $values = Settings::flattenInput(Cast::map($payload['settings'] ?? []));
-        $settingsMap = [];
-        foreach ($values as $key => $value) {
-            $settingsMap[Settings::PREFIX . $key] = $value;
+        if ($values === []) {
+            return $this->error(400, 'invalidRequest', $this->labels->get('api.error.invalidRequest'), 'settings');
         }
-        $current = $this->siteSettingsService->getUncachedSettings($site);
-        $merged = [];
-        foreach ($current->getIdentifiers() as $identifier) {
-            $merged[$identifier] = $settingsMap[$identifier] ?? $current->get($identifier);
+        $setActive = in_array('webconsulting/powermail-studio', $site->getSets(), true);
+        $current = Settings::fromSiteSettings($this->siteSettingsService->getUncachedSettings($site), $setActive);
+        $problems = $this->settingsValidator->validate(
+            $values,
+            $current,
+            fn(int $uid): bool => $this->forms->findPage($uid) !== null,
+            fn(int $uid): bool => $this->access->canWriteIn($uid),
+        );
+        if ($problems !== []) {
+            $fields = [];
+            foreach ($problems as $key => $problem) {
+                $fields[$key] = $this->labels->get('settings.problem.' . $problem, [Cast::string($values[$key] ?? '')]);
+            }
+
+            return $this->error(400, 'invalid', $this->labels->get('api.error.settingsInvalid'), (string)array_key_first($fields), ['fields' => $fields]);
         }
-        $newSettings = $this->siteSettingsService->createSettingsFromFormData($site, $merged);
-        $diff = $this->siteSettingsService->computeSettingsDiff($site, $newSettings);
-        $this->siteSettingsService->writeSettings($site, $diff->asArray());
+        $this->settingsFile->write($site, $values);
 
         $saved = $this->siteSettingsService->getUncachedSettings($site);
 
-        return new JsonResponse(['settings' => $this->settingsAnswer(Settings::fromSiteSettings($saved, in_array('webconsulting/webcon-forms', $site->getSets(), true)))]);
+        return new JsonResponse(['settings' => $this->settingsAnswer(Settings::fromSiteSettings($saved, $setActive))]);
     }
 
     /**

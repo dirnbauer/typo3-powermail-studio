@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Preview;
+namespace Webconsulting\PowermailStudio\Preview;
 
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Attribute\AsAllowedCallable;
@@ -11,9 +11,9 @@ use TYPO3\CMS\Core\Routing\PageArguments;
 use TYPO3\CMS\Core\TypoScript\FrontendTypoScript;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
-use Webconsulting\WebconForms\Domain\FormRepository;
-use Webconsulting\WebconForms\Http\PreviewGuard;
-use Webconsulting\WebconForms\Support\Cast;
+use Webconsulting\PowermailStudio\Domain\FormRepository;
+use Webconsulting\PowermailStudio\Http\PreviewGuard;
+use Webconsulting\PowermailStudio\Support\Cast;
 
 /**
  * USER object of the preview page type: renders the Powermail plugin for one form exactly as the

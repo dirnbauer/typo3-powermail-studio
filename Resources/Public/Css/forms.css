@@ -1,5 +1,5 @@
 /*
- * Form Studio. Everything here is set in the backend's own tokens
+ * Powermail Studio. Everything here is set in the backend's own tokens
  * (--typo3-*), so it follows the backend's colour scheme and any theme an
  * installation gives it. Controls are the backend's .form-select,
  * .form-control and .btn; this file only arranges them.
@@ -7,7 +7,7 @@
 
 /* ----------------------------------------------------------- logic */
 
-.wf-logic__head {
+.ps-logic__head {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
@@ -16,18 +16,18 @@
     margin-bottom: calc(var(--typo3-spacing) * 1.5);
 }
 
-.wf-logic__title {
+.ps-logic__title {
     margin: 0 0 0.25rem;
     font-size: 1.25rem;
     line-height: 1.3;
 }
 
-.wf-logic__intro {
+.ps-logic__intro {
     margin: 0;
     color: var(--typo3-text-color-variant);
 }
 
-.wf-empty {
+.ps-empty {
     margin: 0;
     padding: calc(var(--typo3-spacing) * 1.5);
     color: var(--typo3-text-color-variant);
@@ -36,18 +36,18 @@
     border-radius: var(--typo3-component-border-radius);
 }
 
-.wf-rules {
+.ps-rules {
     display: grid;
     gap: 0.75rem;
     margin: 0;
     padding: 0;
     list-style: none;
-    counter-reset: wf-rule;
+    counter-reset: ps-rule;
 }
 
 /* One rule: the sentence on the left, what can be done with it on the right.
    The coloured edge says at a glance whether the rule can be saved. */
-.wf-rule {
+.ps-rule {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
@@ -60,21 +60,21 @@
     border-radius: var(--typo3-component-border-radius);
 }
 
-.wf-rule[data-severity="warning"] {
+.ps-rule[data-severity="warning"] {
     border-inline-start-color: var(--typo3-state-warning-border-color);
 }
 
-.wf-rule[data-severity="error"] {
+.ps-rule[data-severity="error"] {
     border-inline-start-color: var(--typo3-state-danger-border-color);
 }
 
-.wf-rule__body {
+.ps-rule__body {
     display: grid;
     gap: 0.5rem;
     min-width: 0;
 }
 
-.wf-rule__actions {
+.ps-rule__actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
@@ -83,7 +83,7 @@
 
 /* A line of the sentence. Conditions hang under the first line, so the
    sentence reads down the left edge: Show … when / … and … / … or … */
-.wf-line {
+.ps-line {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -91,15 +91,15 @@
     min-width: 0;
 }
 
-.wf-line--when {
+.ps-line--when {
     padding-inline-start: 1.5rem;
 }
 
-.wf-word {
+.ps-word {
     color: var(--typo3-text-color-variant);
 }
 
-.wf-word--jev {
+.ps-word--jev {
     padding: 0.0625rem 0.4375rem;
     font-size: var(--typo3-font-size-small);
     font-weight: 600;
@@ -110,8 +110,8 @@
 
 /* A part of the sentence that can be changed: a native control that takes
    the width of what it says, not of its longest option. */
-.wf-token.form-select,
-.wf-token.form-control {
+.ps-token.form-select,
+.ps-token.form-control {
     width: auto;
     max-width: 100%;
     flex: 0 1 auto;
@@ -120,39 +120,39 @@
 /* The backend gives a select a minimum width that suits a form column; in a
    sentence "Show" should be as wide as the word. Browsers without
    field-sizing keep the width of the longest option, which still reads. */
-.wf-token.form-select {
+.ps-token.form-select {
     min-width: 0;
     field-sizing: content;
 }
 
-.wf-token--action,
-.wf-token--join {
+.ps-token--action,
+.ps-token--join {
     font-weight: 600;
 }
 
-.wf-token--target,
-.wf-token--source {
+.ps-token--target,
+.ps-token--source {
     font-weight: 600;
 }
 
-.wf-token--value.form-control {
+.ps-token--value.form-control {
     width: 14rem;
 }
 
-.wf-token--number.form-control {
+.ps-token--number.form-control {
     width: 6.5rem;
 }
 
-.wf-token[aria-invalid="true"] {
+.ps-token[aria-invalid="true"] {
     border-color: var(--typo3-state-danger-border-color);
 }
 
-.wf-remove {
+.ps-remove {
     margin-inline-start: auto;
     line-height: 1;
 }
 
-.wf-problems {
+.ps-problems {
     display: grid;
     gap: 0.25rem;
     margin: 0.25rem 0 0;
@@ -164,7 +164,7 @@
 /* A problem sits on its own tinted ground: the backend's container pairs
    (surface and the text made for it) hold their contrast in the light and
    the dark scheme, which a coloured text on the rule's own ground does not. */
-.wf-problem {
+.ps-problem {
     display: flex;
     align-items: baseline;
     gap: 0.5rem;
@@ -172,19 +172,19 @@
     border-radius: var(--typo3-component-border-radius);
 }
 
-.wf-problem--error {
+.ps-problem--error {
     color: var(--typo3-surface-container-danger-text);
     background: var(--typo3-surface-container-danger);
 }
 
-.wf-problem--warning {
+.ps-problem--warning {
     color: var(--typo3-surface-container-warning-text);
     background: var(--typo3-surface-container-warning);
 }
 
 /* The mark is a letter, not a colour alone: "!" for what blocks saving,
    "?" for what deserves a second look. */
-.wf-problem__mark {
+.ps-problem__mark {
     flex: 0 0 auto;
     display: inline-grid;
     place-items: center;
@@ -197,29 +197,29 @@
 }
 
 @media (max-width: 48rem) {
-    .wf-rule {
+    .ps-rule {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .wf-rule__actions {
+    .ps-rule__actions {
         justify-content: flex-start;
     }
 
-    .wf-line--when {
+    .ps-line--when {
         padding-inline-start: 0.75rem;
     }
 }
 
 /* ---------------------------------------------------------- editor */
 
-.wf-editor {
+.ps-editor {
     display: grid;
     gap: var(--typo3-spacing);
 }
 
 /* Tabs on the left, the state of the document on the right: what is wrong,
    whether it is saved, and the three things to do about it. */
-.wf-bar {
+.ps-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -228,12 +228,12 @@
     border-bottom: var(--typo3-component-border-width) solid var(--typo3-component-border-color);
 }
 
-.wf-tabs {
+.ps-tabs {
     display: flex;
     gap: 0.25rem;
 }
 
-.wf-tab {
+.ps-tab {
     margin-bottom: calc(-1 * var(--typo3-component-border-width));
     padding: 0.625rem 0.875rem;
     font: inherit;
@@ -245,16 +245,16 @@
     cursor: pointer;
 }
 
-.wf-tab:hover {
+.ps-tab:hover {
     color: var(--typo3-text-color-base);
 }
 
-.wf-tab[aria-selected="true"] {
+.ps-tab[aria-selected="true"] {
     color: var(--typo3-text-color-base);
     border-bottom-color: var(--typo3-component-primary-color);
 }
 
-.wf-bar__state {
+.ps-bar__state {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -262,32 +262,32 @@
     padding-block: 0.375rem;
 }
 
-.wf-bar__saved {
+.ps-bar__saved {
     margin-inline: 0.25rem;
     font-size: var(--typo3-font-size-small);
     color: var(--typo3-text-color-variant);
 }
 
-.wf-panel--build {
+.ps-panel--build {
     display: grid;
     gap: var(--typo3-spacing);
     align-items: start;
 }
 
 @media (min-width: 62rem) {
-    .wf-panel--build {
+    .ps-panel--build {
         grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr) minmax(16rem, 21rem);
     }
 }
 
 /* --------------------------------------------------------- outline */
 
-.wf-outline {
+.ps-outline {
     display: grid;
     gap: 0.75rem;
 }
 
-.wf-outline__page {
+.ps-outline__page {
     display: grid;
     gap: 0.25rem;
     padding: 0.5rem;
@@ -296,7 +296,7 @@
     border-radius: var(--typo3-component-border-radius);
 }
 
-.wf-outline__fields {
+.ps-outline__fields {
     display: grid;
     gap: 0.125rem;
     margin: 0;
@@ -304,20 +304,20 @@
     list-style: none;
 }
 
-.wf-outline__field {
+.ps-outline__field {
     display: flex;
     align-items: stretch;
     border-radius: var(--typo3-component-border-radius);
 }
 
-.wf-outline__field[data-grabbed] {
+.ps-outline__field[data-grabbed] {
     outline: var(--typo3-outline-width) dashed var(--typo3-component-primary-color);
     outline-offset: -1px;
     background: var(--typo3-component-hover-bg);
 }
 
-.wf-outline__page-name,
-.wf-outline__name {
+.ps-outline__page-name,
+.ps-outline__name {
     display: flex;
     flex: 1 1 auto;
     align-items: center;
@@ -333,23 +333,23 @@
     cursor: pointer;
 }
 
-.wf-outline__page-name {
+.ps-outline__page-name {
     font-weight: 600;
 }
 
-.wf-outline__page-name:hover,
-.wf-outline__name:hover {
+.ps-outline__page-name:hover,
+.ps-outline__name:hover {
     color: var(--typo3-component-hover-color);
     background: var(--typo3-component-hover-bg);
 }
 
-.wf-outline__page-name[aria-current="true"],
-.wf-outline__name[aria-current="true"] {
+.ps-outline__page-name[aria-current="true"],
+.ps-outline__name[aria-current="true"] {
     color: var(--typo3-component-active-color);
     background: var(--typo3-component-active-bg);
 }
 
-.wf-outline__label {
+.ps-outline__label {
     flex: 1 1 auto;
     min-width: 0;
     overflow: hidden;
@@ -357,7 +357,7 @@
     white-space: nowrap;
 }
 
-.wf-outline__page-number {
+.ps-outline__page-number {
     flex: 0 0 auto;
     display: inline-grid;
     place-items: center;
@@ -371,7 +371,7 @@
 
 /* The handle is a real button: pointer users drag the row by it, keyboard
    users lift the row with Space and move it with the arrow keys. */
-.wf-handle {
+.ps-handle {
     flex: 0 0 auto;
     /* At least 24 by 24 CSS pixels to aim at (WCAG 2.2, target size). */
     min-width: 1.5rem;
@@ -386,12 +386,12 @@
     cursor: grab;
 }
 
-.wf-handle[aria-pressed="true"] {
+.ps-handle[aria-pressed="true"] {
     color: var(--typo3-component-primary-color);
     cursor: grabbing;
 }
 
-.wf-type {
+.ps-type {
     flex: 0 0 auto;
     display: inline-grid;
     place-items: center;
@@ -404,37 +404,37 @@
     border-radius: 0.25rem;
 }
 
-.wf-flag {
+.ps-flag {
     flex: 0 0 auto;
     font-weight: 700;
     color: var(--typo3-text-color-variant);
 }
 
-.wf-flag--rule {
+.ps-flag--rule {
     color: var(--typo3-text-color-info);
 }
 
-.wf-flag--error {
+.ps-flag--error {
     color: var(--typo3-text-color-danger);
 }
 
-.wf-outline__add,
-.wf-outline__add-page {
+.ps-outline__add,
+.ps-outline__add-page {
     justify-self: start;
 }
 
-.wf-outline__add {
+.ps-outline__add {
     margin: 0.25rem 0 0 1.75rem;
 }
 
-.wf-types {
+.ps-types {
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem;
     padding: 0.5rem 0 0.25rem 1.75rem;
 }
 
-.wf-types__type {
+.ps-types__type {
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
@@ -444,12 +444,12 @@
 
 /* A sketch of the form, not the form: enough to recognise every field and
    pick it. The real thing, with the site's own styles, is the preview. */
-.wf-sketch {
+.ps-sketch {
     display: grid;
     gap: var(--typo3-spacing);
 }
 
-.wf-sketch__page {
+.ps-sketch__page {
     display: grid;
     gap: 0.25rem;
     padding: var(--typo3-spacing);
@@ -458,31 +458,31 @@
     border-radius: var(--typo3-component-border-radius);
 }
 
-.wf-sketch__page[data-selected] {
+.ps-sketch__page[data-selected] {
     border-color: var(--typo3-component-primary-color);
 }
 
-.wf-sketch__page-head {
+.ps-sketch__page-head {
     margin-bottom: 0.5rem;
 }
 
-.wf-sketch__step {
+.ps-sketch__step {
     font-size: var(--typo3-font-size-small);
     color: var(--typo3-text-color-variant);
 }
 
-.wf-sketch__title {
+.ps-sketch__title {
     margin: 0;
     font-size: 1.125rem;
     line-height: 1.3;
 }
 
-.wf-sketch__empty {
+.ps-sketch__empty {
     margin: 0;
     color: var(--typo3-text-color-variant);
 }
 
-.wf-sketch__field {
+.ps-sketch__field {
     display: grid;
     gap: 0.25rem;
     width: 100%;
@@ -496,39 +496,39 @@
     cursor: pointer;
 }
 
-.wf-sketch__field:hover {
+.ps-sketch__field:hover {
     background: var(--typo3-component-hover-bg);
 }
 
-.wf-sketch__field[data-selected] {
+.ps-sketch__field[data-selected] {
     border-color: var(--typo3-component-primary-color);
     background: var(--typo3-component-hover-bg);
 }
 
-.wf-sketch__field[data-hidden-type] {
+.ps-sketch__field[data-hidden-type] {
     opacity: 0.6;
 }
 
-.wf-sketch__label {
+.ps-sketch__label {
     font-weight: 600;
 }
 
-.wf-sketch__required,
-.wf-sketch__rule {
+.ps-sketch__required,
+.ps-sketch__rule {
     color: var(--typo3-text-color-info);
 }
 
-.wf-sketch__rule,
-.wf-sketch__help {
+.ps-sketch__rule,
+.ps-sketch__help {
     font-size: var(--typo3-font-size-small);
 }
 
-.wf-sketch__help {
+.ps-sketch__help {
     color: var(--typo3-text-color-variant);
 }
 
 /* Lookalikes of controls, not controls: nothing in the sketch takes input. */
-.wf-sketch__control {
+.ps-sketch__control {
     display: block;
     min-height: 2.125rem;
     max-width: 26rem;
@@ -536,22 +536,22 @@
     pointer-events: none;
 }
 
-.wf-sketch__control--tall {
+.ps-sketch__control--tall {
     min-height: 4.5rem;
 }
 
-.wf-sketch__choices {
+.ps-sketch__choices {
     display: grid;
     gap: 0.25rem;
 }
 
-.wf-sketch__choice {
+.ps-sketch__choice {
     display: flex;
     align-items: center;
     gap: 0.5rem;
 }
 
-.wf-sketch__box {
+.ps-sketch__box {
     width: 1rem;
     height: 1rem;
     border: 1px solid var(--typo3-input-border-color);
@@ -559,27 +559,27 @@
     background: var(--typo3-input-bg);
 }
 
-.wf-sketch__box--radio {
+.ps-sketch__box--radio {
     border-radius: 999px;
 }
 
-.wf-sketch__box[data-on] {
+.ps-sketch__box[data-on] {
     background: var(--typo3-component-primary-color);
     border-color: var(--typo3-component-primary-color);
 }
 
-.wf-sketch__button {
+.ps-sketch__button {
     justify-self: start;
     pointer-events: none;
 }
 
-.wf-sketch__text {
+.ps-sketch__text {
     margin: 0;
 }
 
 /* ------------------------------------------------------- inspector */
 
-.wf-inspector {
+.ps-inspector {
     display: grid;
     gap: 0.875rem;
     padding: var(--typo3-spacing);
@@ -589,13 +589,13 @@
 }
 
 @media (min-width: 62rem) {
-    .wf-inspector {
+    .ps-inspector {
         position: sticky;
         top: var(--typo3-spacing);
     }
 }
 
-.wf-inspector__title {
+.ps-inspector__title {
     margin: 0;
     font-size: var(--typo3-font-size-small);
     font-weight: 600;
@@ -604,33 +604,33 @@
     color: var(--typo3-text-color-variant);
 }
 
-.wf-prop {
+.ps-prop {
     display: grid;
     gap: 0.25rem;
     margin: 0;
 }
 
-.wf-prop__label {
+.ps-prop__label {
     padding: 0;
     font-size: var(--typo3-font-size);
     font-weight: 600;
 }
 
-.wf-prop__help {
+.ps-prop__help {
     margin: 0;
     font-size: var(--typo3-font-size-small);
     color: var(--typo3-text-color-variant);
 }
 
-.wf-prop__action {
+.ps-prop__action {
     justify-self: start;
 }
 
-.wf-check {
+.ps-check {
     margin: 0;
 }
 
-.wf-options {
+.ps-options {
     display: grid;
     gap: 0.375rem;
     margin: 0;
@@ -638,22 +638,22 @@
     border: 0;
 }
 
-.wf-option {
+.ps-option {
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto auto;
     align-items: center;
     gap: 0.375rem;
 }
 
-.wf-option__value {
+.ps-option__value {
     font-family: var(--typo3-font-family-monospace);
 }
 
-.wf-options > .btn {
+.ps-options > .btn {
     justify-self: start;
 }
 
-.wf-sentences {
+.ps-sentences {
     display: grid;
     gap: 0.25rem;
     margin: 0;
@@ -661,25 +661,25 @@
     font-size: var(--typo3-font-size-small);
 }
 
-.wf-advanced {
+.ps-advanced {
     display: grid;
     gap: 0.75rem;
 }
 
-.wf-advanced > summary {
+.ps-advanced > summary {
     font-weight: 600;
     cursor: pointer;
 }
 
-.wf-advanced[open] > summary {
+.ps-advanced[open] > summary {
     margin-bottom: 0.75rem;
 }
 
-.wf-advanced > .wf-prop + .wf-prop {
+.ps-advanced > .ps-prop + .ps-prop {
     margin-top: 0.75rem;
 }
 
-.wf-inspector__danger {
+.ps-inspector__danger {
     display: grid;
     gap: 0.5rem;
     justify-items: start;
@@ -689,28 +689,13 @@
 
 /* -------------------------------------------------------- delivery */
 
-.wf-delivery {
+.ps-delivery {
     display: grid;
     gap: var(--typo3-spacing);
     max-width: 40rem;
 }
 
-.wf-facts {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.25rem var(--typo3-spacing);
-    margin: 0;
-}
-
-.wf-facts dt {
-    color: var(--typo3-text-color-variant);
-}
-
-.wf-facts dd {
-    margin: 0;
-}
-
-.wf-routing {
+.ps-routing {
     display: grid;
     gap: 0.75rem;
     margin: 0;
@@ -722,7 +707,7 @@
 /* ------------------------------------------------------------- jev */
 
 /* Under the rules: the decisions this form asks. Quiet, because the rules are the work here. */
-.wf-jev {
+.ps-jev {
     display: grid;
     gap: 0.5rem;
     max-width: 40rem;
@@ -731,7 +716,7 @@
     border-top: var(--typo3-component-border-width) solid var(--typo3-component-border-color);
 }
 
-.wf-jev__title {
+.ps-jev__title {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -740,7 +725,7 @@
     font-weight: 600;
 }
 
-.wf-jev__list {
+.ps-jev__list {
     display: grid;
     gap: 0.25rem;
     margin: 0;
@@ -748,7 +733,7 @@
     list-style: none;
 }
 
-.wf-jev__list li {
+.ps-jev__list li {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -756,16 +741,16 @@
     min-height: 1.5rem;
 }
 
-.wf-jev__none,
-.wf-jev__actions {
+.ps-jev__none,
+.ps-jev__actions {
     margin: 0;
 }
 
-.wf-jev__none {
+.ps-jev__none {
     color: var(--typo3-text-color-variant);
 }
 
-.wf-jev__actions {
+.ps-jev__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
@@ -773,17 +758,17 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .wf-outline__name,
-    .wf-outline__page-name,
-    .wf-sketch__field,
-    .wf-tab {
+    .ps-outline__name,
+    .ps-outline__page-name,
+    .ps-sketch__field,
+    .ps-tab {
         transition: background-color 0.12s, color 0.12s, border-color 0.12s;
     }
 }
 
 /* The "chosen at the start" box of an option: the backend's own check, with
    its label kept for screen readers only. */
-.wf-option__selected {
+.ps-option__selected {
     display: grid;
     place-items: center;
     /* The label is the target: 24 by 24 CSS pixels around a 12 pixel box. */
@@ -794,94 +779,266 @@
     cursor: pointer;
 }
 
-.wf-option__selected .form-check-input {
+.ps-option__selected .form-check-input {
     margin: 0;
 }
 
 /* -------------------------------------------------------- overview */
 
-.wf-overview__tools {
+/* The module body is the container: below about 1,100 px of it, two columns
+   fold under the name, so the table never scrolls sideways for its buttons. */
+.ps-overview {
+    container: ps-overview / inline-size;
+}
+
+.ps-muted {
+    color: var(--typo3-text-color-variant);
+}
+
+/* Mail defaults: one quiet band above the table. Missing values make it a
+   TYPO3 warning callout instead (.callout carries that look). */
+.ps-defaults {
+    container: ps-defaults / inline-size;
+    margin-bottom: var(--typo3-spacing);
+}
+
+.ps-defaults:not(.callout) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    gap: 0.5rem calc(var(--typo3-spacing) * 1.5);
+    padding-block: 0.625rem;
+    border-block: var(--typo3-component-border-width) solid var(--typo3-component-border-color);
+}
+
+.ps-defaults__title,
+.ps-defaults .callout-title {
+    margin: 0;
+    font-size: inherit;
+    font-weight: 600;
+    line-height: inherit;
+}
+
+.ps-defaults__values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem calc(var(--typo3-spacing) * 1.5);
+    margin: 0;
+}
+
+.ps-defaults .callout-body .ps-defaults__values {
+    margin-block: 0.5rem;
+}
+
+.ps-defaults__value {
+    display: flex;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.ps-defaults__value dt {
+    font-weight: 400;
+    color: var(--typo3-text-color-variant);
+}
+
+.ps-defaults__value dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.ps-defaults .callout-body p {
+    margin: 0 0 0.25rem;
+}
+
+.ps-defaults .callout-body p.ps-defaults__actions {
+    margin: 0.5rem 0 0;
+}
+
+.ps-defaults__saved:empty {
+    display: none;
+}
+
+.ps-defaults__saved {
+    font-size: var(--typo3-font-size-small);
+    color: var(--typo3-text-color-variant);
+}
+
+.ps-defaults__form {
+    display: grid;
+    gap: 0.75rem;
+    width: 100%;
+}
+
+/* Four fields in one row where there is room, two rows of two where not. */
+.ps-defaults__fields {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem var(--typo3-spacing);
+    align-items: start;
+}
+
+@container ps-defaults (max-width: 56rem) {
+    .ps-defaults__fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.ps-defaults__actions {
+    display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
 }
 
-.wf-overview__search {
-    width: 16rem;
+.ps-prop__help--error {
+    color: var(--typo3-text-color-danger);
+}
+
+.form-control[aria-invalid="true"] {
+    border-color: var(--typo3-state-danger-border-color);
+}
+
+/* Tools: search, filter, how many are shown. */
+.ps-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem var(--typo3-spacing);
+    margin-bottom: var(--typo3-spacing);
+}
+
+.ps-tools__search.form-control {
+    width: 18rem;
     max-width: 100%;
 }
 
-.wf-table {
+.ps-tools .badge {
+    margin-inline-start: 0.25rem;
+}
+
+.ps-tools__count {
+    margin: 0 0 0 auto;
+    font-size: var(--typo3-font-size-small);
+}
+
+.ps-table {
     margin: 0;
 }
 
-.wf-cell-name {
-    font-weight: 600;
+.ps-table th[scope="row"] {
+    font-weight: inherit;
 }
 
-.wf-cell-name .badge {
-    margin-inline-start: 0.375rem;
-    font-weight: 400;
-}
-
-.wf-cell-number,
-.wf-cell-date {
-    white-space: nowrap;
-}
-
-.wf-cell-actions {
-    text-align: end;
-    white-space: nowrap;
-}
-
-.wf-row--hidden .wf-link {
-    color: var(--typo3-text-color-variant);
-}
-
-.wf-muted {
-    color: var(--typo3-text-color-variant);
-}
-
-/* A link that leads out of the form (to a decision, to the settings): the backend leaves
-   links in running text without an underline, here it is what tells them from text. */
-.wf-anchor {
-    color: var(--typo3-text-color-link);
-    text-decoration: underline;
-    text-underline-offset: 0.15em;
-}
-
-.wf-routing__open {
-    margin: 0;
-}
-
-/* The name of a form opens it: a button that reads as the link it acts as. */
-.wf-link {
+/* A sortable header reads as the header it is; the core's sort icon follows. */
+.ps-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
     padding: 0;
     font: inherit;
-    font-weight: 600;
-    color: var(--typo3-text-color-link);
+    font-weight: inherit;
+    color: inherit;
     text-align: start;
-    text-decoration: underline;
-    text-underline-offset: 0.15em;
     background: none;
     border: 0;
     cursor: pointer;
 }
 
-.wf-rename {
+.ps-sort:focus-visible {
+    outline: var(--typo3-outline-width) var(--typo3-outline-style) var(--typo3-component-primary-color);
+    outline-offset: var(--typo3-outline-offset);
+}
+
+.ps-cell-number {
+    text-align: end;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.ps-cell-number .ps-sort {
+    flex-direction: row-reverse;
+}
+
+.ps-cell-number__date {
+    display: block;
+    font-size: var(--typo3-font-size-small);
+}
+
+.ps-cell-usage {
+    min-width: 14rem;
+}
+
+.ps-places {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* One page per line, each line a target of at least 24 CSS pixels (WCAG 2.2). */
+.ps-places li {
+    min-height: 1.5rem;
+    line-height: 1.5rem;
+}
+
+.ps-note,
+.ps-fold {
+    margin-top: 0.125rem;
+    font-size: var(--typo3-font-size-small);
+}
+
+.ps-note {
     display: flex;
     flex-wrap: wrap;
+    gap: 0 0.75rem;
+}
+
+.ps-note__item {
+    display: inline-flex;
     align-items: center;
+    gap: 0.25rem;
+}
+
+.ps-fold {
+    display: none;
+}
+
+.ps-fold .badge {
+    vertical-align: baseline;
+}
+
+.ps-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
     gap: 0.375rem;
 }
 
-.wf-rename .form-control {
-    width: 16rem;
-    max-width: 100%;
+.ps-row--hidden [data-open] {
+    color: var(--typo3-text-color-variant);
 }
 
-.wf-create {
+@container ps-overview (max-width: 1100px) {
+    .ps-table .ps-col-wide {
+        display: none;
+    }
+
+    .ps-fold {
+        display: block;
+    }
+}
+
+/* A link that leads out of the form (to a decision, to the settings): the backend leaves
+   links in running text without an underline, here it is what tells them from text. */
+.ps-anchor {
+    color: var(--typo3-text-color-link);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+.ps-routing__open {
+    margin: 0;
+}
+
+.ps-create {
     display: grid;
     gap: var(--typo3-spacing);
     margin-bottom: calc(var(--typo3-spacing) * 1.5);
@@ -891,16 +1048,16 @@
     border-radius: var(--typo3-component-border-radius);
 }
 
-.wf-create__title {
+.ps-create__title {
     margin: 0;
     font-size: 1.125rem;
 }
 
-.wf-create .wf-prop {
+.ps-create .ps-prop {
     max-width: 28rem;
 }
 
-.wf-templates {
+.ps-templates {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
     gap: 0.5rem;
@@ -909,14 +1066,14 @@
     border: 0;
 }
 
-.wf-templates > legend {
+.ps-templates > legend {
     grid-column: 1 / -1;
     margin-bottom: 0.25rem;
 }
 
 /* A template is a radio button drawn as a card: the input stays in the
    page for the keyboard and screen readers, the card shows the choice. */
-.wf-template {
+.ps-template {
     display: grid;
     gap: 0.125rem;
     margin: 0;
@@ -927,38 +1084,38 @@
     cursor: pointer;
 }
 
-.wf-template:hover {
+.ps-template:hover {
     border-color: var(--typo3-component-hover-border-color);
 }
 
-.wf-template[data-chosen] {
+.ps-template[data-chosen] {
     border-color: var(--typo3-component-primary-color);
     box-shadow: inset 0 0 0 1px var(--typo3-component-primary-color);
 }
 
-.wf-template:focus-within {
+.ps-template:focus-within {
     outline: var(--typo3-outline-width) var(--typo3-outline-style) var(--typo3-component-primary-color);
     outline-offset: var(--typo3-outline-offset);
 }
 
-.wf-template__title {
+.ps-template__title {
     font-weight: 600;
 }
 
-.wf-template__text,
-.wf-template__size {
+.ps-template__text,
+.ps-template__size {
     font-size: var(--typo3-font-size-small);
     color: var(--typo3-text-color-variant);
 }
 
-.wf-create__actions,
-.wf-dialog__actions {
+.ps-create__actions,
+.ps-dialog__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
 }
 
-.wf-dialog {
+.ps-dialog {
     width: min(32rem, calc(100vw - 2rem));
     padding: calc(var(--typo3-spacing) * 1.5);
     color: var(--typo3-component-color);
@@ -968,35 +1125,34 @@
     box-shadow: var(--typo3-component-box-shadow-dialog);
 }
 
-.wf-dialog::backdrop {
-    background: color-mix(in srgb, var(--typo3-surface-base) 40%, #000 60%);
-    opacity: 0.6;
+.ps-dialog::backdrop {
+    background: var(--typo3-modal-backdrop-bg);
+    opacity: var(--typo3-modal-backdrop-opacity);
 }
 
-.wf-dialog__title {
+.ps-dialog__title {
     margin: 0 0 0.75rem;
-    font-size: 1.125rem;
 }
 
-.wf-dialog__actions {
+.ps-dialog__actions {
     justify-content: flex-end;
     margin-top: var(--typo3-spacing);
 }
 
 /* ------------------------------------------------------------- app */
 
-.wf-loading {
+.ps-loading {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     color: var(--typo3-text-color-variant);
 }
 
-.wf-message {
+.ps-message {
     margin-bottom: var(--typo3-spacing);
 }
 
-.wf-message__actions {
+.ps-message__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
@@ -1005,13 +1161,13 @@
 
 /* -------------------------------------------------------- settings */
 
-.wf-settings {
+.ps-settings {
     display: grid;
     gap: calc(var(--typo3-spacing) * 1.5);
     max-width: 44rem;
 }
 
-.wf-settings__group {
+.ps-settings__group {
     display: grid;
     gap: 0.875rem;
     margin: 0;
@@ -1021,7 +1177,7 @@
     border-radius: var(--typo3-component-border-radius);
 }
 
-.wf-settings__group > legend {
+.ps-settings__group > legend {
     float: left;
     width: 100%;
     margin: 0 0 0.25rem;
@@ -1031,35 +1187,35 @@
 }
 
 /* The legend floats so it sits inside the box; what follows starts below it. */
-.wf-settings__group > legend + * {
+.ps-settings__group > legend + * {
     clear: left;
 }
 
-.wf-settings .form-control[aria-invalid="true"] {
+.ps-settings .form-control[aria-invalid="true"] {
     border-color: var(--typo3-state-danger-border-color);
 }
 
-.wf-page {
+.ps-page {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem 0.75rem;
 }
 
-.wf-page__id.form-control {
+.ps-page__id.form-control {
     width: 8rem;
 }
 
-.wf-page__title {
+.ps-page__title {
     font-weight: 600;
 }
 
-.wf-page__title--unknown {
+.ps-page__title--unknown {
     font-weight: 400;
     color: var(--typo3-text-color-danger);
 }
 
-.wf-settings__actions {
+.ps-settings__actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1068,13 +1224,13 @@
 
 /* ---------------------------------------------------------- canvas */
 
-.wf-canvas {
+.ps-canvas {
     display: grid;
     gap: 0.75rem;
     min-width: 0;
 }
 
-.wf-canvas__bar {
+.ps-canvas__bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1082,7 +1238,7 @@
     gap: 0.5rem;
 }
 
-.wf-canvas__note {
+.ps-canvas__note {
     margin: 0;
     padding: 0.4375rem 0.625rem;
     font-size: var(--typo3-font-size-small);
@@ -1093,16 +1249,16 @@
 
 /* The real form, in the site's own styles. It is a page of its own, so it
    gets the height of a page and scrolls inside. */
-.wf-preview {
+.ps-preview {
     width: 100%;
     height: min(70rem, 78vh);
-    background: var(--typo3-surface-container-lowest, #fff);
+    background: var(--typo3-surface-container-lowest);
     border: var(--typo3-component-border-width) solid var(--typo3-component-border-color);
     border-radius: var(--typo3-component-border-radius);
 }
 
 /* A field the sketch cannot draw as a control: named, not imitated. */
-.wf-sketch__widget {
+.ps-sketch__widget {
     display: flex;
     align-items: center;
     min-height: 2.75rem;
@@ -1114,14 +1270,8 @@
     border-radius: var(--typo3-component-border-radius);
 }
 
-.wf-sketch__widget--file {
+.ps-sketch__widget--file {
     padding-inline-start: 0.375rem;
     border-style: solid;
 }
 
-.wf-cell-name__location {
-    display: block;
-    margin-top: 0.125rem;
-    font-size: var(--typo3-font-size-small);
-    font-weight: 400;
-}

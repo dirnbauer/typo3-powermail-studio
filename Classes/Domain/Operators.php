@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Domain;
+namespace Webconsulting\PowermailStudio\Domain;
 
 /**
  * The rule operators of the contract (spec section 3.3): document key ↔ powermail_cond `ops`.

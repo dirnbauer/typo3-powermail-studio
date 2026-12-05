@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Support;
+namespace Webconsulting\PowermailStudio\Support;
 
 /**
  * Narrow loosely typed values (database rows, JSON bodies, TCA) to what the code expects.

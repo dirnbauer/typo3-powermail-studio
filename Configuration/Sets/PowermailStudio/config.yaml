@@ -1,5 +1,5 @@
-name: webconsulting/webcon-forms
-label: 'Form Studio'
+name: webconsulting/powermail-studio
+label: 'Powermail Studio'
 dependencies:
   - in2code/powermail-main
 optionalDependencies:

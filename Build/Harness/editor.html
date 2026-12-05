@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Form Studio harness: Editor</title>
+<title>Powermail Studio harness: Editor</title>
 <!--
   Design harness, not part of the extension at run time: the logic view with
   the backend's real stylesheet and the backend's own Lit, fed from the
@@ -42,7 +42,7 @@
     <button class="btn btn-sm btn-default" id="break" type="button">Break things</button>
     <output id="state"></output>
   </div>
-  <webcon-forms-editor id="logic"></webcon-forms-editor>
+  <powermail-studio-editor id="logic"></powermail-studio-editor>
 </div>
 <script type="module">
   import '../../Resources/Public/JavaScript/editor.js';
@@ -70,6 +70,10 @@
   logic.addEventListener('save', event => {
     logic.saving = true;
     setTimeout(() => { logic.saving = false; show({ ...structuredClone(event.detail.document), hash: String(Date.now()) }); }, 300);
+  });
+  logic.addEventListener('mail-defaults-save', event => {
+    const { settings, reply } = event.detail;
+    setTimeout(() => { logic.setDefaults(settings); window.harnessLast = 'mail defaults ' + settings.sender.email; reply({ ok: true }); }, 100);
   });
   document.querySelector('#reset').addEventListener('click', () => show(structuredClone(fixture)));
   document.querySelector('#empty').addEventListener('click', () => show({ ...structuredClone(fixture), rules: [] }));

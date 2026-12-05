@@ -1,0 +1,66 @@
+# Powermail Studio: the site's defaults for every Powermail plugin.
+#
+# Powermail merges a plugin's FlexForm over plugin.tx_powermail.settings.setup and lets only a
+# non-empty FlexForm value win (ConfigurationUtility::mergeTypoScript2FlexForm()). So these values
+# sit below what a plugin sets: existing forms keep their own receiver and sender, and a plugin
+# that leaves them empty gets the site's. Each key is only set when the site setting has a value,
+# so an empty setting never replaces Powermail's own default.
+
+[site("settings").get("powermailStudio.mailStoragePid") > 0]
+  plugin.tx_powermail.settings.setup.main.pid = {$powermailStudio.mailStoragePid}
+[END]
+
+[site("settings").get("powermailStudio.sender.name") != ""]
+  plugin.tx_powermail.settings.setup.sender.name = {$powermailStudio.sender.name}
+[END]
+
+[site("settings").get("powermailStudio.sender.email") != ""]
+  plugin.tx_powermail.settings.setup.sender.email = {$powermailStudio.sender.email}
+[END]
+
+[site("settings").get("powermailStudio.receiver.email") != ""]
+  plugin.tx_powermail.settings.setup.receiver.email = {$powermailStudio.receiver.email}
+[END]
+
+[site("settings").get("powermailStudio.receiver.subject") != ""]
+  plugin.tx_powermail.settings.setup.receiver.subject = {$powermailStudio.receiver.subject}
+[END]
+
+[site("settings").get("powermailStudio.confirmationPage") > 0]
+  plugin.tx_powermail.settings.setup.thx.redirect = {$powermailStudio.confirmationPage}
+[END]
+
+# Preview of one form with the site's own templates, for Powermail Studio only.
+# The middleware PowermailStudio\Http\PreviewGuard answers 403 to this type without a valid token,
+# sends noindex and no-store, and switches the page cache off.
+powermailStudioPreview = PAGE
+powermailStudioPreview {
+  typeNum = {$powermailStudio.preview.typeNum}
+
+  config {
+    index_enable = 0
+    debug = 0
+  }
+
+  meta.robots = noindex,nofollow
+
+  shortcutIcon < page.shortcutIcon
+  bodyTagCObject < page.bodyTagCObject
+  includeCSS < page.includeCSS
+  includeCSSLibs < page.includeCSSLibs
+  includeJS < page.includeJS
+  includeJSFooter < page.includeJSFooter
+  includeJSLibs < page.includeJSLibs
+  includeJSFooterlibs < page.includeJSFooterlibs
+
+  # powermail_cond's endpoint for evaluating rules while the form is filled in.
+  3132 < page.3132
+
+  10 = FLUIDTEMPLATE
+  10 {
+    file = {$powermailStudio.preview.template}
+    dataProcessing.10 = site
+    variables.content = USER
+    variables.content.userFunc = Webconsulting\PowermailStudio\Preview\PreviewRenderer->render
+  }
+}

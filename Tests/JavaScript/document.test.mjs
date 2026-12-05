@@ -121,8 +121,8 @@ test('pages with the same title are named once', () => {
     { page: 640, pageTitle: 'Kontakt', content: 4, language: 1, hidden: false },
   ];
   assert.deepEqual(doc.placesOf(usage), [
-    { title: 'Element Library', pages: 2, languages: 1 },
-    { title: 'Contact', pages: 1, languages: 2 },
+    { title: 'Element Library', page: 1026, pages: 2, languages: 1 },
+    { title: 'Contact', page: 640, pages: 1, languages: 2 },
   ]);
   assert.deepEqual(doc.placesOf(undefined), []);
 });

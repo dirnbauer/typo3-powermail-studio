@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Backend\Controller;
+namespace Webconsulting\PowermailStudio\Backend\Controller;
 
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -10,27 +10,29 @@ use TYPO3\CMS\Backend\Attribute\AsController;
 use TYPO3\CMS\Backend\Module\ModuleProvider;
 use TYPO3\CMS\Backend\Routing\UriBuilder;
 use TYPO3\CMS\Backend\Template\Components\ButtonBar;
+use TYPO3\CMS\Backend\Template\Components\Buttons\GenericButton;
 use TYPO3\CMS\Backend\Template\Components\ComponentFactory;
 use TYPO3\CMS\Backend\Template\ModuleTemplate;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 use TYPO3\CMS\Core\Imaging\IconFactory;
 use TYPO3\CMS\Core\Imaging\IconSize;
 use TYPO3\CMS\Core\Site\Entity\Site;
-use Webconsulting\WebconForms\Backend\Access;
-use Webconsulting\WebconForms\Backend\Labels;
-use Webconsulting\WebconForms\Backend\SiteSelection;
-use Webconsulting\WebconForms\Domain\FormReader;
-use Webconsulting\WebconForms\Support\Cast;
+use Webconsulting\PowermailStudio\Backend\Access;
+use Webconsulting\PowermailStudio\Backend\Labels;
+use Webconsulting\PowermailStudio\Backend\SiteSelection;
+use Webconsulting\PowermailStudio\Configuration\Settings;
+use Webconsulting\PowermailStudio\Domain\FormReader;
+use Webconsulting\PowermailStudio\Support\Cast;
 
 /**
- * Content → Form Studio. Renders the shell the interface lives in (spec 4 and 6): the DocHeader with
- * the site selector, and `<webcon-forms-app>` with the AJAX routes and the module's own links.
+ * Content → Powermail Studio. Renders the shell the interface lives in (spec 4 and 6): the DocHeader with
+ * the site selector, and `<powermail-studio-app>` with the AJAX routes and the module's own links.
  * No data in the HTML; the element loads it.
  */
 #[AsController]
 final readonly class ModuleController
 {
-    public const string MODULE = 'webcon_forms';
+    public const string MODULE = 'powermail_studio';
 
     /** webcon_jev's module for the decisions a rule can ask, and its route for one decision. */
     private const string JEV_MODULE = 'webcon_jev_decisions';
@@ -55,10 +57,26 @@ final readonly class ModuleController
         $view = $this->moduleTemplateFactory->create($request);
         $site = $this->sites->current($request);
         $view->setTitle($this->labels->get('module.title'));
+        // The shortcut keeps the site; search and filter are added by the interface (URL state).
         $view->getDocHeaderComponent()->setShortcutContext(self::MODULE, $this->labels->get('module.title'), array_filter(['site' => $site?->getIdentifier()]));
         $this->siteMenu($view, $site, self::MODULE);
-        if ($site !== null) {
-            $this->settingsButton($view, $site);
+        if ($site !== null && $this->mayCreate($site)) {
+            $view->addButtonToButtonBar(
+                $this->actionButton('new', 'module.newForm', 'actions-plus', true),
+                ButtonBar::BUTTON_POSITION_LEFT,
+                1,
+            );
+        }
+        if ($site !== null && $this->access->isAdmin()) {
+            $view->addButtonToButtonBar(
+                $this->componentFactory->createLinkButton()
+                    ->setHref((string)$this->uriBuilder->buildUriFromRoute(self::MODULE . '.settings', ['site' => $site->getIdentifier()]))
+                    ->setTitle($this->labels->get('module.settings'))
+                    ->setShowLabelText(true)
+                    ->setIcon($this->iconFactory->getIcon('actions-cog', IconSize::SMALL)),
+                ButtonBar::BUTTON_POSITION_RIGHT,
+                1,
+            );
         }
 
         return $this->render($view, 'overview', $site, 0);
@@ -76,15 +94,13 @@ final readonly class ModuleController
         $title = Cast::string($state?->form['title'] ?? '');
         $view->setTitle($title !== '' ? $title : $this->labels->get('module.title'), $this->labels->get('module.title'));
         $view->getDocHeaderComponent()->setShortcutContext(self::MODULE . '.edit', $title, ['form' => $formUid]);
-        $view->addButtonToButtonBar(
-            $this->componentFactory->createLinkButton()
-                ->setHref($this->overviewUri($site))
-                ->setTitle($this->labels->get('module.back'))
-                ->setShowLabelText(true)
-                ->setIcon($this->iconFactory->getIcon('actions-view-go-back', IconSize::SMALL)),
-            ButtonBar::BUTTON_POSITION_LEFT,
-            1,
-        );
+        // Close, Save; undo and redo beside them. The interface enables and disables them.
+        $view->addButtonToButtonBar($this->componentFactory->createCloseButton($this->overviewUri($site)), ButtonBar::BUTTON_POSITION_LEFT, 1);
+        if ($state !== null) {
+            $view->addButtonToButtonBar($this->actionButton('save', 'module.save', 'actions-save', true, true), ButtonBar::BUTTON_POSITION_LEFT, 2);
+            $view->addButtonToButtonBar($this->actionButton('undo', 'module.undo', 'actions-undo', false, true), ButtonBar::BUTTON_POSITION_LEFT, 3);
+            $view->addButtonToButtonBar($this->actionButton('redo', 'module.redo', 'actions-redo', false, true), ButtonBar::BUTTON_POSITION_LEFT, 3);
+        }
 
         return $this->render($view, 'editor', $site, $formUid);
     }
@@ -94,19 +110,45 @@ final readonly class ModuleController
         $view = $this->moduleTemplateFactory->create($request);
         $site = $this->sites->current($request);
         $view->setTitle($this->labels->get('module.settings'), $this->labels->get('module.title'));
+        $view->getDocHeaderComponent()->setShortcutContext(self::MODULE . '.settings', $this->labels->get('module.settings'), array_filter(['site' => $site?->getIdentifier()]));
         $this->siteMenu($view, $site, self::MODULE . '.settings');
-        if ($site !== null) {
-            $this->settingsButton($view, $site);
+        $view->addButtonToButtonBar($this->componentFactory->createCloseButton($this->overviewUri($site)), ButtonBar::BUTTON_POSITION_LEFT, 1);
+        if ($site !== null && $this->access->isAdmin()) {
+            $view->addButtonToButtonBar($this->actionButton('save', 'module.save', 'actions-save', true, true), ButtonBar::BUTTON_POSITION_LEFT, 2);
+            $this->siteSettingsButton($view, $site);
         }
 
         return $this->render($view, 'settings', $site, 0);
+    }
+
+    /**
+     * A DocHeader button the interface acts on: `<button data-powermail-studio-action="save">`.
+     * The element finds it by that attribute; the label is the accessible name, shown or as title.
+     */
+    private function actionButton(string $action, string $label, string $icon, bool $showLabel, bool $disabled = false): GenericButton
+    {
+        return $this->componentFactory->createGenericButton()
+            ->setTag('button')
+            ->setLabel($this->labels->get($label))
+            ->setTitle($this->labels->get($label))
+            ->setShowLabelText($showLabel)
+            ->setIcon($this->iconFactory->getIcon($icon, IconSize::SMALL))
+            ->setDisabled($disabled)
+            ->setAttributes(['data-powermail-studio-action' => $action, 'aria-label' => $this->labels->get($label)]);
+    }
+
+    private function mayCreate(Site $site): bool
+    {
+        $settings = Settings::fromSite($site);
+
+        return $this->access->isLive() && $settings->storagePid > 0 && $this->access->canWriteIn($settings->storagePid);
     }
 
     private function render(ModuleTemplate $view, string $mode, ?Site $site, int $formUid): ResponseInterface
     {
         $urls = [];
         foreach (self::ROUTES as $route) {
-            $urls['webcon_forms_' . $route] = (string)$this->uriBuilder->buildUriFromRoute('ajax_webcon_forms_' . $route);
+            $urls['powermail_studio_' . $route] = (string)$this->uriBuilder->buildUriFromRoute('ajax_powermail_studio_' . $route);
         }
         $links = [
             'overview' => $this->overviewUri($site),
@@ -116,6 +158,10 @@ final readonly class ModuleController
         // Decisions are made in webcon_jev's own module (spec 1). Whoever may open it gets the way
         // there from the rules; everybody else picks from the decisions that exist.
         $user = $this->access->user();
+        // "Used on" names pages; each leads to that page in the page module, for whoever may open it.
+        if ($user !== null && $this->modules->accessGranted('web_layout', $user)) {
+            $links['page'] = (string)$this->uriBuilder->buildUriFromRoute('web_layout', ['id' => '__PAGE__']);
+        }
         if ($user !== null && $this->modules->accessGranted(self::JEV_MODULE, $user)) {
             $links['jevDecisions'] = (string)$this->uriBuilder->buildUriFromRoute(self::JEV_MODULE);
             $links['jevDecision'] = (string)$this->uriBuilder->buildUriFromRoute(self::JEV_MODULE . '.edit', ['decision' => '__DECISION__']);
@@ -141,7 +187,7 @@ final readonly class ModuleController
             return;
         }
         $menu = $view->getDocHeaderComponent()->getMenuRegistry()->makeMenu();
-        $menu->setIdentifier('webconFormsSite');
+        $menu->setIdentifier('powermailStudioSite');
         $menu->setLabel($this->labels->get('module.site'));
         foreach ($available as $site) {
             $menu->addMenuItem(
@@ -154,11 +200,9 @@ final readonly class ModuleController
         $view->getDocHeaderComponent()->getMenuRegistry()->addMenu($menu);
     }
 
-    private function settingsButton(ModuleTemplate $view, Site $site): void
+    /** Settings view, right: the same values in Site Management, with every other setting of the site. */
+    private function siteSettingsButton(ModuleTemplate $view, Site $site): void
     {
-        if (!$this->access->isAdmin()) {
-            return;
-        }
         try {
             $href = (string)$this->uriBuilder->buildUriFromRoute('site_configuration.editSettings', ['site' => $site->getIdentifier()]);
         } catch (\Throwable) {
@@ -169,7 +213,7 @@ final readonly class ModuleController
                 ->setHref($href)
                 ->setTitle($this->labels->get('module.siteSettings'))
                 ->setShowLabelText(true)
-                ->setIcon($this->iconFactory->getIcon('actions-cog', IconSize::SMALL)),
+                ->setIcon($this->iconFactory->getIcon('module-site-settings', IconSize::SMALL)),
             ButtonBar::BUTTON_POSITION_RIGHT,
             1,
         );

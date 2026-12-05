@@ -28,7 +28,8 @@
   "permissions": {
     "create": true,
     "edit": true,
-    "delete": true
+    "delete": true,
+    "settings": true
   },
   "templates": [
     {
@@ -106,7 +107,11 @@
           "complete": true
         }
       ],
-      "lockedBy": null
+      "lockedBy": null,
+      "location": {
+        "pid": 712,
+        "title": "Forms"
+      }
     },
     {
       "uid": 1401,
@@ -139,7 +144,11 @@
         "last": 1764820000
       },
       "languages": [],
-      "lockedBy": null
+      "lockedBy": null,
+      "location": {
+        "pid": 712,
+        "title": "Forms"
+      }
     },
     {
       "uid": 1402,
@@ -157,11 +166,15 @@
         "last": 0
       },
       "languages": [],
-      "lockedBy": null
+      "lockedBy": null,
+      "location": {
+        "pid": 712,
+        "title": "Forms"
+      }
     },
     {
       "uid": 1403,
-      "pid": 712,
+      "pid": 650,
       "title": "Callback (old)",
       "hidden": true,
       "changed": 1759000000,
@@ -177,6 +190,10 @@
       "languages": [],
       "lockedBy": {
         "user": "Editor Anna"
+      },
+      "location": {
+        "pid": 650,
+        "title": "Archive"
       }
     }
   ]

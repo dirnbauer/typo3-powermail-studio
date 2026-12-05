@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Tests\Functional\Domain;
+namespace Webconsulting\PowermailStudio\Tests\Functional\Domain;
 
 use PHPUnit\Framework\Attributes\Test;
-use Webconsulting\WebconForms\Configuration\Settings;
-use Webconsulting\WebconForms\Domain\FormRepository;
-use Webconsulting\WebconForms\Domain\FormValidator;
-use Webconsulting\WebconForms\Domain\FormWriter;
-use Webconsulting\WebconForms\Domain\TemplateProvider;
-use Webconsulting\WebconForms\Tests\Functional\FormStudioTestCase;
+use Webconsulting\PowermailStudio\Configuration\Settings;
+use Webconsulting\PowermailStudio\Domain\FormRepository;
+use Webconsulting\PowermailStudio\Domain\FormValidator;
+use Webconsulting\PowermailStudio\Domain\FormWriter;
+use Webconsulting\PowermailStudio\Domain\TemplateProvider;
+use Webconsulting\PowermailStudio\Tests\Functional\PowermailStudioTestCase;
 
 /**
  * FormWriter against real Powermail and powermail_cond TCA: everything goes through DataHandler.
  */
-final class FormWriterTest extends FormStudioTestCase
+final class FormWriterTest extends PowermailStudioTestCase
 {
     #[Test]
     public function aFormIsCreatedFromTheEmptyTemplate(): void

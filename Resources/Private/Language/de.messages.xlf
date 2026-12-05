@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en" trgLang="de">
-    <file id="webcon_forms.messages">
+    <file id="powermail_studio.messages">
         <unit id="module.title">
             <segment state="final">
-                <source>Form Studio</source>
-                <target>Formular-Studio</target>
+                <source>Powermail Studio</source>
+                <target>Powermail-Studio</target>
             </segment>
         </unit>
         <unit id="module.site">
@@ -33,20 +33,20 @@
         </unit>
         <unit id="module.liveOnly">
             <segment state="final">
-                <source>Form Studio works in the live workspace only. Switch to the live workspace to edit forms.</source>
-                <target>Form Studio arbeitet nur im Live-Workspace. Wechseln Sie in den Live-Workspace, um Formulare zu bearbeiten.</target>
+                <source>Powermail Studio works in the live workspace only. Switch to the live workspace to edit forms.</source>
+                <target>Powermail Studio arbeitet nur im Live-Workspace. Wechseln Sie in den Live-Workspace, um Formulare zu bearbeiten.</target>
             </segment>
         </unit>
         <unit id="module.noSite">
             <segment state="final">
-                <source>No site uses Form Studio yet. Add the site set “Form Studio” to a site, or give it a folder for forms.</source>
-                <target>Noch keine Site verwendet Form Studio. Fügen Sie einer Site das Set „Form Studio“ hinzu oder geben Sie ihr einen Ordner für Formulare.</target>
+                <source>No site uses Powermail Studio yet. Add the site set “Powermail Studio” to a site, or give it a folder for forms.</source>
+                <target>Noch keine Site verwendet Powermail Studio. Fügen Sie einer Site das Set „Powermail Studio“ hinzu oder geben Sie ihr einen Ordner für Formulare.</target>
             </segment>
         </unit>
         <unit id="module.settingsHint">
             <segment state="final">
-                <source>The settings of this site are edited in Site Management → Settings, category “Form Studio”, until Form Studio has its own settings view.</source>
-                <target>Die Einstellungen dieser Site werden in Site-Verwaltung → Einstellungen, Kategorie „Form Studio“, bearbeitet, bis Form Studio eine eigene Ansicht dafür hat.</target>
+                <source>The settings of this site are edited in Site Management → Settings, category “Powermail Studio”, until Powermail Studio has its own settings view.</source>
+                <target>Die Einstellungen dieser Site werden in Site-Verwaltung → Einstellungen, Kategorie „Powermail Studio“, bearbeitet, bis Powermail Studio eine eigene Ansicht dafür hat.</target>
             </segment>
         </unit>
         <unit id="api.error.notFound">
@@ -123,8 +123,8 @@
         </unit>
         <unit id="api.error.liveOnly">
             <segment state="final">
-                <source>Form Studio writes in the live workspace only.</source>
-                <target>Form Studio schreibt nur im Live-Workspace.</target>
+                <source>Powermail Studio writes in the live workspace only.</source>
+                <target>Powermail Studio schreibt nur im Live-Workspace.</target>
             </segment>
         </unit>
         <unit id="api.error.settingsAdmin">
@@ -249,8 +249,8 @@
         </unit>
         <unit id="preview.forbidden">
             <segment state="final">
-                <source>This preview link is not valid (any more). Open the preview again from Form Studio.</source>
-                <target>Dieser Vorschau-Link ist nicht (mehr) gültig. Öffnen Sie die Vorschau erneut aus Form Studio.</target>
+                <source>This preview link is not valid (any more). Open the preview again from Powermail Studio.</source>
+                <target>Dieser Vorschau-Link ist nicht (mehr) gültig. Öffnen Sie die Vorschau erneut aus Powermail Studio.</target>
             </segment>
         </unit>
     </file>

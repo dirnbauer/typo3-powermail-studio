@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Backend;
+namespace Webconsulting\PowermailStudio\Backend;
 
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Localization\LanguageService;
@@ -13,7 +13,7 @@ use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
  */
 class Labels
 {
-    public const string FILE = 'LLL:EXT:webcon_forms/Resources/Private/Language/messages.xlf:';
+    public const string FILE = 'LLL:EXT:powermail_studio/Resources/Private/Language/messages.xlf:';
 
     public function __construct(private readonly LanguageServiceFactory $languageServiceFactory) {}
 

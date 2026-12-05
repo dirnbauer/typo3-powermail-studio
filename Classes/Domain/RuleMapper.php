@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Domain;
+namespace Webconsulting\PowermailStudio\Domain;
 
-use Webconsulting\WebconForms\Support\Cast;
+use Webconsulting\PowermailStudio\Support\Cast;
 
 /**
  * One rule of the document ↔ one powermail_cond condition with its rule records (spec 3.3).

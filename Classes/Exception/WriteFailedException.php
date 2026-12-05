@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Exception;
+namespace Webconsulting\PowermailStudio\Exception;
 
 /**
  * DataHandler refused (part of) a write; the messages are its error log.

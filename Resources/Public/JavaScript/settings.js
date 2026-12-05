@@ -1,7 +1,7 @@
 /**
- * <webcon-forms-settings>: what every form of a site starts from.
+ * <powermail-studio-settings>: what every form of a site starts from.
  *
- * Sender, receiver and the folders are site settings (`webconForms.*`, the
+ * Sender, receiver and the folders are site settings (`powermailStudio.*`, the
  * same values Site Management → Settings shows). The element edits a copy of
  * the `settings` it is given and asks for a save with a `save` event; the
  * host hands the saved settings back through `settings`.
@@ -17,6 +17,7 @@ import { html, LitElement, nothing } from 'lit';
 
 export const LABELS = {
   title: 'Settings',
+  heading: site => (site === '' ? 'Settings' : `Settings of ${site}`),
   intro: 'What every form of this site starts from. A page that shows a form can still set its own sender and receiver.',
   mail: 'Mail',
   senderName: 'Sender name',
@@ -75,26 +76,33 @@ export function payload(settings) {
   return rest;
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** The address check, the same as the server's (SettingsValidator::EMAIL_PATTERN). */
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
+
+export function isAddress(value) {
+  return EMAIL.test(String(value ?? '').trim());
+}
 
 /** Field names that cannot be saved as they are. */
 export function invalidFields(settings) {
   const value = complete(settings);
   const wrong = [];
-  if (!EMAIL.test(value.sender.email.trim())) wrong.push('sender.email');
-  if (!EMAIL.test(value.receiver.email.trim())) wrong.push('receiver.email');
+  if (!isAddress(value.sender.email)) wrong.push('sender.email');
+  if (!isAddress(value.receiver.email)) wrong.push('receiver.email');
   if (!(Number(value.storagePid) > 0)) wrong.push('storagePid');
   ['mailStoragePid', 'confirmationPage'].forEach(key => { if (Number(value[key]) < 0 || !Number.isInteger(Number(value[key]))) wrong.push(key); });
   if (value.newForm.privacyCheckbox && !(Number(value.newForm.privacyPage) > 0)) wrong.push('newForm.privacyPage');
   return wrong;
 }
 
-export class WebconFormsSettings extends LitElement {
+export class PowermailStudioSettings extends LitElement {
   static properties = {
     settings: { attribute: false },
     labels: { attribute: false },
     saving: { type: Boolean },
     readonly: { type: Boolean },
+    external: { type: Boolean },
+    siteTitle: { type: String, attribute: 'site-title' },
     draft: { state: true },
     tried: { state: true },
   };
@@ -105,6 +113,8 @@ export class WebconFormsSettings extends LitElement {
     this.labels = LABELS;
     this.saving = false;
     this.readonly = false;
+    this.external = false; // true: Save is the DocHeader's (the module), not the element's own
+    this.siteTitle = '';
     this.draft = null;
     this.tried = false;
   }
@@ -119,6 +129,20 @@ export class WebconFormsSettings extends LitElement {
       this.draft = this.settings === null ? null : complete(this.settings);
       this.tried = false;
     }
+  }
+
+  updated() {
+    const state = { canSave: !this.readonly && this.changed && !this.saving };
+    const key = JSON.stringify(state);
+    if (key !== this.lastState) {
+      this.lastState = key;
+      this.dispatchEvent(new CustomEvent('settings-state', { detail: state, bubbles: true }));
+    }
+  }
+
+  /** Save from the DocHeader's button: the same checks as the form's own button. */
+  requestSave() {
+    this.save(new Event('submit', { cancelable: true }));
   }
 
   get changed() {
@@ -150,41 +174,41 @@ export class WebconFormsSettings extends LitElement {
 
   text(path, label, { type = 'text', help = '', autocomplete = 'off' } = {}) {
     const invalid = this.tried && invalidFields(this.draft).includes(path);
-    const id = `wf-setting-${path.replace('.', '-')}`;
+    const id = `ps-setting-${path.replace('.', '-')}`;
     return html`
-      <div class="wf-prop">
-        <label class="wf-prop__label" for=${id}>${label}</label>
+      <div class="ps-prop">
+        <label class="ps-prop__label" for=${id}>${label}</label>
         <input class="form-control" id=${id} type=${type} autocomplete=${autocomplete} ?disabled=${this.readonly}
           aria-invalid=${invalid ? 'true' : nothing} aria-describedby=${help === '' ? nothing : `${id}-help`}
           .value=${this.value(path)} @change=${event => this.set(path, event.target.value.trim())}>
-        ${help === '' ? nothing : html`<span class="wf-prop__help" id="${id}-help">${help}</span>`}
+        ${help === '' ? nothing : html`<span class="ps-prop__help" id="${id}-help">${help}</span>`}
       </div>`;
   }
 
   page(path, label, help = '') {
     const invalid = this.tried && invalidFields(this.draft).includes(path);
-    const id = `wf-setting-${path.replace('.', '-')}`;
+    const id = `ps-setting-${path.replace('.', '-')}`;
     const uid = Number(this.value(path)) || 0;
     const title = this.draft.titles[String(uid)];
     const known = Object.keys(this.settings?.titles ?? {}).length > 0;
     return html`
-      <div class="wf-prop">
-        <label class="wf-prop__label" for=${id}>${label}</label>
-        <div class="wf-page">
-          <input class="form-control wf-page__id" id=${id} type="number" min="0" step="1" inputmode="numeric" ?disabled=${this.readonly}
+      <div class="ps-prop">
+        <label class="ps-prop__label" for=${id}>${label}</label>
+        <div class="ps-page">
+          <input class="form-control ps-page__id" id=${id} type="number" min="0" step="1" inputmode="numeric" ?disabled=${this.readonly}
             aria-invalid=${invalid ? 'true' : nothing} aria-describedby="${id}-help"
             .value=${uid === 0 ? '' : String(uid)} placeholder=${this.labels.pageId}
             @change=${event => this.set(path, Number(event.target.value) || 0)}>
-          ${uid > 0 && title !== undefined ? html`<span class="wf-page__title">${title}</span>` : nothing}
-          ${uid > 0 && title === undefined && known ? html`<span class="wf-page__title wf-page__title--unknown">${this.labels.unknownPage}</span>` : nothing}
+          ${uid > 0 && title !== undefined ? html`<span class="ps-page__title">${title}</span>` : nothing}
+          ${uid > 0 && title === undefined && known ? html`<span class="ps-page__title ps-page__title--unknown">${this.labels.unknownPage}</span>` : nothing}
         </div>
-        <span class="wf-prop__help" id="${id}-help">${help}</span>
+        <span class="ps-prop__help" id="${id}-help">${help}</span>
       </div>`;
   }
 
   check(path, label) {
     return html`
-      <label class="form-check wf-check">
+      <label class="form-check ps-check">
         <input class="form-check-input" type="checkbox" ?disabled=${this.readonly} .checked=${Boolean(this.value(path))} @change=${event => this.set(path, event.target.checked)}>
         <span class="form-check-label">${label}</span>
       </label>`;
@@ -196,41 +220,41 @@ export class WebconFormsSettings extends LitElement {
     }
     const wrong = this.tried ? invalidFields(this.draft) : [];
     return html`
-      <form class="wf-settings" novalidate aria-labelledby="wf-settings-title" @submit=${event => this.save(event)}>
+      <form class="ps-settings" novalidate aria-labelledby="ps-settings-title" @submit=${event => this.save(event)}>
         <header>
-          <h2 id="wf-settings-title" class="wf-logic__title">${this.labels.title}</h2>
-          <p class="wf-logic__intro">${this.labels.intro}</p>
+          <h1 id="ps-settings-title">${this.labels.heading(this.siteTitle)}</h1>
+          <p class="ps-logic__intro">${this.labels.intro}</p>
         </header>
-        <fieldset class="wf-settings__group">
+        <fieldset class="ps-settings__group">
           <legend>${this.labels.mail}</legend>
           ${this.text('sender.name', this.labels.senderName, { autocomplete: 'organization' })}
           ${this.text('sender.email', this.labels.senderEmail, { type: 'email', help: this.labels.senderHelp })}
           ${this.text('receiver.email', this.labels.receiverEmail, { type: 'email', help: this.labels.receiverHelp })}
           ${this.text('receiver.subject', this.labels.receiverSubject)}
         </fieldset>
-        <fieldset class="wf-settings__group">
+        <fieldset class="ps-settings__group">
           <legend>${this.labels.storage}</legend>
           ${this.page('storagePid', this.labels.storagePid, this.labels.storageHelp)}
           ${this.page('mailStoragePid', this.labels.mailStoragePid, this.labels.mailStorageHelp)}
           ${this.page('confirmationPage', this.labels.confirmationPage, this.labels.confirmationHelp)}
         </fieldset>
-        <fieldset class="wf-settings__group">
+        <fieldset class="ps-settings__group">
           <legend>${this.labels.newForms}</legend>
           ${this.check('newForm.spamProtection', this.labels.spamProtection)}
           ${this.check('newForm.privacyCheckbox', this.labels.privacyCheckbox)}
           ${this.draft.newForm.privacyCheckbox ? this.page('newForm.privacyPage', this.labels.privacyPage) : nothing}
         </fieldset>
         ${this.readonly
-          ? html`<p class="wf-prop__help" data-readonly>${this.labels.readonly}</p>`
+          ? html`<p class="ps-prop__help" data-readonly>${this.labels.readonly}</p>`
           : html`
-            <div class="wf-settings__actions">
-              <button type="submit" class="btn btn-primary" ?disabled=${!this.changed || this.saving}>${this.labels.save}</button>
-              <span class="wf-bar__saved" role="status">${wrong.length > 0 ? this.labels.invalid : (this.changed ? this.labels.unsaved : this.labels.saved)}</span>
+            <div class="ps-settings__actions">
+              ${this.external ? nothing : html`<button type="submit" class="btn btn-primary" ?disabled=${!this.changed || this.saving}><typo3-backend-icon identifier="actions-save" size="small"></typo3-backend-icon> ${this.labels.save}</button>`}
+              <span class="ps-bar__saved" role="status">${wrong.length > 0 ? this.labels.invalid : (this.changed ? this.labels.unsaved : this.labels.saved)}</span>
             </div>`}
       </form>`;
   }
 }
 
-if (!customElements.get('webcon-forms-settings')) {
-  customElements.define('webcon-forms-settings', WebconFormsSettings);
+if (!customElements.get('powermail-studio-settings')) {
+  customElements.define('powermail-studio-settings', PowermailStudioSettings);
 }

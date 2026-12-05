@@ -1,17 +1,23 @@
 /**
- * <webcon-forms-app>: what the module's controller renders. It connects the
+ * <powermail-studio-app>: what the module's controller renders. It connects the
  * overview and the editor to the server and owns what neither of them should
  * know about: loading, errors, the conflict when someone else saved first,
  * and the warning before unsaved work is left behind.
  *
- *   <webcon-forms-app view="overview" site="desiderio" urls='{…}' links='{…}'></webcon-forms-app>
- *   <webcon-forms-app view="editor" form="1486" urls='{…}' links='{…}'></webcon-forms-app>
- *   <webcon-forms-app view="settings" site="desiderio" urls='{…}' links='{…}'></webcon-forms-app>
+ *   <powermail-studio-app view="overview" site="desiderio" urls='{…}' links='{…}'></powermail-studio-app>
+ *   <powermail-studio-app view="editor" form="1486" urls='{…}' links='{…}'></powermail-studio-app>
+ *   <powermail-studio-app view="settings" site="desiderio" urls='{…}' links='{…}'></powermail-studio-app>
  *
  * `urls` are the AJAX routes by name. `links` are the module's own pages:
  * `{ "overview": "…", "edit": "…form=__FORM__" }`. Moving between overview
  * and editor is a page load, so the browser's back button, the module's
  * DocHeader and bookmarks keep working.
+ *
+ * The DocHeader is TYPO3's (ModuleTemplate's button bar). Its buttons with
+ * `data-powermail-studio-action` (new, save, undo, redo) are rendered by the
+ * controller and act on the element of the view; the app enables and
+ * disables them as the view's state changes. Without them (the harness) the
+ * editor and the settings show their own buttons.
  */
 
 import { html, LitElement, nothing } from 'lit';
@@ -37,9 +43,19 @@ export const LABELS = {
   invalid: 'The form has problems that have to be solved before it can be saved.',
   forbidden: 'You are not allowed to do that.',
   leave: 'There are unsaved changes.',
+  defaultsSaved: 'Mail defaults saved.',
 };
 
-export class WebconFormsApp extends LitElement {
+/** The DocHeader's buttons the interface acts on, by action. */
+function docHeaderActions(root = globalThis.document) {
+  const actions = {};
+  root?.querySelectorAll?.('[data-powermail-studio-action]').forEach(button => {
+    actions[button.dataset.powermailStudioAction] = button;
+  });
+  return actions;
+}
+
+export class PowermailStudioApp extends LitElement {
   static properties = {
     view: { type: String },
     site: { type: String },
@@ -70,6 +86,8 @@ export class WebconFormsApp extends LitElement {
     this.message = null; // { severity, text, actions: [{ label, run }] }
     this.saving = false;
     this.unsaved = false;
+    this.actions = docHeaderActions();
+    this.onAction = event => this.act(event.currentTarget.dataset.powermailStudioAction, event.currentTarget);
     this.onBeforeUnload = event => {
       if (this.unsaved) {
         event.preventDefault();
@@ -85,11 +103,71 @@ export class WebconFormsApp extends LitElement {
   connectedCallback() {
     super.connectedCallback();
     window.addEventListener('beforeunload', this.onBeforeUnload);
+    Object.values(this.actions).forEach(button => button.addEventListener('click', this.onAction));
   }
 
   disconnectedCallback() {
     window.removeEventListener('beforeunload', this.onBeforeUnload);
+    Object.values(this.actions).forEach(button => button.removeEventListener('click', this.onAction));
     super.disconnectedCallback();
+  }
+
+  /** Whether the DocHeader carries the view's buttons (the module) or the view shows its own (the harness). */
+  get external() {
+    return Object.keys(this.actions).length > 0;
+  }
+
+  /** A DocHeader button was used. */
+  act(action, button) {
+    if (button.disabled) {
+      return;
+    }
+    const view = this.querySelector('powermail-studio-editor, powermail-studio-settings, powermail-studio-overview');
+    if (action === 'new') {
+      view?.openCreate?.(button);
+    } else if (action === 'save') {
+      view?.requestSave?.();
+    } else if (action === 'undo') {
+      view?.undo?.();
+    } else if (action === 'redo') {
+      view?.redo?.();
+    }
+  }
+
+  /** The view tells what can be done now; the DocHeader's buttons follow. */
+  sync({ canSave = false, canUndo = false, canRedo = false } = {}) {
+    const set = (action, enabled) => {
+      const button = this.actions[action];
+      if (button !== undefined) {
+        button.disabled = !enabled;
+        button.toggleAttribute('disabled', !enabled);
+      }
+    };
+    set('save', canSave && !this.saving);
+    set('undo', canUndo);
+    set('redo', canRedo);
+  }
+
+  /** Mail defaults from the overview's band or the Delivery tab: only the four values are sent. */
+  async saveMailDefaults(event) {
+    const { settings, reply } = event.detail;
+    try {
+      const answer = await this.api.saveSettings(this.site, settings);
+      if (this.view === 'editor') {
+        this.querySelector('powermail-studio-editor')?.setDefaults?.(answer.settings);
+      } else {
+        this.list = { ...this.list, settings: answer.settings };
+      }
+      this.message = null;
+      reply({ ok: true });
+    } catch (error) {
+      if (error instanceof ApiError && error.fields !== null) {
+        reply({ ok: false, fields: error.fields });
+      } else {
+        this.say('danger', this.explain(error));
+        reply({ ok: false });
+      }
+    }
   }
 
   firstUpdated() {
@@ -226,11 +304,11 @@ export class WebconFormsApp extends LitElement {
     }
     const { severity, text, actions } = this.message;
     return html`
-      <div class="callout callout-${severity} wf-message" role=${severity === 'danger' || severity === 'warning' ? 'alert' : 'status'}>
+      <div class="callout callout-${severity} ps-message" role=${severity === 'danger' || severity === 'warning' ? 'alert' : 'status'}>
         <div class="callout-content">
           <div class="callout-body">${text}</div>
           ${actions.length === 0 ? nothing : html`
-            <div class="wf-message__actions">
+            <div class="ps-message__actions">
               ${actions.map(action => html`<button type="button" class="btn btn-sm btn-default" @click=${action.run}>${action.label}</button>`)}
             </div>`}
         </div>
@@ -239,7 +317,7 @@ export class WebconFormsApp extends LitElement {
 
   render() {
     if (this.state === 'loading') {
-      return html`<p class="wf-loading" role="status">${customElements.get('typo3-backend-spinner') ? html`<typo3-backend-spinner size="small"></typo3-backend-spinner> ` : nothing}${this.labels.loading}</p>`;
+      return html`<p class="ps-loading" role="status">${customElements.get('typo3-backend-spinner') ? html`<typo3-backend-spinner size="small"></typo3-backend-spinner> ` : nothing}${this.labels.loading}</p>`;
     }
     if (this.state === 'failed') {
       return html`${this.renderMessage()}<button type="button" class="btn btn-default" @click=${() => { this.message = null; this.load(); }}>${this.labels.retry}</button>`;
@@ -247,29 +325,34 @@ export class WebconFormsApp extends LitElement {
     if (this.view === 'editor') {
       return html`
         ${this.renderMessage()}
-        <webcon-forms-editor .document=${this.document} .saving=${this.saving} .links=${this.links}
+        <powermail-studio-editor .document=${this.document} .saving=${this.saving} .links=${this.links} ?external=${this.external}
           @document-change=${event => { this.unsaved = event.detail.changed; }}
-          @save=${event => this.save(event.detail)}></webcon-forms-editor>`;
+          @editor-state=${event => this.sync(event.detail)}
+          @mail-defaults-save=${event => this.saveMailDefaults(event)}
+          @save=${event => this.save(event.detail)}></powermail-studio-editor>`;
     }
     if (this.view === 'settings') {
       return html`
         ${this.renderMessage()}
-        <webcon-forms-settings .settings=${this.list.settings} .saving=${this.saving} .readonly=${this.list.permissions?.settings === false}
+        <powermail-studio-settings .settings=${this.list.settings} .saving=${this.saving} .readonly=${this.list.permissions?.settings === false}
+          site-title=${this.list.site?.title ?? ''} ?external=${this.external}
+          @settings-state=${event => this.sync(event.detail)}
           @settings-change=${event => { this.unsaved = event.detail.changed; }}
-          @save=${event => this.saveSettings(event.detail.settings)}></webcon-forms-settings>`;
+          @save=${event => this.saveSettings(event.detail.settings)}></powermail-studio-settings>`;
     }
     return html`
       ${this.renderMessage()}
-      <webcon-forms-overview .data=${this.list} locale=${document.documentElement.lang || 'en'}
-        @open=${event => this.go('edit', event.detail.form)}
+      <powermail-studio-overview .data=${this.list} .links=${this.links} locale=${document.documentElement.lang || 'en'}
+        @open=${event => { event.preventDefault(); this.go('edit', event.detail.form); }}
+        @mail-defaults-save=${event => this.saveMailDefaults(event)}
         @create=${event => this.create(event.detail)}
         @rename=${event => this.change(() => this.api.rename(event.detail.form, event.detail.title))}
         @visibility=${event => this.change(() => this.api.setVisibility(event.detail.form, event.detail.hidden))}
         @duplicate=${event => this.change(() => this.api.duplicate(event.detail.form, event.detail.title), created => this.labels.duplicated(created.form.title))}
-        @remove=${event => this.change(() => this.api.remove(event.detail.form, event.detail.confirmUsage), this.labels.removed)}></webcon-forms-overview>`;
+        @remove=${event => this.change(() => this.api.remove(event.detail.form, event.detail.confirmUsage), this.labels.removed)}></powermail-studio-overview>`;
   }
 }
 
-if (!customElements.get('webcon-forms-app')) {
-  customElements.define('webcon-forms-app', WebconFormsApp);
+if (!customElements.get('powermail-studio-app')) {
+  customElements.define('powermail-studio-app', PowermailStudioApp);
 }

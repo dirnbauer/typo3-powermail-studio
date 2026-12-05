@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Webconsulting\WebconForms\Http\PreviewGuard;
+use Webconsulting\PowermailStudio\Http\PreviewGuard;
 
 return [
     'frontend' => [
-        'webconsulting/webcon-forms/preview-guard' => [
+        'webconsulting/powermail-studio/preview-guard' => [
             'target' => PreviewGuard::class,
             'after' => [
                 'typo3/cms-frontend/site',

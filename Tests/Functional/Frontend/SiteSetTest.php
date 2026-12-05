@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Tests\Functional\Frontend;
+namespace Webconsulting\PowermailStudio\Tests\Functional\Frontend;
 
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Core\Configuration\SiteWriter;
@@ -17,7 +17,7 @@ final class SiteSetTest extends FunctionalTestCase
 {
     protected array $coreExtensionsToLoad = ['extbase', 'fluid', 'frontend', 'filelist'];
 
-    protected array $testExtensionsToLoad = ['in2code/powermail', 'in2code/powermail_cond', 'webconsulting/webcon-forms'];
+    protected array $testExtensionsToLoad = ['in2code/powermail', 'in2code/powermail_cond', 'webconsulting/powermail-studio'];
 
     #[Test]
     public function settingsWithAValueReachPowermailsSetup(): void
@@ -45,15 +45,15 @@ final class SiteSetTest extends FunctionalTestCase
               40.value < plugin.tx_powermail.settings.setup.thx.redirect
               40.wrap = redirect=[|]
               50 = TEXT
-              50.value < webconFormsPreview.typeNum
+              50.value < powermailStudioPreview.typeNum
               50.wrap = preview=[|]
             }
             TYPOSCRIPT);
         $this->get(SiteWriter::class)->write('test', [
             'rootPageId' => 1,
             'base' => 'https://forms.test/',
-            'dependencies' => ['webconsulting/webcon-forms'],
-            'settings' => ['webconForms' => [
+            'dependencies' => ['webconsulting/powermail-studio'],
+            'settings' => ['powermailStudio' => [
                 'receiver' => ['email' => 'team@example.com'],
                 'sender' => ['name' => 'Webconsulting'],
                 'mailStoragePid' => 2,

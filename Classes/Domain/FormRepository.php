@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Domain;
+namespace Webconsulting\PowermailStudio\Domain;
 
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\QueryBuilder;
 use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
-use Webconsulting\WebconForms\Support\Cast;
+use Webconsulting\PowermailStudio\Support\Cast;
 
 /**
  * Reads the records a form is made of. Hidden records are included (an editor edits them too),

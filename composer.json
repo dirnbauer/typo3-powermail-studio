@@ -1,6 +1,6 @@
 {
-    "name": "webconsulting/webcon-forms",
-    "description": "Form Studio: a backend module for editors to create and manage Powermail forms, their conditions (powermail_cond) and Jev routing (webcon_jev).",
+    "name": "webconsulting/powermail-studio",
+    "description": "Powermail Studio: a backend module for editors to create and manage Powermail forms, their conditions (powermail_cond) and Jev routing (webcon_jev).",
     "keywords": [
         "TYPO3 CMS",
         "powermail",
@@ -38,12 +38,12 @@
     },
     "autoload": {
         "psr-4": {
-            "Webconsulting\\WebconForms\\": "Classes/"
+            "Webconsulting\\PowermailStudio\\": "Classes/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Webconsulting\\WebconForms\\Tests\\": "Tests/"
+            "Webconsulting\\PowermailStudio\\Tests\\": "Tests/"
         }
     },
     "config": {
@@ -55,7 +55,7 @@
     },
     "extra": {
         "typo3/cms": {
-            "extension-key": "webcon_forms",
+            "extension-key": "powermail_studio",
             "version": "0.1.0",
             "Package": {
                 "providesPackages": {}

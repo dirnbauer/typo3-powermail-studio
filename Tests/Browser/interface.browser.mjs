@@ -5,7 +5,7 @@
  *
  * Needs the harness served (see Build/Harness/README.md) and Playwright with
  * axe from the project the extension is developed in:
- *   HARNESS_URL       default https://webconsulting-typo3-lab.ddev.site/_assets/webcon-forms-dev/Build/Harness
+ *   HARNESS_URL       default https://webconsulting-typo3-lab.ddev.site/_assets/powermail-studio-dev/Build/Harness
  *   PLAYWRIGHT_FROM   a package.json next to node_modules with @playwright/test and @axe-core/playwright
  *                     default ../../../../package.json (the lab's root)
  */
@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(process.env.PLAYWRIGHT_FROM ?? fileURLToPath(new URL('../../../../package.json', import.meta.url)));
 const { chromium } = require('@playwright/test');
 const { AxeBuilder } = require('@axe-core/playwright');
-const base = process.env.HARNESS_URL ?? 'https://webconsulting-typo3-lab.ddev.site/_assets/webcon-forms-dev/Build/Harness';
+const base = process.env.HARNESS_URL ?? 'https://webconsulting-typo3-lab.ddev.site/_assets/powermail-studio-dev/Build/Harness';
 
 let browser;
 before(async () => { browser = await chromium.launch(); });
@@ -45,8 +45,8 @@ const firstPage = page => page.evaluate(() => window.harnessDocument.pages[0].fi
 
 test('logic: sentences, problems and both colour schemes are accessible', async () => {
   const { page, errors } = await open('logic.html', 1180);
-  await page.waitForSelector('.wf-rule');
-  assert.deepEqual(await page.locator('.wf-rule [role="group"]').evaluateAll(groups => groups.map(group => group.getAttribute('aria-label'))), [
+  await page.waitForSelector('.ps-rule');
+  assert.deepEqual(await page.locator('.ps-rule [role="group"]').evaluateAll(groups => groups.map(group => group.getAttribute('aria-label'))), [
     'Show Invoice number when Topic is Billing',
     'Show Phone number when Call me back is filled in',
     'Show Urgent callback slot when Jev Support triage: Urgency is answered with High or Jev Support triage: Frustration scores at least 0.8',
@@ -64,30 +64,30 @@ test('logic: sentences, problems and both colour schemes are accessible', async 
 
 test('logic: a rule is built from native controls and settles when its source changes', async () => {
   const { page, errors } = await open('logic.html', 1180);
-  await page.waitForSelector('.wf-rule');
+  await page.waitForSelector('.ps-rule');
   await page.click('[data-part="add-rule"]');
-  const rule = page.locator('.wf-rule').last();
+  const rule = page.locator('.ps-rule').last();
   await rule.locator('[data-part="source"]').selectOption({ label: 'Is a complaint' });
   await rule.locator('[data-part="value"]').fill('0.6');
   await rule.locator('[data-part="value"]').blur();
   await rule.locator('[data-part="add-when"]').click();
   await rule.locator('[data-part="join"]').selectOption('any');
   assert.match(await rule.locator('[role="group"]').getAttribute('aria-label'), /^Show Name when Jev Support triage: Is a complaint likelihood is at least 0\.6 or /);
-  await page.locator('.wf-rule').first().locator('[data-part="remove-rule"]').click();
+  await page.locator('.ps-rule').first().locator('[data-part="remove-rule"]').click();
   assert.equal(await page.locator('#state').textContent(), '3 rules, 0 errors, 0 warnings');
   assert.deepEqual(errors, []);
 });
 
 test('editor: reorder by keyboard and pointer, undo, a new field, a rule from the inspector, save', async () => {
   const { page, errors } = await open('editor.html');
-  await page.waitForSelector('.wf-outline__field');
+  await page.waitForSelector('.ps-outline__field');
 
   // Keyboard: lift Topic, two up, drop. One history step, focus stays on the handle.
   await page.focus('[data-field="field-9003"] [data-handle]');
   await page.keyboard.press('Space');
   await page.keyboard.press('ArrowUp');
   await page.keyboard.press('ArrowUp');
-  assert.equal(await page.locator('[role="status"]').textContent(), 'Topic, position 1 of 6 on Your request');
+  assert.equal(await page.locator('.ps-editor > [aria-live="polite"]').textContent(), 'Topic, position 1 of 6 on Your request');
   await page.keyboard.press('Space');
   assert.equal(await firstPage(page), 'Topic | Name | Email | Invoice number | Call me back | Phone number');
   assert.equal(await page.evaluate(() => document.activeElement?.closest('[data-field]')?.dataset.field), 'field-9003');
@@ -96,14 +96,17 @@ test('editor: reorder by keyboard and pointer, undo, a new field, a rule from th
   await page.keyboard.press('Space');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Escape');
-  assert.equal(await page.evaluate(() => document.querySelector('webcon-forms-editor').draft.pages[0].fields[0].label), 'Topic');
+  assert.equal(await page.evaluate(() => document.querySelector('powermail-studio-editor').draft.pages[0].fields[0].label), 'Topic');
 
-  await page.locator('.wf-bar__state button', { hasText: 'Undo' }).click();
+  // Undo and redo are icon buttons, found by their names.
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
   assert.equal(await firstPage(page), 'Name | Email | Topic | Invoice number | Call me back | Phone number');
+  // The drag handle is TYPO3's icon (the field types are, too, where the backend defines <typo3-backend-icon>).
+  assert.equal(await page.locator('[data-field="field-9003"] [data-handle] typo3-backend-icon').getAttribute('identifier'), 'actions-drag');
 
   // A new choice field starts with options; marker and option value follow what is typed.
   await page.click('[data-add-field="page-3001"]');
-  await page.click('.wf-types__type:has-text("Radio buttons")');
+  await page.click('.ps-types__type:has-text("Radio buttons")');
   await page.locator('[data-inspector] input').first().fill('Preferred contact');
   await page.locator('[data-inspector] input').first().blur();
   await page.locator('[data-option="0"] input').first().fill('By email');
@@ -114,103 +117,158 @@ test('editor: reorder by keyboard and pointer, undo, a new field, a rule from th
 
   // "Show only when …" writes the rule and opens it in the logic view.
   await page.click('text=Show only when …');
-  await page.waitForSelector('webcon-forms-logic .wf-rule');
-  assert.equal(await page.locator('.wf-rule').last().locator('[role="group"]').getAttribute('aria-label'), 'Show Preferred contact when Call me back is Yes, please call me');
+  await page.waitForSelector('powermail-studio-logic .ps-rule');
+  assert.equal(await page.locator('.ps-rule').last().locator('[role="group"]').getAttribute('aria-label'), 'Show Preferred contact when Call me back is Yes, please call me');
 
   // Under the rules: the decision this form asks, with the way to it and to a new one.
-  assert.equal((await page.locator('.wf-jev__list li').innerText()).replace(/\s+/g, ' '), 'Support triage 1 rule');
-  assert.equal(await page.locator('.wf-jev__list a').getAttribute('href'), '#jev-decision-293');
+  assert.equal((await page.locator('.ps-jev__list li').innerText()).replace(/\s+/g, ' '), 'Support triage 1 rule');
+  assert.equal(await page.locator('.ps-jev__list a').getAttribute('href'), '#jev-decision-293');
   assert.equal(await page.locator('[data-jev-new]').getAttribute('href'), '#jev-decision-0');
   assert.equal(await page.locator('[data-jev-all]').getAttribute('href'), '#jev-decisions');
   assert.deepEqual(await findings(page, '#logic'), [], 'logic view with Jev');
   // Without the links (an editor who may not open Jev's module) the decision is named, nothing leads away.
-  await page.evaluate(() => { document.querySelector('webcon-forms-editor').links = {}; });
-  assert.equal(await page.locator('.wf-jev__list li').count(), 1);
-  assert.equal(await page.locator('.wf-jev a').count(), 0);
-  await page.evaluate(() => { document.querySelector('webcon-forms-editor').links = { settings: '#settings', jevDecisions: '#jev-decisions', jevDecision: '#jev-decision-__DECISION__' }; });
+  await page.evaluate(() => { document.querySelector('powermail-studio-editor').links = {}; });
+  assert.equal(await page.locator('.ps-jev__list li').count(), 1);
+  assert.equal(await page.locator('.ps-jev a').count(), 0);
+  await page.evaluate(() => { document.querySelector('powermail-studio-editor').links = { settings: '#settings', jevDecisions: '#jev-decisions', jevDecision: '#jev-decision-__DECISION__' }; });
 
   await page.click('[data-save]');
-  await page.waitForFunction(() => document.querySelector('.wf-bar__saved')?.textContent.trim() === 'Saved');
+  await page.waitForFunction(() => document.querySelector('.ps-bar__saved')?.textContent.trim() === 'Saved');
 
   // Pointer: Phone number above Name.
-  await page.click('#wf-tab-build');
+  await page.click('#ps-tab-build');
   await page.locator('[data-field="field-9006"]').dragTo(page.locator('[data-field="field-9001"]'), { targetPosition: { x: 60, y: 3 } });
   assert.match(await firstPage(page), /^Phone number \| Name \| /);
 
-  await page.click('#wf-tab-delivery');
+  await page.click('#ps-tab-delivery');
   assert.deepEqual(await findings(page, '#logic'), [], 'delivery view');
-  // Sender and receiver as the site has them; a site without them says so and leads to the settings.
-  const facts = () => page.locator('.wf-facts dd').allInnerTexts();
-  assert.deepEqual(await facts(), ['Webconsulting <office@webconsulting.at>', 'office@webconsulting.at']);
-  assert.equal(await page.locator('[data-delivery-unset]').count(), 0);
+  // The site's mail defaults, in the same band as on the overview.
+  const band = page.locator('powermail-studio-mail-defaults');
+  assert.equal(await band.locator('[data-defaults-from]').innerText(), 'Webconsulting <office@webconsulting.at>');
+  assert.equal(await band.locator('[data-defaults-to]').innerText(), 'office@webconsulting.at');
+  assert.equal(await band.locator('[data-defaults-subject]').innerText(), 'Form submission');
   await page.evaluate(() => {
-    const editor = document.querySelector('webcon-forms-editor');
+    const editor = document.querySelector('powermail-studio-editor');
     const bare = structuredClone(editor.document);
-    bare.meta.defaults = { senderName: '', senderEmail: '', receiverEmail: '' };
+    bare.meta.defaults = { senderName: '', senderEmail: '', receiverEmail: '', receiverSubject: '' };
     editor.document = bare;
   });
-  await page.click('#wf-tab-delivery');
-  assert.deepEqual(await facts(), ['Not set', 'Not set']);
-  assert.equal(await page.locator('[data-delivery-unset] a').getAttribute('href'), '#settings');
+  await page.click('#ps-tab-delivery');
+  // Where they are missing, a warning callout says so; an administrator sets them right there.
+  assert.equal(await band.locator('.callout-warning').count(), 1);
+  assert.match(await band.innerText(), /No sender address is set\. Forms cannot send mail to visitors until an administrator sets one\./);
   assert.deepEqual(await findings(page, '#logic'), [], 'delivery view without a sender');
+  await band.getByRole('button', { name: 'Set mail defaults' }).click();
+  assert.equal(await page.evaluate(() => document.activeElement?.name), 'sender.name');
+  await band.getByLabel('Sender address').fill('forms@desiderio.test');
+  await band.getByLabel('Receiver address').fill('office@desiderio.test');
+  await band.getByRole('button', { name: 'Save' }).click();
+  await page.waitForFunction(() => window.harnessLast === 'mail defaults forms@desiderio.test');
+  await page.waitForSelector('powermail-studio-mail-defaults [data-defaults="set"]');
+  assert.equal(await band.locator('[data-defaults-to]').innerText(), 'office@desiderio.test');
+  assert.equal((await band.locator('[role="status"]').textContent()).trim(), 'Saved');
+  // Editors (no permission for site settings) read them and get no button.
+  await page.evaluate(() => {
+    const editor = document.querySelector('powermail-studio-editor');
+    const next = structuredClone(editor.document);
+    next.meta.permissions.settings = false;
+    next.meta.defaults = { senderName: '', senderEmail: '', receiverEmail: '', receiverSubject: '' };
+    editor.document = next;
+  });
+  await page.click('#ps-tab-delivery');
+  assert.equal(await band.getByRole('button').count(), 0);
+  assert.match(await band.innerText(), /Ask an administrator\./);
   // Routing: a decision is chosen, and the way to it appears.
   assert.equal(await page.locator('[data-routing-open]').count(), 0);
-  await page.locator('.wf-routing select').first().selectOption('293');
+  await page.locator('.ps-routing select').first().selectOption('293');
   assert.equal(await page.locator('[data-routing-open]').getAttribute('href'), '#jev-decision-293');
   assert.deepEqual(await findings(page, '#logic'), [], 'delivery view with routing');
-  await page.locator('.wf-bar__state button', { hasText: 'Undo' }).click();
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
 
   // The preview is the saved form: it loads when it is chosen and again after a save, not on every edit.
   await page.evaluate(() => {
-    const editor = document.querySelector('webcon-forms-editor');
+    const editor = document.querySelector('powermail-studio-editor');
     const saved = structuredClone(editor.document);
     saved.meta.preview = { url: 'logic.html' };
     saved.hash = 'preview-1';
     editor.document = saved;
     window.previewLoads = 0;
-    editor.addEventListener('load', event => { if (event.target.matches('iframe.wf-preview')) { window.previewLoads += 1; } }, true);
+    editor.addEventListener('load', event => { if (event.target.matches('iframe.ps-preview')) { window.previewLoads += 1; } }, true);
   });
-  await page.click('#wf-tab-build');
+  await page.click('#ps-tab-build');
   await page.click('[data-view="preview"]');
   await page.waitForFunction(() => window.previewLoads === 1);
   await page.locator('[data-field="field-9001"] [data-select]').click();
   await page.locator('[data-inspector] input').first().fill('Full name');
   await page.locator('[data-inspector] input').first().blur();
-  assert.equal(await page.locator('.wf-canvas__note').textContent(), 'The preview shows the saved form. Save to see your changes.');
+  assert.equal(await page.locator('.ps-canvas__note').textContent(), 'The preview shows the saved form. Save to see your changes.');
   assert.equal(await page.evaluate(() => window.previewLoads), 1);
   await page.click('[data-save]');
   await page.waitForFunction(() => window.previewLoads === 2);
-  assert.equal(await page.locator('.wf-canvas__note').count(), 0);
+  assert.equal(await page.locator('.ps-canvas__note').count(), 0);
   assert.deepEqual(await findings(page, '#logic'), [], 'preview view');
   assert.deepEqual(errors, []);
 });
 
-test('overview: rename, create from a template, delete with the pages named', async () => {
-  const { page, errors } = await open('overview.html', 1280);
-  await page.waitForSelector('.wf-table');
+test('overview: icon buttons by name, rename, create from the DocHeader, delete with the pages named', async () => {
+  const { page, errors } = await open('overview.html', 1600);
+  await page.waitForSelector('.ps-table');
   const last = () => page.evaluate(() => window.harnessLast);
+  assert.equal(await page.locator('h1').innerText(), 'Forms of Desiderio');
   assert.deepEqual(await findings(page, '#logic'), []);
 
-  await page.click('[data-form="1402"] [data-rename]');
+  // Every row action is an icon button with the action and the form in its name.
+  const row = page.locator('[data-form="1402"]');
+  for (const name of ['Edit “Newsletter”', 'Rename “Newsletter”', 'Duplicate “Newsletter”', 'Hide “Newsletter”', 'Delete “Newsletter”']) {
+    const control = row.getByRole(name.startsWith('Edit') ? 'link' : 'button', { name, exact: true });
+    assert.equal(await control.count(), 1, name);
+    assert.equal(await control.getAttribute('title'), name);
+  }
+  const icons = await row.locator('.col-control typo3-backend-icon').evaluateAll(list => list.map(icon => icon.getAttribute('identifier')));
+  assert.deepEqual(icons, ['actions-open', 'actions-rename', 'actions-duplicate', 'actions-toggle-on', 'actions-delete']);
+  // A hidden form: the row icon carries TYPO3's hidden overlay, the button shows it again.
+  assert.equal(await page.locator('[data-form="1403"] .col-icon typo3-backend-icon').getAttribute('overlay'), 'overlay-hidden');
+  await page.getByRole('button', { name: 'Show “Callback (old)”', exact: true }).click();
+  assert.equal(await last(), 'visibility 1403');
+  await page.getByRole('button', { name: 'Duplicate “Newsletter”', exact: true }).click();
+  assert.equal(await last(), 'duplicate 1402');
+  await page.click('#reset');
+
+  // Only what is unusual stands under the name: a form outside the usual folder, and who is editing.
+  assert.equal(await page.locator('[data-form="1401"] .ps-note').count(), 0);
+  assert.match(await page.locator('[data-form="1403"] .ps-note').innerText(), /Editor Anna is editing\s+in Archive/);
+  // "Used on" leads to the page module.
+  assert.equal(await page.locator('[data-form="1486"] .ps-places a').first().getAttribute('href'), '#page-716');
+
+  // Rename in the row: Enter saves, Escape cancels, the focus returns to the button.
+  await page.getByRole('button', { name: 'Rename “Newsletter”', exact: true }).click();
+  await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.type('Newsletter sign-up');
   await page.keyboard.press('Enter');
   assert.equal(await last(), 'rename 1402');
-  assert.equal(await page.evaluate(() => document.activeElement?.hasAttribute('data-open')), true, 'focus returns to the name');
-
+  assert.equal(await page.evaluate(() => document.activeElement?.hasAttribute('data-rename')), true, 'focus returns to Rename');
   await page.click('[data-form="1401"] [data-rename]');
   await page.keyboard.type('X');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('[data-form="1401"] [data-open]').textContent(), 'Contact');
+  assert.equal(await page.evaluate(() => document.activeElement?.closest('[data-form]')?.dataset.form + ' ' + document.activeElement?.hasAttribute('data-rename')), '1401 true');
 
-  await page.click('[data-new]');
+  // "New form" sits in the DocHeader; the panel opens with the name focused, Escape gives the focus back.
+  const newForm = page.locator('[data-powermail-studio-action="new"]');
+  await newForm.click();
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'ps-create-name');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('[data-create]').count(), 0);
+  assert.equal(await page.evaluate(() => document.activeElement?.dataset.powermailStudioAction), 'new');
+  await newForm.click();
   await page.keyboard.type('Event registration');
-  await page.locator('.wf-template', { hasText: 'Appointment' }).click();
+  await page.locator('.ps-template', { hasText: 'Appointment' }).click();
   assert.deepEqual(await findings(page, '#logic'), [], 'create panel');
   await page.click('[data-create] button[type="submit"]');
   assert.equal(await last(), 'create appointment');
 
   // Two pages use "Contact": the dialog names them, the safe answer has the focus, Escape closes.
-  await page.click('[data-form="1401"] [data-remove]');
+  await page.getByRole('button', { name: 'Delete “Contact”', exact: true }).click();
   await page.waitForSelector('dialog[open]');
   const said = (await page.locator('dialog').innerText()).replace(/\s+/g, ' ');
   assert.match(said, /2 pages show this form\..*Contact Imprint The 31 mails it received stay\./);
@@ -225,19 +283,141 @@ test('overview: rename, create from a template, delete with the pages named', as
   assert.deepEqual(errors, []);
 });
 
+test('overview: filter, search and sorting work together and live in the address', async () => {
+  const { page, errors } = await open('overview.html', 1600);
+  await page.waitForSelector('.ps-table');
+  const names = () => page.locator('tbody [data-open]').allTextContents();
+  const filters = () => page.locator('[data-filter]').allInnerTexts();
+
+  // The filters with their counts; one with nothing to show is left out.
+  assert.deepEqual((await filters()).map(text => text.replace(/\s+/g, ' ')), ['All 4', 'In use 2', 'Not used 2', 'Hidden 1']);
+  assert.equal(await page.locator('.ps-tools__count').innerText(), '4 forms');
+  // Name sorts by default.
+  assert.deepEqual(await names(), ['Callback (old)', 'Contact', 'Newsletter', 'Support request']);
+  assert.equal(await page.locator('th[aria-sort="ascending"]').innerText(), 'Name');
+
+  await page.click('[data-filter="unused"]');
+  assert.equal(await page.locator('[data-filter="unused"]').getAttribute('aria-pressed'), 'true');
+  assert.deepEqual(await names(), ['Callback (old)', 'Newsletter']);
+  await page.fill('[data-search]', 'news');
+  assert.deepEqual(await names(), ['Newsletter']);
+  assert.equal(await page.locator('.ps-tools__count').innerText(), '1 of 4 forms');
+  assert.match(page.url(), /[?&]filter=unused/);
+  assert.match(page.url(), /[?&]q=news/);
+
+  // Mails sort, most first; a second click turns round.
+  await page.fill('[data-search]', '');
+  await page.click('[data-filter="all"]');
+  await page.click('[data-sort="mails"]');
+  assert.equal(await page.locator('th[aria-sort="descending"]').innerText(), 'Mails');
+  assert.deepEqual(await names(), ['Contact', 'Support request', 'Callback (old)', 'Newsletter']);
+  await page.click('[data-sort="mails"]');
+  assert.deepEqual(await names(), ['Newsletter', 'Callback (old)', 'Support request', 'Contact']);
+  assert.match(page.url(), /[?&]sort=mails&dir=asc|[?&]dir=asc.*sort=mails/);
+
+  // A reload keeps the state.
+  await page.fill('[data-search]', 'o');
+  await page.click('[data-filter="used"]');
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForSelector('.ps-table');
+  assert.equal(await page.locator('[data-search]').inputValue(), 'o');
+  assert.equal(await page.locator('[data-filter="used"]').getAttribute('aria-pressed'), 'true');
+  // Sorting came back too: mails, fewest first.
+  assert.equal(await page.locator('th[aria-sort="ascending"]').innerText(), 'Mails');
+  assert.deepEqual(await names(), ['Support request', 'Contact']);
+
+  // Nothing matches: a callout says so and clears search and filter.
+  await page.fill('[data-search]', 'zzz');
+  assert.match(await page.locator('.callout-info').innerText(), /No form matches “zzz”\./);
+  assert.deepEqual(await findings(page, '#logic'), [], 'no match');
+  await page.getByRole('button', { name: 'Show all forms' }).click();
+  assert.equal((await names()).length, 4);
+  assert.equal(await page.evaluate(() => document.activeElement?.hasAttribute('data-search')), true);
+
+  // Narrow: pages and fields and logic fold under the name; the table does not scroll sideways.
+  await page.setViewportSize({ width: 1000, height: 1000 });
+  assert.equal(await page.locator('th.ps-col-wide').first().isVisible(), false);
+  assert.equal(await page.locator('[data-form="1486"] .ps-fold').isVisible(), true);
+  assert.equal(await page.evaluate(() => { const fit = document.querySelector('.table-fit'); return fit.scrollWidth <= fit.clientWidth + 1; }), true);
+  assert.deepEqual(errors, []);
+});
+
+test('overview: mail defaults, set and missing, for administrators and editors', async () => {
+  const { page, errors } = await open('overview.html', 1600);
+  await page.waitForSelector('.ps-table');
+  const band = page.locator('powermail-studio-mail-defaults');
+  assert.equal(await band.locator('[data-defaults-from]').innerText(), 'Webconsulting <office@webconsulting.at>');
+  assert.equal(await band.locator('[data-defaults-to]').innerText(), 'office@webconsulting.at');
+
+  // Edit turns the band into a form in place; addresses are checked while typing.
+  await band.getByRole('button', { name: 'Edit mail defaults' }).click();
+  const sender = band.getByLabel('Sender address');
+  await sender.fill('forms@');
+  await sender.blur();
+  assert.equal(await sender.getAttribute('aria-invalid'), 'true');
+  assert.equal(await band.locator('.ps-prop__help--error').innerText(), 'Enter an address like name@example.org.');
+  assert.deepEqual(await findings(page, '#logic'), [], 'band with a marked field');
+  await sender.fill('forms@example.org');
+  assert.equal(await sender.getAttribute('aria-invalid'), null, 'valid again while typing');
+
+  // What the server refuses is named at the field.
+  await sender.fill('refused@example.org');
+  await band.getByRole('button', { name: 'Save' }).click();
+  await page.waitForSelector('powermail-studio-mail-defaults .ps-prop__help--error');
+  assert.equal(await band.locator('.ps-prop__help--error').innerText(), 'The server refuses this address.');
+
+  // Escape cancels and gives the focus back to Edit.
+  await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(() => document.activeElement?.hasAttribute('data-defaults-edit')), true);
+
+  // Saved: the overview stays, the band shows the new values and says so.
+  await band.getByRole('button', { name: 'Edit mail defaults' }).click();
+  await band.getByLabel('Sender name').fill('Desiderio Lab');
+  await band.getByLabel('Sender address').fill('forms@example.org');
+  await band.getByLabel('Receiver address').fill('office@example.org');
+  await band.getByLabel('Subject').fill('New message');
+  await band.getByRole('button', { name: 'Save' }).click();
+  await page.waitForFunction(() => window.harnessLast === 'mail defaults forms@example.org office@example.org');
+  await page.waitForSelector('powermail-studio-mail-defaults [data-defaults="set"]');
+  assert.equal(await band.locator('[data-defaults-from]').innerText(), 'Desiderio Lab <forms@example.org>');
+  assert.equal(await band.locator('[data-defaults-subject]').innerText(), 'New message');
+  assert.equal((await band.locator('[role="status"]').textContent()).trim(), 'Saved');
+  assert.equal(await page.locator('.ps-table').count(), 1);
+
+  // Missing: a warning callout; administrators set them in it, editors are told whom to ask.
+  await page.evaluate(() => {
+    const overview = document.querySelector('powermail-studio-overview');
+    overview.data = { ...overview.data, settings: { ...overview.data.settings, sender: { name: '', email: '' } } };
+  });
+  await page.waitForSelector('powermail-studio-mail-defaults .callout-warning');
+  assert.match(await band.innerText(), /No sender address is set\./);
+  assert.equal(await band.getByRole('button', { name: 'Set mail defaults' }).count(), 1);
+  assert.deepEqual(await findings(page, '#logic'), [], 'missing defaults');
+  await page.evaluate(() => {
+    const overview = document.querySelector('powermail-studio-overview');
+    overview.data = { ...overview.data, permissions: { ...overview.data.permissions, settings: false } };
+  });
+  await page.waitForFunction(() => document.querySelector('powermail-studio-mail-defaults')?.innerText.includes('Ask an administrator.'));
+  assert.equal(await band.getByRole('button').count(), 0);
+  // The dark scheme: still no findings.
+  await page.click('#scheme');
+  assert.deepEqual(await findings(page, '#logic'), [], 'missing defaults, dark');
+  assert.deepEqual(errors, []);
+});
+
 test('app: a lock, a conflict kept and a conflict given up, then a save', async () => {
   const { page, errors } = await open('app.html');
-  await page.waitForSelector('.wf-table');
-  const message = () => page.locator('.wf-message .callout-body').innerText();
+  await page.waitForSelector('.ps-table');
+  const message = () => page.locator('.ps-message .callout-body').innerText();
 
   await page.click('[data-form="1403"] [data-rename]');
   await page.keyboard.type('Callback');
   await page.keyboard.press('Enter');
-  await page.waitForSelector('.wf-message');
+  await page.waitForSelector('.ps-message');
   assert.equal((await message()).trim(), 'Editor Anna is editing this form at the moment.');
 
   await page.locator('[data-form="1486"] [data-open]').click();
-  await page.waitForSelector('.wf-outline__field');
+  await page.waitForSelector('.ps-outline__field');
   const rename = async label => {
     await page.click('[data-field="field-9001"] [data-select]');
     await page.locator('[data-inspector] input').first().fill(label);
@@ -248,60 +428,73 @@ test('app: a lock, a conflict kept and a conflict given up, then a save', async 
 
   // Someone else saves first: nothing is written, and the work in the editor survives the message.
   await page.click('#someone');
-  await page.click('[data-save]');
-  await page.waitForSelector('.wf-message');
+  // Save, Undo and Redo are the DocHeader's; the app enables them as the editor changes.
+  const save = page.locator('[data-powermail-studio-action="save"]');
+  assert.equal(await save.isDisabled(), false);
+  assert.equal(await page.locator('[data-powermail-studio-action="undo"]').isDisabled(), false);
+  assert.equal(await page.locator('[data-powermail-studio-action="redo"]').isDisabled(), true);
+  assert.equal(await page.locator('powermail-studio-editor [data-save]').count(), 0, 'no second Save in the body');
+  await save.click();
+  await page.waitForSelector('.ps-message');
   assert.match(await message(), /^Someone else changed this form while you were editing\./);
   assert.deepEqual(await findings(page, '#mount'), []);
-  await page.locator('.wf-message__actions button', { hasText: 'Keep editing mine' }).click();
-  assert.equal(await page.locator('[data-field="field-9001"] .wf-outline__label').textContent(), 'Full name');
+  await page.locator('.ps-message__actions button', { hasText: 'Keep editing mine' }).click();
+  assert.equal(await page.locator('[data-field="field-9001"] .ps-outline__label').textContent(), 'Full name');
 
-  await page.click('[data-save]');
-  await page.waitForSelector('.wf-message');
-  await page.locator('.wf-message__actions button', { hasText: 'Load their version' }).click();
-  await page.waitForFunction(() => document.querySelector('[data-field="field-9001"] .wf-outline__label')?.textContent === 'Name');
+  await save.click();
+  await page.waitForSelector('.ps-message');
+  await page.locator('.ps-message__actions button', { hasText: 'Load their version' }).click();
+  await page.waitForFunction(() => document.querySelector('[data-field="field-9001"] .ps-outline__label')?.textContent === 'Name');
   assert.equal(await page.evaluate(() => window.harnessApp.unsaved), false);
 
   await rename('Your name');
-  await page.click('[data-save]');
-  await page.waitForFunction(() => document.querySelector('.wf-bar__saved')?.textContent.trim() === 'Saved');
+  await page.locator('[data-powermail-studio-action="undo"]').click();
+  assert.equal(await page.locator('[data-field="field-9001"] .ps-outline__label').textContent(), 'Name');
+  await page.locator('[data-powermail-studio-action="redo"]').click();
+  assert.equal(await page.locator('[data-field="field-9001"] .ps-outline__label').textContent(), 'Your name');
+  await save.click();
+  await page.waitForFunction(() => document.querySelector('.ps-bar__saved')?.textContent.trim() === 'Saved');
+  assert.equal(await save.isDisabled(), true, 'nothing left to save');
   assert.equal(await page.evaluate(() => window.harnessApp.unsaved), false);
   assert.deepEqual(errors, []);
 });
 
 test('settings: wrong values are named, right ones are saved, the folder shows its title', async () => {
   const { page, errors } = await open('app.html', 1180);
-  await page.waitForSelector('.wf-table');
+  await page.waitForSelector('.ps-table');
   await page.click('#settings');
-  await page.waitForSelector('.wf-settings');
+  await page.waitForSelector('.ps-settings');
   assert.deepEqual(await findings(page, '#mount'), []);
-  assert.equal(await page.locator('.wf-page__title').first().textContent(), 'Forms');
-  assert.equal(await page.locator('.wf-settings button[type="submit"]').isDisabled(), true, 'nothing to save yet');
+  assert.equal(await page.locator('.ps-page__title').first().textContent(), 'Forms');
+  assert.equal(await page.locator('h1').innerText(), 'Settings of Desiderio');
+  const save = page.locator('[data-powermail-studio-action="save"]');
+  assert.equal(await save.isDisabled(), true, 'nothing to save yet');
 
   // An address that is none: nothing is sent, the field is marked and takes the focus.
-  const sender = page.locator('#wf-setting-sender-email');
+  const sender = page.locator('#ps-setting-sender-email');
   await sender.fill('office@');
   await sender.blur();
-  await page.click('.wf-settings button[type="submit"]');
+  await save.click();
   assert.equal(await sender.getAttribute('aria-invalid'), 'true');
-  assert.equal(await page.evaluate(() => document.activeElement?.id), 'wf-setting-sender-email');
-  assert.equal((await page.locator('.wf-settings__actions [role="status"]').textContent()).trim(), 'Please correct the marked fields.');
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'ps-setting-sender-email');
+  assert.equal((await page.locator('.ps-settings__actions [role="status"]').textContent()).trim(), 'Please correct the marked fields.');
   assert.deepEqual(await findings(page, '#mount'), [], 'with a marked field');
 
   // A privacy checkbox asks for its page.
   await sender.fill('forms@webconsulting.at');
   await sender.blur();
-  await page.locator('.wf-check', { hasText: 'privacy checkbox' }).locator('input').check();
-  await page.click('.wf-settings button[type="submit"]');
-  assert.equal(await page.locator('#wf-setting-newForm-privacyPage').getAttribute('aria-invalid'), 'true');
-  await page.locator('#wf-setting-newForm-privacyPage').fill('45');
-  await page.locator('#wf-setting-newForm-privacyPage').blur();
-  await page.locator('#wf-setting-mailStoragePid').fill('730');
-  await page.locator('#wf-setting-mailStoragePid').blur();
+  await page.locator('.ps-check', { hasText: 'privacy checkbox' }).locator('input').check();
+  await save.click();
+  assert.equal(await page.locator('#ps-setting-newForm-privacyPage').getAttribute('aria-invalid'), 'true');
+  await page.locator('#ps-setting-newForm-privacyPage').fill('45');
+  await page.locator('#ps-setting-newForm-privacyPage').blur();
+  await page.locator('#ps-setting-mailStoragePid').fill('730');
+  await page.locator('#ps-setting-mailStoragePid').blur();
   assert.equal(await page.evaluate(() => window.harnessApp.unsaved), true);
 
-  await page.click('.wf-settings button[type="submit"]');
-  await page.waitForFunction(() => document.querySelector('.wf-settings__actions [role="status"]')?.textContent.trim() === 'Saved');
+  await save.click();
+  await page.waitForFunction(() => document.querySelector('.ps-settings__actions [role="status"]')?.textContent.trim() === 'Saved');
   assert.equal(await page.evaluate(() => window.harnessApp.unsaved), false);
-  assert.deepEqual(await page.locator('.wf-page__title').allTextContents(), ['Forms', 'Received mails', 'Privacy']);
+  assert.deepEqual(await page.locator('.ps-page__title').allTextContents(), ['Forms', 'Received mails', 'Privacy']);
   assert.deepEqual(errors, []);
 });

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Tests\Unit\Domain;
+namespace Webconsulting\PowermailStudio\Tests\Unit\Domain;
 
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use Webconsulting\WebconForms\Domain\FormValidator;
-use Webconsulting\WebconForms\Domain\Operators;
+use Webconsulting\PowermailStudio\Domain\FormValidator;
+use Webconsulting\PowermailStudio\Domain\Operators;
 
 /**
  * One test per problem code of spec 3.4, on top of a document without problems.

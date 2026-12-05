@@ -274,7 +274,7 @@ export function pagesOf(usage) {
 export function placesOf(usage) {
   const places = new Map();
   pagesOf(usage).forEach(page => {
-    const place = places.get(page.title) ?? { title: page.title, pages: 0, languages: 0 };
+    const place = places.get(page.title) ?? { title: page.title, page: page.page, pages: 0, languages: 0 };
     place.pages += 1;
     place.languages = Math.max(place.languages, page.languages);
     places.set(page.title, place);

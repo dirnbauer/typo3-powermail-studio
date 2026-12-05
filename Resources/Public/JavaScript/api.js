@@ -23,6 +23,8 @@ export class ApiError extends Error {
     this.lockedBy = body?.lockedBy ?? null;
     /** 400 on save: what is wrong with the document. */
     this.problems = body?.problems ?? null;
+    /** 400 on settings: what is wrong with which setting, `{ 'sender.email': '…' }`. */
+    this.fields = body?.fields ?? null;
   }
 
   /** Someone else changed the form since it was loaded. */
@@ -44,9 +46,9 @@ export const ROUTES = ['list', 'get', 'save', 'create', 'duplicate', 'rename', '
 
 export function createApi(urls, fetchImplementation = globalThis.fetch.bind(globalThis)) {
   const url = (route, query = {}) => {
-    const base = urls[`webcon_forms_${route}`];
+    const base = urls[`powermail_studio_${route}`];
     if (base === undefined) {
-      throw new Error(`No URL for route webcon_forms_${route}`);
+      throw new Error(`No URL for route powermail_studio_${route}`);
     }
     const target = new URL(base, globalThis.location?.href ?? 'http://localhost/');
     Object.entries(query).forEach(([key, value]) => target.searchParams.set(key, String(value)));

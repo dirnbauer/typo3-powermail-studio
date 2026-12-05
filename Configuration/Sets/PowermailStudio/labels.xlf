@@ -1,157 +1,157 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en">
-    <file id="webcon_forms.set">
+    <file id="powermail_studio.set">
         <unit id="label">
             <segment>
-                <source>Form Studio</source>
+                <source>Powermail Studio</source>
             </segment>
         </unit>
         <unit id="description">
             <segment>
-                <source>Defaults for Powermail forms made in Form Studio: where forms and mails are stored, sender, receiver and confirmation page.</source>
+                <source>Defaults for Powermail forms made in Powermail Studio: where forms and mails are stored, sender, receiver and confirmation page.</source>
             </segment>
         </unit>
-        <unit id="categories.webconForms">
+        <unit id="categories.powermailStudio">
             <segment>
-                <source>Form Studio</source>
+                <source>Powermail Studio</source>
             </segment>
         </unit>
-        <unit id="categories.webconForms.storage">
+        <unit id="categories.powermailStudio.storage">
             <segment>
                 <source>Storage</source>
             </segment>
         </unit>
-        <unit id="categories.webconForms.mail">
+        <unit id="categories.powermailStudio.mail">
             <segment>
                 <source>Mails</source>
             </segment>
         </unit>
-        <unit id="categories.webconForms.newForm">
+        <unit id="categories.powermailStudio.newForm">
             <segment>
                 <source>New forms</source>
             </segment>
         </unit>
-        <unit id="categories.webconForms.preview">
+        <unit id="categories.powermailStudio.preview">
             <segment>
                 <source>Preview</source>
             </segment>
         </unit>
-        <unit id="settings.webconForms.storagePid">
+        <unit id="settings.powermailStudio.storagePid">
             <segment>
                 <source>Folder for forms</source>
             </segment>
         </unit>
-        <unit id="settings.description.webconForms.storagePid">
+        <unit id="settings.description.powermailStudio.storagePid">
             <segment>
-                <source>The page (usually a folder) where Form Studio creates new forms. Forms elsewhere in the site stay where they are and are still listed.</source>
+                <source>The page (usually a folder) where Powermail Studio creates new forms. Forms elsewhere in the site stay where they are and are still listed.</source>
             </segment>
         </unit>
-        <unit id="settings.webconForms.mailStoragePid">
+        <unit id="settings.powermailStudio.mailStoragePid">
             <segment>
                 <source>Folder for received mails</source>
             </segment>
         </unit>
-        <unit id="settings.description.webconForms.mailStoragePid">
+        <unit id="settings.description.powermailStudio.mailStoragePid">
             <segment>
                 <source>Where Powermail stores submissions when a plugin does not name a folder. 0 leaves Powermail's own default.</source>
             </segment>
         </unit>
-        <unit id="settings.webconForms.sender.name">
+        <unit id="settings.powermailStudio.sender.name">
             <segment>
                 <source>Default sender name</source>
             </segment>
         </unit>
-        <unit id="settings.description.webconForms.sender.name">
+        <unit id="settings.description.powermailStudio.sender.name">
             <segment>
                 <source>Name in the From line of mails, unless the plugin sets one.</source>
             </segment>
         </unit>
-        <unit id="settings.webconForms.sender.email">
+        <unit id="settings.powermailStudio.sender.email">
             <segment>
                 <source>Default sender address</source>
             </segment>
         </unit>
-        <unit id="settings.description.webconForms.sender.email">
+        <unit id="settings.description.powermailStudio.sender.email">
             <segment>
                 <source>Address in the From line of mails, unless the plugin sets one.</source>
             </segment>
         </unit>
-        <unit id="settings.webconForms.receiver.email">
+        <unit id="settings.powermailStudio.receiver.email">
             <segment>
                 <source>Default receiver</source>
             </segment>
         </unit>
-        <unit id="settings.description.webconForms.receiver.email">
+        <unit id="settings.description.powermailStudio.receiver.email">
             <segment>
                 <source>Who receives a submission, unless the plugin or Jev routing names someone.</source>
             </segment>
         </unit>
-        <unit id="settings.webconForms.receiver.subject">
+        <unit id="settings.powermailStudio.receiver.subject">
             <segment>
                 <source>Default subject</source>
             </segment>
         </unit>
-        <unit id="settings.description.webconForms.receiver.subject">
+        <unit id="settings.description.powermailStudio.receiver.subject">
             <segment>
                 <source>Subject of the mail to the receiver, unless the plugin sets one.</source>
             </segment>
         </unit>
-        <unit id="settings.webconForms.confirmationPage">
+        <unit id="settings.powermailStudio.confirmationPage">
             <segment>
                 <source>Confirmation page</source>
             </segment>
         </unit>
-        <unit id="settings.description.webconForms.confirmationPage">
+        <unit id="settings.description.powermailStudio.confirmationPage">
             <segment>
                 <source>The page visitors see after sending, unless the plugin names another. 0 shows Powermail's thank-you text.</source>
             </segment>
         </unit>
-        <unit id="settings.webconForms.newForm.spamProtection">
+        <unit id="settings.powermailStudio.newForm.spamProtection">
             <segment>
                 <source>Spam protection on new forms</source>
             </segment>
         </unit>
-        <unit id="settings.description.webconForms.newForm.spamProtection">
+        <unit id="settings.description.powermailStudio.newForm.spamProtection">
             <segment>
                 <source>New forms made from a template keep the template's spam protection field. Off removes it.</source>
             </segment>
         </unit>
-        <unit id="settings.webconForms.newForm.privacyCheckbox">
+        <unit id="settings.powermailStudio.newForm.privacyCheckbox">
             <segment>
                 <source>Privacy checkbox on new forms</source>
             </segment>
         </unit>
-        <unit id="settings.description.webconForms.newForm.privacyCheckbox">
+        <unit id="settings.description.powermailStudio.newForm.privacyCheckbox">
             <segment>
                 <source>Adds a required privacy checkbox before the send button of every new form.</source>
             </segment>
         </unit>
-        <unit id="settings.webconForms.newForm.privacyPage">
+        <unit id="settings.powermailStudio.newForm.privacyPage">
             <segment>
                 <source>Privacy page</source>
             </segment>
         </unit>
-        <unit id="settings.description.webconForms.newForm.privacyPage">
+        <unit id="settings.description.powermailStudio.newForm.privacyPage">
             <segment>
                 <source>The page the privacy checkbox links to.</source>
             </segment>
         </unit>
-        <unit id="settings.webconForms.preview.typeNum">
+        <unit id="settings.powermailStudio.preview.typeNum">
             <segment>
                 <source>Page type of the preview</source>
             </segment>
         </unit>
-        <unit id="settings.description.webconForms.preview.typeNum">
+        <unit id="settings.description.powermailStudio.preview.typeNum">
             <segment>
-                <source>The page type Form Studio's preview is rendered with. Change it only if another extension uses the number.</source>
+                <source>The page type Powermail Studio's preview is rendered with. Change it only if another extension uses the number.</source>
             </segment>
         </unit>
-        <unit id="settings.webconForms.preview.template">
+        <unit id="settings.powermailStudio.preview.template">
             <segment>
                 <source>Template of the preview</source>
             </segment>
         </unit>
-        <unit id="settings.description.webconForms.preview.template">
+        <unit id="settings.description.powermailStudio.preview.template">
             <segment>
                 <source>Fluid template around the form in the preview. Point it at the site's own single-element template so the preview loads the site's CSS; it receives the form as {content}.</source>
             </segment>

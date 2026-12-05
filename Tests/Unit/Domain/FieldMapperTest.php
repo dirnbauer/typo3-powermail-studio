@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Tests\Unit\Domain;
+namespace Webconsulting\PowermailStudio\Tests\Unit\Domain;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use Webconsulting\WebconForms\Domain\FieldMapper;
-use Webconsulting\WebconForms\Domain\FormWriter;
+use Webconsulting\PowermailStudio\Domain\FieldMapper;
+use Webconsulting\PowermailStudio\Domain\FormWriter;
 
 final class FieldMapperTest extends TestCase
 {

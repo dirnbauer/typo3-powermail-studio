@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ApiError, createApi, ROUTES } from '../../Resources/Public/JavaScript/api.js';
 
-const urls = Object.fromEntries(ROUTES.map(route => [`webcon_forms_${route}`, `/typo3/ajax/webcon-forms/${route}?token=abc`]));
+const urls = Object.fromEntries(ROUTES.map(route => [`powermail_studio_${route}`, `/typo3/ajax/powermail-studio/${route}?token=abc`]));
 
 /** A fetch that records what it was asked and answers from a queue. */
 function fakeFetch(...answers) {
@@ -106,5 +106,5 @@ test('an answer that is no JSON still becomes an error with its status', async (
 });
 
 test('a route the module did not hand out fails loudly', () => {
-  assert.throws(() => createApi({}, async () => ({})).list('x'), /No URL for route webcon_forms_list/);
+  assert.throws(() => createApi({}, async () => ({})).list('x'), /No URL for route powermail_studio_list/);
 });

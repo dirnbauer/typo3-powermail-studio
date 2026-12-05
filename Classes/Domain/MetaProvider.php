@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Domain;
+namespace Webconsulting\PowermailStudio\Domain;
 
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\Database\Connection;
@@ -11,7 +11,7 @@ use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
 use TYPO3\CMS\Core\Database\Query\Restriction\HiddenRestriction;
 use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
-use Webconsulting\WebconForms\Support\Cast;
+use Webconsulting\PowermailStudio\Support\Cast;
 
 /**
  * What the installation offers, read from the live TCA and the installed extensions (spec 3.2
@@ -26,7 +26,7 @@ class MetaProvider
         'input' => ['input', 'form-text'],
         'textarea' => ['input', 'form-textarea'],
         'select' => ['choice', 'form-single-select'],
-        'check' => ['choice', 'form-checkbox'],
+        'check' => ['choice', 'form-multi-checkbox'],
         'radio' => ['choice', 'form-radio-button'],
         'date' => ['input', 'form-date-picker'],
         'file' => ['input', 'form-file-upload'],

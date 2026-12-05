@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Domain;
+namespace Webconsulting\PowermailStudio\Domain;
 
 use TYPO3\CMS\Core\DataHandling\DataHandler;
 use TYPO3\CMS\Core\DataHandling\PageDoktypeRegistry;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use Webconsulting\WebconForms\Domain\Model\FormState;
-use Webconsulting\WebconForms\Exception\InvalidDocumentException;
-use Webconsulting\WebconForms\Exception\WriteFailedException;
-use Webconsulting\WebconForms\Support\Cast;
+use Webconsulting\PowermailStudio\Domain\Model\FormState;
+use Webconsulting\PowermailStudio\Exception\InvalidDocumentException;
+use Webconsulting\PowermailStudio\Exception\WriteFailedException;
+use Webconsulting\PowermailStudio\Support\Cast;
 
 /**
  * FormDocument → DataHandler (spec 2.2, 3.3).

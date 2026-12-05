@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Configuration;
+namespace Webconsulting\PowermailStudio\Configuration;
 
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\Entity\SiteSettings;
-use Webconsulting\WebconForms\Support\Cast;
+use Webconsulting\PowermailStudio\Support\Cast;
 
 /**
- * The site settings of the set webconsulting/webcon-forms (`webconForms.*`), typed.
+ * The site settings of the set webconsulting/powermail-studio (`powermailStudio.*`), typed.
  */
 final readonly class Settings
 {
-    public const string PREFIX = 'webconForms.';
+    public const string PREFIX = 'powermailStudio.';
 
     /** Every setting the module reads and writes, with its type. */
     public const array KEYS = [
@@ -46,7 +46,7 @@ final readonly class Settings
     public static function fromSite(Site $site): self
     {
         $settings = $site->getSettings();
-        $setActive = in_array('webconsulting/webcon-forms', $site->getSets(), true);
+        $setActive = in_array('webconsulting/powermail-studio', $site->getSets(), true);
 
         return self::fromValues(static fn(string $key): mixed => $settings->has(self::PREFIX . $key) ? $settings->get(self::PREFIX . $key) : null, $setActive);
     }

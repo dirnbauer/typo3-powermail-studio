@@ -15,7 +15,7 @@ parameters:
             - ../Tests/Fixtures (?)
             - ../Tests/JavaScript (?)
             - ../Tests/Browser (?)
-    tmpDir: ../../../var/phpstan-webcon-forms
+    tmpDir: ../../../var/phpstan-powermail-studio
     treatPhpDocTypesAsCertain: false
     checkTooWideReturnTypesInProtectedAndPublicMethods: true
     checkUninitializedProperties: true

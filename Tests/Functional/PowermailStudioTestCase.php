@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Tests\Functional;
+namespace Webconsulting\PowermailStudio\Tests\Functional;
 
 use TYPO3\CMS\Core\Configuration\SiteWriter;
 use TYPO3\CMS\Core\Core\Bootstrap;
@@ -10,12 +10,12 @@ use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Core\Http\Stream;
 use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
-use Webconsulting\WebconForms\Domain\FormReader;
-use Webconsulting\WebconForms\Domain\FormRepository;
-use Webconsulting\WebconForms\Support\Cast;
+use Webconsulting\PowermailStudio\Domain\FormReader;
+use Webconsulting\PowermailStudio\Domain\FormRepository;
+use Webconsulting\PowermailStudio\Support\Cast;
 
 /**
- * An instance with Powermail, powermail_cond and Form Studio, a site "test" with English and
+ * An instance with Powermail, powermail_cond and Powermail Studio, a site "test" with English and
  * German, and the forms of Fixtures/Forms.csv:
  *
  *   10 "Support" (pages 20, 21; fields 30–34) with a German translation 11 (pages 22, 23;
@@ -23,18 +23,18 @@ use Webconsulting\WebconForms\Support\Cast;
  *      used by the plugins 80 (English) and 81 (German, naming the translation 11)
  *   12 "Contact" (page 24; fields 35, 36), no translation, no rules, not used
  */
-abstract class FormStudioTestCase extends FunctionalTestCase
+abstract class PowermailStudioTestCase extends FunctionalTestCase
 {
     protected array $coreExtensionsToLoad = ['extbase', 'fluid', 'frontend', 'filelist'];
 
     protected array $testExtensionsToLoad = [
         'in2code/powermail',
         'in2code/powermail_cond',
-        'webconsulting/webcon-forms',
+        'webconsulting/powermail-studio',
     ];
 
     protected array $configurationToUseInTestInstance = [
-        'SYS' => ['encryptionKey' => 'webcon-forms-functional-tests-0123456789abcdef0123456789abcdef'],
+        'SYS' => ['encryptionKey' => 'powermail-studio-functional-tests-0123456789abcdef0123456789abcdef'],
     ];
 
     protected function setUp(): void
@@ -44,8 +44,8 @@ abstract class FormStudioTestCase extends FunctionalTestCase
         $this->get(SiteWriter::class)->write('test', [
             'rootPageId' => 1,
             'base' => 'https://forms.test/',
-            'dependencies' => ['webconsulting/webcon-forms'],
-            'settings' => ['webconForms' => ['storagePid' => 2]],
+            'dependencies' => ['webconsulting/powermail-studio'],
+            'settings' => ['powermailStudio' => ['storagePid' => 2]],
             'languages' => [
                 ['languageId' => 0, 'title' => 'English', 'locale' => 'en_US.UTF-8', 'base' => '/', 'flag' => 'us'],
                 ['languageId' => 1, 'title' => 'Deutsch', 'locale' => 'de_AT.UTF-8', 'base' => '/de/', 'flag' => 'at', 'fallbackType' => 'strict'],
@@ -136,7 +136,7 @@ abstract class FormStudioTestCase extends FunctionalTestCase
      */
     protected function request(array $body = [], array $query = []): ServerRequest
     {
-        $request = (new ServerRequest('https://forms.test/typo3/ajax/webcon-forms', $body === [] ? 'GET' : 'POST', new Stream('php://temp', 'rw')))
+        $request = (new ServerRequest('https://forms.test/typo3/ajax/powermail-studio', $body === [] ? 'GET' : 'POST', new Stream('php://temp', 'rw')))
             ->withQueryParams($query);
         if ($body !== []) {
             $request->getBody()->write((string)json_encode($body));

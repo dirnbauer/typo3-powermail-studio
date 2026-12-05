@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Preview;
+namespace Webconsulting\PowermailStudio\Preview;
 
 use TYPO3\CMS\Core\Exception\SiteNotFoundException;
 use TYPO3\CMS\Core\Site\SiteFinder;
-use Webconsulting\WebconForms\Support\Cast;
+use Webconsulting\PowermailStudio\Support\Cast;
 
 /**
  * The URL of a form's preview: the site's root page with the preview page type, the form and a
@@ -14,8 +14,8 @@ use Webconsulting\WebconForms\Support\Cast;
  */
 final readonly class PreviewUrl
 {
-    public const string PARAMETER_FORM = 'webcon_forms_form';
-    public const string PARAMETER_TOKEN = 'webcon_forms_token';
+    public const string PARAMETER_FORM = 'powermail_studio_form';
+    public const string PARAMETER_TOKEN = 'powermail_studio_token';
 
     public function __construct(
         private SiteFinder $siteFinder,
@@ -32,11 +32,11 @@ final readonly class PreviewUrl
         } catch (SiteNotFoundException) {
             return '';
         }
-        if (!in_array('webconsulting/webcon-forms', $site->getSets(), true)) {
+        if (!in_array('webconsulting/powermail-studio', $site->getSets(), true)) {
             return '';
         }
 
-        $typeNum = Cast::int($site->getSettings()->get('webconForms.preview.typeNum', 1764901), 1764901);
+        $typeNum = Cast::int($site->getSettings()->get('powermailStudio.preview.typeNum', 1764901), 1764901);
 
         return (string)$site->getRouter()->generateUri($site->getRootPageId(), [
             'type' => $typeNum,

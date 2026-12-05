@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Testing;
+namespace Webconsulting\PowermailStudio\Testing;
 
 use TYPO3\CMS\Core\Core\ApplicationContext;
 use TYPO3\CMS\Core\Core\Environment;
@@ -10,8 +10,8 @@ use TYPO3\CMS\Core\Crypto\PasswordHashing\PasswordHashFactory;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Session\SessionManager;
-use Webconsulting\WebconForms\Exception\EndToEndUserException;
-use Webconsulting\WebconForms\Support\Cast;
+use Webconsulting\PowermailStudio\Exception\EndToEndUserException;
+use Webconsulting\PowermailStudio\Support\Cast;
 
 /**
  * A backend admin for one end-to-end run (Tests/Acceptance/backend.e2e.mjs): created with a random
@@ -29,9 +29,9 @@ use Webconsulting\WebconForms\Support\Cast;
  */
 final class EndToEndUser
 {
-    public const DEFAULT_USERNAME = 'webcon-forms-e2e';
+    public const DEFAULT_USERNAME = 'powermail-studio-e2e';
 
-    public const MARKER = 'Form Studio end-to-end test admin, created by webcon-forms:e2e-user';
+    public const MARKER = 'Powermail Studio end-to-end test admin, created by powermail-studio:e2e-user';
 
     /** Bytes of randomness in a password; base64url makes 44 characters of them. */
     public const PASSWORD_BYTES = 33;
@@ -65,7 +65,7 @@ final class EndToEndUser
         $rows = $this->rows($username);
         foreach ($rows as $row) {
             if (!self::isMarked($row['description'] ?? null)) {
-                throw new EndToEndUserException(sprintf('The backend user "%s" (uid %d) exists and was not created by webcon-forms:e2e-user; it is left alone.', $username, Cast::int($row['uid'] ?? 0)));
+                throw new EndToEndUserException(sprintf('The backend user "%s" (uid %d) exists and was not created by powermail-studio:e2e-user; it is left alone.', $username, Cast::int($row['uid'] ?? 0)));
             }
         }
 
@@ -126,7 +126,7 @@ final class EndToEndUser
         foreach ($rows as $row) {
             $uid = Cast::int($row['uid'] ?? 0);
             if (!self::isMarked($row['description'] ?? null) && $uid !== $adoptUid) {
-                throw new EndToEndUserException(sprintf('The backend user "%s" (uid %d) was not created by webcon-forms:e2e-user; nothing removed.', $username, $uid));
+                throw new EndToEndUserException(sprintf('The backend user "%s" (uid %d) was not created by powermail-studio:e2e-user; nothing removed.', $username, $uid));
             }
         }
         if ($adoptUid > 0 && !in_array($adoptUid, array_map(static fn(array $row): int => Cast::int($row['uid'] ?? 0), $rows), true)) {
@@ -207,7 +207,7 @@ final class EndToEndUser
     public static function description(\DateTimeImmutable $created): string
     {
         return sprintf(
-            '%s on %s for one test run of Tests/Acceptance/backend.e2e.mjs; "webcon-forms:e2e-user remove" deletes it.',
+            '%s on %s for one test run of Tests/Acceptance/backend.e2e.mjs; "powermail-studio:e2e-user remove" deletes it.',
             self::MARKER,
             $created->format(\DateTimeInterface::ATOM),
         );

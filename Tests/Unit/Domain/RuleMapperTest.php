@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Tests\Unit\Domain;
+namespace Webconsulting\PowermailStudio\Tests\Unit\Domain;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use Webconsulting\WebconForms\Domain\Operators;
-use Webconsulting\WebconForms\Domain\RuleMapper;
+use Webconsulting\PowermailStudio\Domain\Operators;
+use Webconsulting\PowermailStudio\Domain\RuleMapper;
 
 /**
  * Document → records → document gives the same document (spec 3.3), for all 16 operators and

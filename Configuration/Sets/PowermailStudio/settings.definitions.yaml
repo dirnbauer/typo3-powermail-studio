@@ -1,0 +1,65 @@
+categories:
+  powermailStudio:
+    label: 'Powermail Studio'
+  powermailStudio.storage:
+    label: 'Storage'
+    parent: powermailStudio
+  powermailStudio.mail:
+    label: 'Mails'
+    parent: powermailStudio
+  powermailStudio.newForm:
+    label: 'New forms'
+    parent: powermailStudio
+  powermailStudio.preview:
+    label: 'Preview'
+    parent: powermailStudio
+
+settings:
+  powermailStudio.storagePid:
+    category: powermailStudio.storage
+    type: int
+    default: 0
+  powermailStudio.mailStoragePid:
+    category: powermailStudio.storage
+    type: int
+    default: 0
+  powermailStudio.sender.name:
+    category: powermailStudio.mail
+    type: string
+    default: ''
+  powermailStudio.sender.email:
+    category: powermailStudio.mail
+    type: string
+    default: ''
+  powermailStudio.receiver.email:
+    category: powermailStudio.mail
+    type: string
+    default: ''
+  powermailStudio.receiver.subject:
+    category: powermailStudio.mail
+    type: string
+    default: ''
+  powermailStudio.confirmationPage:
+    category: powermailStudio.mail
+    type: int
+    default: 0
+  powermailStudio.newForm.spamProtection:
+    category: powermailStudio.newForm
+    type: bool
+    default: true
+  powermailStudio.newForm.privacyCheckbox:
+    category: powermailStudio.newForm
+    type: bool
+    default: false
+  powermailStudio.newForm.privacyPage:
+    category: powermailStudio.newForm
+    type: int
+    default: 0
+  powermailStudio.preview.typeNum:
+    category: powermailStudio.preview
+    type: int
+    default: 1764901
+  powermailStudio.preview.template:
+    category: powermailStudio.preview
+    type: string
+    default: 'EXT:powermail_studio/Resources/Private/Templates/Preview/Form.fluid.html'

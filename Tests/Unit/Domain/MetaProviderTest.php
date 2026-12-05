@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Tests\Unit\Domain;
+namespace Webconsulting\PowermailStudio\Tests\Unit\Domain;
 
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
-use Webconsulting\WebconForms\Domain\FormRepository;
-use Webconsulting\WebconForms\Domain\MetaProvider;
+use Webconsulting\PowermailStudio\Domain\FormRepository;
+use Webconsulting\PowermailStudio\Domain\MetaProvider;
 
 /**
  * meta comes from the live TCA: field types with the properties their showitem lists, the

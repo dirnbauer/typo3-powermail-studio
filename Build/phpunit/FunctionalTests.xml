@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-    Functional tests of Form Studio against real Powermail and powermail_cond TCA, in an isolated
+    Functional tests of Powermail Studio against real Powermail and powermail_cond TCA, in an isolated
     SQLite instance (public/typo3temp/var/tests/). Run from the lab root inside the container:
         vendor/bin/phpunit -c packages/webcon_forms/Build/phpunit/FunctionalTests.xml
 -->
@@ -11,7 +11,7 @@
          colors="true"
          failOnWarning="true"
          failOnRisky="true"
-         cacheDirectory="../../../../var/phpunit-webcon-forms-functional">
+         cacheDirectory="../../../../var/phpunit-powermail-studio-functional">
     <testsuites>
         <testsuite name="functional">
             <directory>../../Tests/Functional</directory>

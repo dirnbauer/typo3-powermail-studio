@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Tests\Functional\Domain;
+namespace Webconsulting\PowermailStudio\Tests\Functional\Domain;
 
 use PHPUnit\Framework\Attributes\Test;
-use Webconsulting\WebconForms\Domain\FormRepository;
-use Webconsulting\WebconForms\Tests\Functional\FormStudioTestCase;
+use Webconsulting\PowermailStudio\Domain\FormRepository;
+use Webconsulting\PowermailStudio\Tests\Functional\PowermailStudioTestCase;
 
-final class FormReaderTest extends FormStudioTestCase
+final class FormReaderTest extends PowermailStudioTestCase
 {
     #[Test]
     public function everyFormOfTheFixtureLoads(): void
@@ -54,8 +54,8 @@ final class FormReaderTest extends FormStudioTestCase
         self::assertNull($document['form']['lockedBy']);
         self::assertSame(['decision' => 0, 'question' => ''], $document['delivery']['routing']);
         self::assertTrue($document['meta']['conditions']['available']);
-        self::assertSame(['edit' => true, 'delete' => true, 'rules' => true], $document['meta']['permissions']);
-        self::assertStringContainsString('webcon_forms_token=', $document['meta']['preview']['url']);
+        self::assertSame(['edit' => true, 'delete' => true, 'rules' => true, 'settings' => true], $document['meta']['permissions']);
+        self::assertStringContainsString('powermail_studio_token=', $document['meta']['preview']['url']);
     }
 
     #[Test]

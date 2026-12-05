@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en">
-    <file id="webcon_forms.modules.forms">
+    <file id="powermail_studio.modules.studio">
         <unit id="title">
             <segment>
-                <source>Form Studio</source>
+                <source>Powermail Studio</source>
             </segment>
         </unit>
         <unit id="description">
             <segment>
-                <source>Form Studio: create and manage the site's Powermail forms, their conditions and Jev routing.</source>
+                <source>Powermail Studio: create and manage the site's Powermail forms, their conditions and Jev routing.</source>
             </segment>
         </unit>
         <unit id="short_description">

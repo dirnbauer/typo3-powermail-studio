@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Backend;
+namespace Webconsulting\PowermailStudio\Backend;
 
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\SiteFinder;
-use Webconsulting\WebconForms\Configuration\Settings;
-use Webconsulting\WebconForms\Support\Cast;
+use Webconsulting\PowermailStudio\Configuration\Settings;
+use Webconsulting\PowermailStudio\Support\Cast;
 
 /**
- * The sites Form Studio offers (those with its set or a folder for forms, inside the user's
+ * The sites Powermail Studio offers (those with its set or a folder for forms, inside the user's
  * mounts) and the one the user worked with last, remembered in the user's settings.
  */
 class SiteSelection
 {
-    private const string UC_KEY = 'webcon_forms';
+    private const string UC_KEY = 'powermail_studio';
 
     public function __construct(
         private readonly SiteFinder $siteFinder,

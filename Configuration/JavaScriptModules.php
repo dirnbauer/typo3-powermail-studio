@@ -8,6 +8,6 @@ declare(strict_types=1);
 return [
     'dependencies' => ['core', 'backend'],
     'imports' => [
-        '@webconsulting/webcon-forms/' => 'EXT:webcon_forms/Resources/Public/JavaScript/',
+        '@webconsulting/powermail-studio/' => 'EXT:powermail_studio/Resources/Public/JavaScript/',
     ],
 ];

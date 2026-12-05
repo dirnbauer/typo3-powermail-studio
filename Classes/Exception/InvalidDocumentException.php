@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Exception;
+namespace Webconsulting\PowermailStudio\Exception;
 
 /**
  * The document cannot be written as it stands: it names records of another form, or misses

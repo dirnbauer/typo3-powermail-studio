@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Backend;
+namespace Webconsulting\PowermailStudio\Backend;
 
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Type\Bitmask\Permission;
-use Webconsulting\WebconForms\Domain\FormRepository;
-use Webconsulting\WebconForms\Support\Cast;
+use Webconsulting\PowermailStudio\Domain\FormRepository;
+use Webconsulting\PowermailStudio\Support\Cast;
 
 /**
  * What the current backend user may do with forms, and who holds a form's record lock.

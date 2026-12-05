@@ -1,5 +1,5 @@
 /**
- * <webcon-forms-logic>: the rules of a form as sentences that can be edited in place.
+ * <powermail-studio-logic>: the rules of a form as sentences that can be edited in place.
  *
  *   Show [Phone number] when [Call me back] [is filled in]
  *
@@ -58,7 +58,7 @@ function grouped(choices) {
   return [...groups];
 }
 
-export class WebconFormsLogic extends LitElement {
+export class PowermailStudioLogic extends LitElement {
   static properties = {
     document: { attribute: false },
     words: { attribute: false },
@@ -118,10 +118,10 @@ export class WebconFormsLogic extends LitElement {
       return nothing;
     }
     return html`
-      <ul class="wf-problems">
+      <ul class="ps-problems">
         ${problems.map(problem => html`
-          <li class="wf-problem wf-problem--${problem.severity}">
-            <span class="wf-problem__mark" aria-hidden="true">${problem.severity === 'error' ? '!' : '?'}</span>
+          <li class="ps-problem ps-problem--${problem.severity}">
+            <span class="ps-problem__mark" aria-hidden="true">${problem.severity === 'error' ? '!' : '?'}</span>
             ${this.labels.problems[problem.code] ?? problem.code}
           </li>`)}
       </ul>`;
@@ -133,7 +133,7 @@ export class WebconFormsLogic extends LitElement {
     const known = [...pages, ...fields].some(choice => encodeTarget(choice.target) === current);
     return html`
       <select
-        class="form-select form-select-sm wf-token wf-token--target"
+        class="form-select form-select-sm ps-token ps-token--target"
         data-part="target"
         aria-label=${this.labels.target}
         aria-invalid=${known ? nothing : 'true'}
@@ -157,7 +157,7 @@ export class WebconFormsLogic extends LitElement {
     const known = [...fields, ...jev].some(choice => encodeSource(choice.source) === current);
     return html`
       <select
-        class="form-select form-select-sm wf-token wf-token--source"
+        class="form-select form-select-sm ps-token ps-token--source"
         data-part="source"
         aria-label=${this.labels.source}
         aria-invalid=${known ? nothing : 'true'}
@@ -181,7 +181,7 @@ export class WebconFormsLogic extends LitElement {
     const known = fitting.some(entry => entry.key === when.operator);
     return html`
       <select
-        class="form-select form-select-sm wf-token wf-token--operator"
+        class="form-select form-select-sm ps-token ps-token--operator"
         data-part="operator"
         aria-label=${this.labels.operator}
         .value=${when.operator}
@@ -202,7 +202,7 @@ export class WebconFormsLogic extends LitElement {
     if (needs === 'field') {
       const choices = rules.compareChoices(this.document, when);
       return html`
-        <select class="form-select form-select-sm wf-token wf-token--value" data-part="value" aria-label=${this.labels.value}
+        <select class="form-select form-select-sm ps-token ps-token--value" data-part="value" aria-label=${this.labels.value}
           aria-invalid=${when.compareField === null ? 'true' : nothing}
           .value=${when.compareField ?? ''} @change=${event => set({ compareField: event.target.value })}>
           ${when.compareField === null ? html`<option value="" selected disabled>${this.labels.choose}</option>` : nothing}
@@ -216,7 +216,7 @@ export class WebconFormsLogic extends LitElement {
     if (choices !== null) {
       const known = choices.some(choice => choice.value === when.value);
       return html`
-        <select class="form-select form-select-sm wf-token wf-token--value" data-part="value" aria-label=${this.labels.value}
+        <select class="form-select form-select-sm ps-token ps-token--value" data-part="value" aria-label=${this.labels.value}
           aria-invalid=${known ? nothing : 'true'}
           .value=${when.value} @change=${event => set({ value: event.target.value })}>
           ${known ? nothing : html`<option value=${when.value} selected disabled>${when.value === '' ? this.labels.choose : when.value}</option>`}
@@ -224,7 +224,7 @@ export class WebconFormsLogic extends LitElement {
         </select>`;
     }
     return html`
-      <input class="form-control form-control-sm wf-token wf-token--value ${needs === 'number' ? 'wf-token--number' : ''}" data-part="value"
+      <input class="form-control form-control-sm ps-token ps-token--value ${needs === 'number' ? 'ps-token--number' : ''}" data-part="value"
         type=${needs === 'number' ? 'number' : 'text'} step="any" inputmode=${needs === 'number' ? 'decimal' : nothing}
         aria-label=${this.labels.value} aria-invalid=${String(when.value ?? '').trim() === '' ? 'true' : nothing}
         .value=${when.value ?? ''} @change=${event => set({ value: event.target.value })}>`;
@@ -238,30 +238,30 @@ export class WebconFormsLogic extends LitElement {
     const select = `[data-rule="${rule.id}"]`;
 
     return html`
-      <li class="wf-rule" data-rule=${rule.id} data-severity=${severity}>
-        <div class="wf-rule__body" role="group" aria-label=${rules.sentenceText(this.document, rule, this.words)}>
-          <div class="wf-line">
-            <select class="form-select form-select-sm wf-token wf-token--action" data-part="action" aria-label=${this.labels.action}
+      <li class="ps-rule" data-rule=${rule.id} data-severity=${severity}>
+        <div class="ps-rule__body" role="group" aria-label=${rules.sentenceText(this.document, rule, this.words)}>
+          <div class="ps-line">
+            <select class="form-select form-select-sm ps-token ps-token--action" data-part="action" aria-label=${this.labels.action}
               .value=${rule.action} @change=${event => this.change(rules.updateRule(this.document, rule.id, { action: event.target.value }))}>
               <option value="show" ?selected=${rule.action === 'show'}>${this.words.show}</option>
               <option value="hide" ?selected=${rule.action === 'hide'}>${this.words.hide}</option>
             </select>
             ${this.renderTarget(rule)}
-            <span class="wf-word">${rule.when.length === 0 ? this.words.always : this.words.when}</span>
+            <span class="ps-word">${rule.when.length === 0 ? this.words.always : this.words.when}</span>
           </div>
           ${repeat(rule.when, when => when.id, (when, index) => html`
-            <div class="wf-line wf-line--when" data-when=${when.id}>
+            <div class="ps-line ps-line--when" data-when=${when.id}>
               ${index === 0 ? nothing : html`
-                <select class="form-select form-select-sm wf-token wf-token--join" data-part="join" aria-label=${this.labels.join}
+                <select class="form-select form-select-sm ps-token ps-token--join" data-part="join" aria-label=${this.labels.join}
                   .value=${rule.match} @change=${event => this.change(rules.updateRule(this.document, rule.id, { match: event.target.value }))}>
                   <option value="all" ?selected=${rule.match === 'all'}>${this.words.all}</option>
                   <option value="any" ?selected=${rule.match === 'any'}>${this.words.any}</option>
                 </select>`}
-              ${when.source.kind === 'jev' ? html`<span class="wf-word wf-word--jev">${this.words.jev}</span>` : nothing}
+              ${when.source.kind === 'jev' ? html`<span class="ps-word ps-word--jev">${this.words.jev}</span>` : nothing}
               ${this.renderSource(rule, when)}
               ${this.renderOperator(rule, when)}
               ${this.renderValue(rule, when)}
-              <button type="button" class="btn btn-sm btn-default wf-remove" data-part="remove-when"
+              <button type="button" class="btn btn-sm btn-default ps-remove" data-part="remove-when"
                 aria-label=${this.labels.removeCondition} title=${this.labels.removeCondition}
                 @click=${() => this.change(rules.removeWhen(this.document, rule.id, when.id), `${select} [data-part="add-when"]`)}>
                 <span aria-hidden="true">×</span>
@@ -269,7 +269,7 @@ export class WebconFormsLogic extends LitElement {
             </div>`)}
           ${this.renderProblems(all)}
         </div>
-        <div class="wf-rule__actions">
+        <div class="ps-rule__actions">
           <button type="button" class="btn btn-sm btn-default" data-part="add-when"
             @click=${() => {
               const next = rules.addWhen(this.document, rule.id);
@@ -288,21 +288,21 @@ export class WebconFormsLogic extends LitElement {
     }
     const problems = rules.problems(this.document);
     return html`
-      <section class="wf-logic" aria-labelledby="wf-logic-title">
-        <header class="wf-logic__head">
+      <section class="ps-logic" aria-labelledby="ps-logic-title">
+        <header class="ps-logic__head">
           <div>
-            <h2 id="wf-logic-title" class="wf-logic__title">${this.labels.title}</h2>
-            <p class="wf-logic__intro">${this.labels.intro}</p>
+            <h2 id="ps-logic-title" class="ps-logic__title">${this.labels.title}</h2>
+            <p class="ps-logic__intro">${this.labels.intro}</p>
           </div>
           <button type="button" class="btn btn-primary" data-part="add-rule" @click=${() => this.addRule()}>${this.labels.addRule}</button>
         </header>
         ${this.document.rules.length === 0
-          ? html`<p class="wf-empty">${this.labels.empty}</p>`
-          : html`<ol class="wf-rules">${repeat(this.document.rules, rule => rule.id, rule => this.renderRule(rule, problems))}</ol>`}
+          ? html`<p class="ps-empty">${this.labels.empty}</p>`
+          : html`<ol class="ps-rules">${repeat(this.document.rules, rule => rule.id, rule => this.renderRule(rule, problems))}</ol>`}
       </section>`;
   }
 }
 
-if (!customElements.get('webcon-forms-logic')) {
-  customElements.define('webcon-forms-logic', WebconFormsLogic);
+if (!customElements.get('powermail-studio-logic')) {
+  customElements.define('powermail-studio-logic', PowermailStudioLogic);
 }

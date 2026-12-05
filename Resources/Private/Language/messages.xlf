@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xliff version="2.0" xmlns="urn:oasis:names:tc:xliff:document:2.0" srcLang="en">
-    <file id="webcon_forms.messages">
+    <file id="powermail_studio.messages">
         <unit id="module.title">
             <segment>
-                <source>Form Studio</source>
+                <source>Powermail Studio</source>
             </segment>
         </unit>
         <unit id="module.site">
@@ -28,17 +28,17 @@
         </unit>
         <unit id="module.liveOnly">
             <segment>
-                <source>Form Studio works in the live workspace only. Switch to the live workspace to edit forms.</source>
+                <source>Powermail Studio works in the live workspace only. Switch to the live workspace to edit forms.</source>
             </segment>
         </unit>
         <unit id="module.noSite">
             <segment>
-                <source>No site uses Form Studio yet. Add the site set “Form Studio” to a site, or give it a folder for forms.</source>
+                <source>No site uses Powermail Studio yet. Add the site set “Powermail Studio” to a site, or give it a folder for forms.</source>
             </segment>
         </unit>
         <unit id="module.settingsHint">
             <segment>
-                <source>The settings of this site are edited in Site Management → Settings, category “Form Studio”, until Form Studio has its own settings view.</source>
+                <source>The settings of this site are edited in Site Management → Settings, category “Powermail Studio”, until Powermail Studio has its own settings view.</source>
             </segment>
         </unit>
         <unit id="api.error.notFound">
@@ -103,12 +103,72 @@
         </unit>
         <unit id="api.error.liveOnly">
             <segment>
-                <source>Form Studio writes in the live workspace only.</source>
+                <source>Powermail Studio writes in the live workspace only.</source>
             </segment>
         </unit>
         <unit id="api.error.settingsAdmin">
             <segment>
                 <source>Only administrators can change the site settings.</source>
+            </segment>
+        </unit>
+        <unit id="module.newForm">
+            <segment>
+                <source>New form</source>
+            </segment>
+        </unit>
+        <unit id="module.save">
+            <segment>
+                <source>Save</source>
+            </segment>
+        </unit>
+        <unit id="module.undo">
+            <segment>
+                <source>Undo</source>
+            </segment>
+        </unit>
+        <unit id="module.redo">
+            <segment>
+                <source>Redo</source>
+            </segment>
+        </unit>
+        <unit id="module.heading">
+            <segment>
+                <source>Forms of %s</source>
+            </segment>
+        </unit>
+        <unit id="api.error.settingsInvalid">
+            <segment>
+                <source>Please correct the marked fields.</source>
+            </segment>
+        </unit>
+        <unit id="settings.problem.email">
+            <segment>
+                <source>“%s” is not an email address.</source>
+            </segment>
+        </unit>
+        <unit id="settings.problem.line">
+            <segment>
+                <source>Line breaks are not allowed here.</source>
+            </segment>
+        </unit>
+        <unit id="settings.problem.length">
+            <segment>
+                <source>This is too long (at most 255 characters).</source>
+            </segment>
+        </unit>
+        <unit id="settings.problem.page">
+            <segment>
+                <source>There is no page %s.</source>
+            </segment>
+        </unit>
+        <unit id="settings.problem.storage">
+            <segment>
+                <source>You may not create forms in page %s.</source>
+            </segment>
+        </unit>
+        <unit id="settings.problem.privacyPage">
+            <segment>
+                <source>A privacy checkbox needs a privacy page.</source>
             </segment>
         </unit>
         <unit id="problem.title.empty">
@@ -208,7 +268,7 @@
         </unit>
         <unit id="preview.forbidden">
             <segment>
-                <source>This preview link is not valid (any more). Open the preview again from Form Studio.</source>
+                <source>This preview link is not valid (any more). Open the preview again from Powermail Studio.</source>
             </segment>
         </unit>
     </file>

@@ -46,7 +46,7 @@
       { "type": "input", "label": "Text", "icon": "form-text", "group": "input", "properties": ["label", "required", "validation", "placeholder", "prefill", "description", "css", "autocomplete", "senderEmail", "senderName"], "canBeSource": true, "canBeTarget": true },
       { "type": "textarea", "label": "Long text", "icon": "form-textarea", "group": "input", "properties": ["label", "required", "validation", "placeholder", "prefill", "description", "css"], "canBeSource": true, "canBeTarget": true },
       { "type": "select", "label": "Dropdown", "icon": "form-single-select", "group": "choice", "properties": ["label", "required", "options", "multiple", "description", "css"], "canBeSource": true, "canBeTarget": true },
-      { "type": "check", "label": "Checkboxes", "icon": "form-checkbox", "group": "choice", "properties": ["label", "required", "options", "description", "css"], "canBeSource": true, "canBeTarget": true },
+      { "type": "check", "label": "Checkboxes", "icon": "form-multi-checkbox", "group": "choice", "properties": ["label", "required", "options", "description", "css"], "canBeSource": true, "canBeTarget": true },
       { "type": "radio", "label": "Radio buttons", "icon": "form-radio-button", "group": "choice", "properties": ["label", "required", "options", "description", "css"], "canBeSource": true, "canBeTarget": true },
       { "type": "date", "label": "Date", "icon": "form-date-picker", "group": "input", "properties": ["label", "required", "placeholder", "description", "css"], "canBeSource": true, "canBeTarget": true },
       { "type": "file", "label": "File upload", "icon": "form-file-upload", "group": "input", "properties": ["label", "required", "description", "css"], "canBeSource": false, "canBeTarget": true },
@@ -79,8 +79,8 @@
       { "id": "is_complaint", "label": "Is a complaint", "type": "noul", "options": [] }
     ] }] },
     "conditions": { "available": true, "loopLimit": 100 },
-    "defaults": { "senderName": "Webconsulting", "senderEmail": "office@webconsulting.at", "receiverEmail": "office@webconsulting.at" },
+    "defaults": { "senderName": "Webconsulting", "senderEmail": "office@webconsulting.at", "receiverEmail": "office@webconsulting.at", "receiverSubject": "Form submission" },
     "preview": { "url": "" },
-    "permissions": { "edit": true, "delete": true, "rules": true }
+    "permissions": { "edit": true, "delete": true, "rules": true, "settings": true }
   }
 }

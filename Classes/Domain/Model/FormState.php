@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Domain\Model;
+namespace Webconsulting\PowermailStudio\Domain\Model;
 
-use Webconsulting\WebconForms\Support\Cast;
+use Webconsulting\PowermailStudio\Support\Cast;
 
 /**
  * The default-language records one form is made of, as they are in the database now.

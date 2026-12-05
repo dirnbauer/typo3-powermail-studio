@@ -8,7 +8,7 @@ declare(strict_types=1);
  */
 (static function (): void {
     $loader = require __DIR__ . '/../../../../vendor/autoload.php';
-    $loader->addPsr4('Webconsulting\\WebconForms\\Tests\\', __DIR__ . '/../../Tests/');
+    $loader->addPsr4('Webconsulting\\PowermailStudio\\Tests\\', __DIR__ . '/../../Tests/');
     $testbase = new \TYPO3\TestingFramework\Core\Testbase();
     $testbase->defineOriginalRootPath();
     $testbase->createDirectory(ORIGINAL_ROOT . 'typo3temp/var/tests');

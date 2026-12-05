@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Webconsulting\WebconForms\Backend\Controller\ApiController;
-use Webconsulting\WebconForms\Backend\Controller\ModuleController;
+use Webconsulting\PowermailStudio\Backend\Controller\ApiController;
+use Webconsulting\PowermailStudio\Backend\Controller\ModuleController;
 
 /**
  * The ten endpoints of the contract (docs/plans/2026-12-04-form-studio-spec.md, section 3.1).
@@ -22,8 +22,8 @@ foreach ([
     'validate' => ['POST'],
     'settings_save' => ['POST'],
 ] as $name => $methods) {
-    $routes['webcon_forms_' . $name] = [
-        'path' => '/webcon-forms/' . str_replace('_', '-', $name),
+    $routes['powermail_studio_' . $name] = [
+        'path' => '/powermail-studio/' . str_replace('_', '-', $name),
         'target' => ApiController::class . '::' . lcfirst(str_replace('_', '', ucwords($name, '_'))) . 'Action',
         'methods' => $methods,
         'inheritAccessFromModule' => ModuleController::MODULE,

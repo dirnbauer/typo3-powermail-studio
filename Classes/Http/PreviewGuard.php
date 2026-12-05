@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Http;
+namespace Webconsulting\PowermailStudio\Http;
 
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -12,9 +12,9 @@ use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Http\HtmlResponse;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Frontend\Cache\CacheInstruction;
-use Webconsulting\WebconForms\Preview\PreviewToken;
-use Webconsulting\WebconForms\Preview\PreviewUrl;
-use Webconsulting\WebconForms\Support\Cast;
+use Webconsulting\PowermailStudio\Preview\PreviewToken;
+use Webconsulting\PowermailStudio\Preview\PreviewUrl;
+use Webconsulting\PowermailStudio\Support\Cast;
 
 /**
  * Lets a request through to the preview page type only with a valid token for the form and the
@@ -23,18 +23,18 @@ use Webconsulting\WebconForms\Support\Cast;
  */
 final readonly class PreviewGuard implements MiddlewareInterface
 {
-    public const string ATTRIBUTE = 'webcon_forms.preview';
+    public const string ATTRIBUTE = 'powermail_studio.preview';
 
     public function __construct(private PreviewToken $token) {}
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         $site = $request->getAttribute('site');
-        if (!$site instanceof Site || !in_array('webconsulting/webcon-forms', $site->getSets(), true)) {
+        if (!$site instanceof Site || !in_array('webconsulting/powermail-studio', $site->getSets(), true)) {
             return $handler->handle($request);
         }
         $query = $request->getQueryParams();
-        $typeNum = Cast::int($site->getSettings()->get('webconForms.preview.typeNum', 1764901), 1764901);
+        $typeNum = Cast::int($site->getSettings()->get('powermailStudio.preview.typeNum', 1764901), 1764901);
         $isPreviewType = Cast::int($query['type'] ?? 0) === $typeNum;
         $hasToken = isset($query[PreviewUrl::PARAMETER_TOKEN]) || isset($query[PreviewUrl::PARAMETER_FORM]);
         if (!$isPreviewType && !$hasToken) {
@@ -45,12 +45,12 @@ final readonly class PreviewGuard implements MiddlewareInterface
         $user = $GLOBALS['BE_USER'] ?? null;
         $userUid = $user instanceof BackendUserAuthentication ? Cast::int($user->user['uid'] ?? 0) : 0;
         if (!$isPreviewType || !$this->token->isValid(Cast::string($query[PreviewUrl::PARAMETER_TOKEN] ?? ''), $formUid, $userUid)) {
-            return $this->private(new HtmlResponse('This preview link is not valid (any more). Open the preview again from Form Studio.', 403));
+            return $this->private(new HtmlResponse('This preview link is not valid (any more). Open the preview again from Powermail Studio.', 403));
         }
 
         $cacheInstruction = $request->getAttribute('frontend.cache.instruction', new CacheInstruction());
         if ($cacheInstruction instanceof CacheInstruction) {
-            $cacheInstruction->disableCache('webcon_forms: form preview');
+            $cacheInstruction->disableCache('powermail_studio: form preview');
             $request = $request->withAttribute('frontend.cache.instruction', $cacheInstruction);
         }
 

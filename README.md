@@ -1,35 +1,35 @@
-# Form Studio (`webcon_forms`)
+# Powermail Studio (`powermail_studio`)
 
-A backend module for editors — **Content → Form Studio** — to create and manage Powermail forms: pages and
+A backend module for editors — **Content → Powermail Studio** — to create and manage Powermail forms: pages and
 fields, rules ("Show *Phone* when *Call me back* is *Yes*", powermail_cond) and Jev routing
 (webcon_jev). TYPO3 ^14.3, PHP ^8.4, Powermail ^14.3; powermail_cond and webcon_jev are optional.
 
 A form stays an ordinary Powermail form: no own tables or columns, every write goes through
-DataHandler, the list module can open everything Form Studio writes.
+DataHandler, the list module can open everything Powermail Studio writes.
 
 ## Install
 
 ```bash
-composer require webconsulting/webcon-forms
-vendor/bin/typo3 extension:setup -e webcon_forms
+composer require webconsulting/powermail-studio
+vendor/bin/typo3 extension:setup -e powermail_studio
 ```
 
-Add the site set **Form Studio** (`webconsulting/webcon-forms`) to the site and give it a folder
+Add the site set **Powermail Studio** (`webconsulting/powermail-studio`) to the site and give it a folder
 for new forms:
 
 ```bash
-vendor/bin/typo3 webcon-forms:setup-storage --site=<identifier>            # creates "Forms", prints the setting
-vendor/bin/typo3 webcon-forms:setup-storage --site=<identifier> --write-setting  # also writes it (rewrites settings.yaml without comments)
+vendor/bin/typo3 powermail-studio:setup-storage --site=<identifier>            # creates "Forms", prints the setting
+vendor/bin/typo3 powermail-studio:setup-storage --site=<identifier> --write-setting  # also writes it (rewrites settings.yaml without comments)
 ```
 
-## Site settings (`webconForms.*`)
+## Site settings (`powermailStudio.*`)
 
 | Setting | Meaning |
 |---|---|
 | `storagePid` | folder for new forms; forms elsewhere in the site are still listed |
 | `mailStoragePid` | where Powermail stores submissions unless the plugin names a folder |
-| `sender.name`, `sender.email` | default sender |
-| `receiver.email`, `receiver.subject` | default receiver and subject |
+| `sender.name`, `sender.email` | default sender (the "Mail defaults" band of the overview and the Delivery tab; administrators edit it there) |
+| `receiver.email`, `receiver.subject` | default receiver and subject (same band) |
 | `confirmationPage` | page shown after sending |
 | `newForm.spamProtection`, `newForm.privacyCheckbox`, `newForm.privacyPage` | what new forms start with |
 | `preview.typeNum`, `preview.template` | page type and Fluid template of the preview |
@@ -42,7 +42,7 @@ value: existing forms keep their own values.
 
 | | |
 |---|---|
-| `Classes/Backend/Controller/ModuleController.php` | the module's three routes; renders `<webcon-forms-app>` |
+| `Classes/Backend/Controller/ModuleController.php` | the module's three routes; renders `<powermail-studio-app>` |
 | `Classes/Backend/Controller/ApiController.php` | the ten AJAX endpoints (spec 3.1) |
 | `Classes/Domain/FormReader.php` | records → `FormDocument` |
 | `Classes/Domain/FormWriter.php` | `FormDocument` → DataHandler |
@@ -75,17 +75,17 @@ the run. On the host, from the lab root, with DDEV running:
 packages/webcon_forms/Build/e2e.sh
 ```
 
-The script creates the admin with `webcon-forms:e2e-user create`, copies its password into a 0600
+The script creates the admin with `powermail-studio:e2e-user create`, copies its password into a 0600
 file in a private temporary folder outside the repositories, runs the journey with
-`WEBCON_FORMS_E2E_USER` and `WEBCON_FORMS_E2E_PASSWORD_FILE`, and always — also when the journey
+`POWERMAIL_STUDIO_E2E_USER` and `POWERMAIL_STUDIO_E2E_PASSWORD_FILE`, and always — also when the journey
 fails or is interrupted — removes the user and deletes the file. `BASE_URL`, `SITE` and `SCREENSHOTS`
 pass through to the journey. The journey deletes its form, which leaves its rows flagged `deleted=1`.
 
 The command on its own, inside the container (refused in the Production context):
 
 ```bash
-vendor/bin/typo3 webcon-forms:e2e-user create --password-file=/tmp/<private folder>/password
-vendor/bin/typo3 webcon-forms:e2e-user remove
+vendor/bin/typo3 powermail-studio:e2e-user create --password-file=/tmp/<private folder>/password
+vendor/bin/typo3 powermail-studio:e2e-user remove
 ```
 
 `create` writes a random password (44 characters from `random_bytes`) only into that file and prints

@@ -8,5 +8,5 @@ declare(strict_types=1);
  */
 (static function (): void {
     $loader = require __DIR__ . '/../../../../vendor/autoload.php';
-    $loader->addPsr4('Webconsulting\\WebconForms\\Tests\\', __DIR__ . '/../../Tests/');
+    $loader->addPsr4('Webconsulting\\PowermailStudio\\Tests\\', __DIR__ . '/../../Tests/');
 })();

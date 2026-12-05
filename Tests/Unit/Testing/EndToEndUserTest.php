@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Tests\Unit\Testing;
+namespace Webconsulting\PowermailStudio\Tests\Unit\Testing;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use TYPO3\CMS\Core\Core\ApplicationContext;
-use Webconsulting\WebconForms\Exception\EndToEndUserException;
-use Webconsulting\WebconForms\Testing\EndToEndUser;
+use Webconsulting\PowermailStudio\Exception\EndToEndUserException;
+use Webconsulting\PowermailStudio\Testing\EndToEndUser;
 
 /**
- * What webcon-forms:e2e-user decides without a database: the password, the marker, the context
+ * What powermail-studio:e2e-user decides without a database: the password, the marker, the context
  * guard, the user name and the password file.
  */
 final class EndToEndUserTest extends TestCase
@@ -22,7 +22,7 @@ final class EndToEndUserTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->folder = sys_get_temp_dir() . '/webcon-forms-e2e-unit-' . bin2hex(random_bytes(4));
+        $this->folder = sys_get_temp_dir() . '/powermail-studio-e2e-unit-' . bin2hex(random_bytes(4));
         mkdir($this->folder, 0o700);
     }
 
@@ -97,8 +97,8 @@ final class EndToEndUserTest extends TestCase
     #[Test]
     public function userNamesAreChecked(): void
     {
-        EndToEndUser::assertUsername('webcon-forms-e2e');
-        EndToEndUser::assertUsername('webcon-forms-e2e.run_2');
+        EndToEndUser::assertUsername('powermail-studio-e2e');
+        EndToEndUser::assertUsername('powermail-studio-e2e.run_2');
         foreach (['', 'ab', 'Admin', 'a b', "x';--", str_repeat('a', 51)] as $name) {
             try {
                 EndToEndUser::assertUsername($name);

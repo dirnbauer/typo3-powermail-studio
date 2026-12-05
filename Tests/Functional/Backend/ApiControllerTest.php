@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Tests\Functional\Backend;
+namespace Webconsulting\PowermailStudio\Tests\Functional\Backend;
 
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
 use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use Webconsulting\WebconForms\Backend\Controller\ApiController;
-use Webconsulting\WebconForms\Domain\FormRepository;
-use Webconsulting\WebconForms\Tests\Functional\FormStudioTestCase;
+use Webconsulting\PowermailStudio\Backend\Controller\ApiController;
+use Webconsulting\PowermailStudio\Domain\FormRepository;
+use Webconsulting\PowermailStudio\Tests\Functional\PowermailStudioTestCase;
 
 /**
  * The endpoints' answers that the interface relies on: 409 with the current document, 409 with
  * the usage, 423 with the lock holder, 400 with the problems.
  */
-final class ApiControllerTest extends FormStudioTestCase
+final class ApiControllerTest extends PowermailStudioTestCase
 {
     #[Test]
     public function listShowsTheSiteAndItsForms(): void
@@ -150,6 +150,114 @@ final class ApiControllerTest extends FormStudioTestCase
         $this->get(SiteFinder::class)->getAllSites(false);
         $listed = self::json($this->api()->listAction($this->request([], ['site' => 'test'])))['settings'];
         self::assertSame('team@example.com', $listed['receiver']['email'], 'read back from the site settings');
+    }
+
+    #[Test]
+    public function anAdminSetsTheMailDefaultsAndTheRestOfTheFileStays(): void
+    {
+        $file = $this->settingsFile();
+        $before = "# The lab's own words stay.\npowermailStudio.storagePid: 2\n\n# Another extension.\nother.setting: true\n";
+        file_put_contents($file, $before);
+        $this->get(SiteFinder::class)->getAllSites(false);
+
+        $response = $this->api()->settingsSaveAction($this->request(['site' => 'test', 'settings' => [
+            'sender' => ['name' => 'Desiderio Lab', 'email' => 'forms@example.org'],
+            'receiver' => ['email' => 'office@example.org', 'subject' => 'New message'],
+        ]]));
+
+        self::assertSame(200, $response->getStatusCode());
+        $settings = self::json($response)['settings'];
+        self::assertSame(['name' => 'Desiderio Lab', 'email' => 'forms@example.org'], $settings['sender']);
+        self::assertSame(['email' => 'office@example.org', 'subject' => 'New message'], $settings['receiver']);
+        self::assertSame(2, $settings['storagePid'], 'what was not sent stays');
+        self::assertSame(
+            "# The lab's own words stay.\npowermailStudio.storagePid: 2\npowermailStudio.sender.name: 'Desiderio Lab'\npowermailStudio.sender.email: forms@example.org\n"
+            . "powermailStudio.receiver.email: office@example.org\npowermailStudio.receiver.subject: 'New message'\n\n# Another extension.\nother.setting: true\n",
+            file_get_contents($file),
+        );
+
+        // The overview's band and the editor's Delivery tab read the same values.
+        $this->get(SiteFinder::class)->getAllSites(false);
+        $list = self::json($this->api()->listAction($this->request([], ['site' => 'test'])));
+        self::assertSame('forms@example.org', $list['settings']['sender']['email']);
+        self::assertTrue($list['permissions']['settings']);
+        $meta = $this->document(12)['meta'];
+        self::assertSame(
+            ['senderName' => 'Desiderio Lab', 'senderEmail' => 'forms@example.org', 'receiverEmail' => 'office@example.org', 'receiverSubject' => 'New message'],
+            $meta['defaults'],
+        );
+        self::assertTrue($meta['permissions']['settings']);
+
+        // Back to "not set": the lines go again, and the file is what it was.
+        $cleared = $this->api()->settingsSaveAction($this->request(['site' => 'test', 'settings' => [
+            'sender' => ['name' => '', 'email' => ''],
+            'receiver' => ['email' => '', 'subject' => ''],
+        ]]));
+        self::assertSame(200, $cleared->getStatusCode());
+        self::assertSame($before, file_get_contents($file));
+    }
+
+    #[Test]
+    public function editorsReadTheMailDefaultsButCannotWriteThem(): void
+    {
+        $file = $this->settingsFile();
+        file_put_contents($file, "powermailStudio.storagePid: 2\npowermailStudio.sender.email: forms@example.org\n");
+        $this->get(SiteFinder::class)->getAllSites(false);
+        $this->loginAs(3);
+
+        $list = self::json($this->api()->listAction($this->request([], ['site' => 'test'])));
+        self::assertSame('forms@example.org', $list['settings']['sender']['email'], 'editors see them');
+        self::assertFalse($list['permissions']['settings']);
+        self::assertFalse($this->document(12)['meta']['permissions']['settings']);
+
+        $response = $this->api()->settingsSaveAction($this->request(['site' => 'test', 'settings' => [
+            'sender' => ['email' => 'mine@example.org'],
+        ]]));
+        self::assertSame(403, $response->getStatusCode());
+        self::assertSame('forbidden', self::json($response)['error']['code']);
+        self::assertSame("powermailStudio.storagePid: 2\npowermailStudio.sender.email: forms@example.org\n", file_get_contents($file));
+    }
+
+    #[Test]
+    public function wrongMailDefaultsAreNamedAndNothingIsWritten(): void
+    {
+        $file = $this->settingsFile();
+        $before = (string)file_get_contents($file);
+
+        $response = $this->api()->settingsSaveAction($this->request(['site' => 'test', 'settings' => [
+            'sender' => ['name' => 'Lab', 'email' => 'forms@'],
+            'receiver' => ['email' => 'office@example.org', 'subject' => "Hello\r\nBcc: someone@example.org"],
+        ]]));
+
+        self::assertSame(400, $response->getStatusCode());
+        $body = self::json($response);
+        self::assertSame('invalid', $body['error']['code']);
+        self::assertSame('sender.email', $body['error']['field']);
+        self::assertSame(['sender.email', 'receiver.subject'], array_keys($body['fields']));
+        self::assertSame('“forms@” is not an email address.', $body['fields']['sender.email']);
+        self::assertSame($before, (string)file_get_contents($file), 'nothing written');
+
+        $empty = $this->api()->settingsSaveAction($this->request(['site' => 'test', 'settings' => ['unknown' => 1]]));
+        self::assertSame(400, $empty->getStatusCode(), 'a request without a known setting');
+    }
+
+    #[Test]
+    public function aFormsFolderThatDoesNotExistIsRefused(): void
+    {
+        $response = $this->api()->settingsSaveAction($this->request(['site' => 'test', 'settings' => ['storagePid' => 999]]));
+
+        self::assertSame(400, $response->getStatusCode());
+        self::assertSame(['storagePid' => 'There is no page 999.'], self::json($response)['fields']);
+    }
+
+    private function settingsFile(): string
+    {
+        $file = \TYPO3\CMS\Core\Core\Environment::getConfigPath() . '/sites/test/settings.yaml';
+        if (!is_file($file)) {
+            file_put_contents($file, "powermailStudio.storagePid: 2\n");
+        }
+
+        return $file;
     }
 
     private function api(): ApiController

@@ -38,3 +38,13 @@ test('addresses, the forms folder and the privacy page are checked', () => {
   assert.deepEqual(invalidFields({ ...good, newForm: { privacyCheckbox: true, privacyPage: 0 } }), ['newForm.privacyPage']);
   assert.deepEqual(invalidFields({ ...good, newForm: { privacyCheckbox: false, privacyPage: 0 } }), []);
 });
+
+test('an address is checked as the server checks it', async () => {
+  const { isAddress } = await import('../../Resources/Public/JavaScript/settings.js');
+  for (const good of ['office@webconsulting.at', ' forms@example.org ', 'a.b+c@d.co.uk']) {
+    assert.equal(isAddress(good), true, good);
+  }
+  for (const bad of ['', 'office@', '@example.org', 'office@example', 'two words@example.org', 'a@b@c.de']) {
+    assert.equal(isAddress(bad), false, bad);
+  }
+});

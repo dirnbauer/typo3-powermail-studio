@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Command;
+namespace Webconsulting\PowermailStudio\Command;
 
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -20,18 +20,18 @@ use TYPO3\CMS\Core\Exception\SiteNotFoundException;
 use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Core\Site\SiteSettingsService;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use Webconsulting\WebconForms\Configuration\Settings;
-use Webconsulting\WebconForms\Support\Cast;
+use Webconsulting\PowermailStudio\Configuration\Settings;
+use Webconsulting\PowermailStudio\Support\Cast;
 
 /**
  * Gives a site its folder for forms: a sysfolder "Forms" below the site's root page, created
  * through DataHandler. Repeatable: an existing folder (the one the setting names, or a "Forms"
  * folder below the root) is reused. Existing forms are not moved.
  *
- * The setting webconForms.storagePid is written only with --write-setting: TYPO3's site writer
+ * The setting powermailStudio.storagePid is written only with --write-setting: TYPO3's site writer
  * rewrites settings.yaml and drops its comments, so by default the command prints the line.
  */
-#[AsCommand(name: 'webcon-forms:setup-storage', description: 'Create the folder for forms of a site and report the setting that points at it.')]
+#[AsCommand(name: 'powermail-studio:setup-storage', description: 'Create the folder for forms of a site and report the setting that points at it.')]
 final class SetupStorageCommand extends Command
 {
     public function __construct(
@@ -47,7 +47,7 @@ final class SetupStorageCommand extends Command
         $this
             ->addOption('site', null, InputOption::VALUE_REQUIRED, 'Site identifier')
             ->addOption('title', null, InputOption::VALUE_REQUIRED, 'Title of the folder', 'Forms')
-            ->addOption('write-setting', null, InputOption::VALUE_NONE, 'Write webconForms.storagePid into the site settings (rewrites settings.yaml without its comments)');
+            ->addOption('write-setting', null, InputOption::VALUE_NONE, 'Write powermailStudio.storagePid into the site settings (rewrites settings.yaml without its comments)');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -83,17 +83,17 @@ final class SetupStorageCommand extends Command
         }
 
         if ($settings->storagePid === $uid) {
-            $io->writeln(sprintf('webconForms.storagePid is %d already.', $uid));
+            $io->writeln(sprintf('powermailStudio.storagePid is %d already.', $uid));
         } elseif ($input->getOption('write-setting')) {
             $local = $this->siteSettingsService->getLocalSettings($site)->getAll();
-            $local['webconForms']['storagePid'] = $uid;
+            $local['powermailStudio']['storagePid'] = $uid;
             $this->siteSettingsService->writeSettings($site, $local);
-            $io->writeln(sprintf('Wrote webconForms.storagePid: %d into config/sites/%s/settings.yaml.', $uid, $identifier));
+            $io->writeln(sprintf('Wrote powermailStudio.storagePid: %d into config/sites/%s/settings.yaml.', $uid, $identifier));
         } else {
-            $io->writeln(sprintf('Add to config/sites/%s/settings.yaml:  webconForms.storagePid: %d', $identifier, $uid));
+            $io->writeln(sprintf('Add to config/sites/%s/settings.yaml:  powermailStudio.storagePid: %d', $identifier, $uid));
         }
         if (!$settings->setActive) {
-            $io->warning(sprintf('The site "%s" does not use the set webconsulting/webcon-forms yet; add it to its dependencies.', $identifier));
+            $io->warning(sprintf('The site "%s" does not use the set webconsulting/powermail-studio yet; add it to its dependencies.', $identifier));
         }
 
         return Command::SUCCESS;

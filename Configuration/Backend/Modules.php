@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Webconsulting\WebconForms\Backend\Controller\ModuleController;
+use Webconsulting\PowermailStudio\Backend\Controller\ModuleController;
 
 /**
- * Content → Form Studio: the forms of a site, the editor of one form, the site's settings.
+ * Content → Powermail Studio: the forms of a site, the editor of one form, the site's settings.
  * Live workspace only in this version; the module says so.
  */
 return [
@@ -14,11 +14,11 @@ return [
         'position' => ['bottom'],
         'access' => 'user',
         'workspaces' => 'live',
-        'path' => '/module/content/forms',
-        'iconIdentifier' => 'webcon-forms-module',
+        'path' => '/module/content/powermail-studio',
+        'iconIdentifier' => 'content-form',
         // The forms of a site, not of a page: no page tree.
         'inheritNavigationComponentFromMainModule' => false,
-        'labels' => 'webcon_forms.modules.forms',
+        'labels' => 'powermail_studio.modules.studio',
         'routes' => [
             '_default' => [
                 'target' => ModuleController::class . '::overviewAction',

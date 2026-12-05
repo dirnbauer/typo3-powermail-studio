@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Tests\Functional\Testing;
+namespace Webconsulting\PowermailStudio\Tests\Functional\Testing;
 
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Console\Tester\CommandTester;
 use TYPO3\CMS\Core\Crypto\PasswordHashing\PasswordHashFactory;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
-use Webconsulting\WebconForms\Command\EndToEndUserCommand;
-use Webconsulting\WebconForms\Exception\EndToEndUserException;
-use Webconsulting\WebconForms\Support\Cast;
-use Webconsulting\WebconForms\Testing\EndToEndUser;
+use Webconsulting\PowermailStudio\Command\EndToEndUserCommand;
+use Webconsulting\PowermailStudio\Exception\EndToEndUserException;
+use Webconsulting\PowermailStudio\Support\Cast;
+use Webconsulting\PowermailStudio\Testing\EndToEndUser;
 
 /**
- * webcon-forms:e2e-user against a database: the user is created, logs in with the password from
+ * powermail-studio:e2e-user against a database: the user is created, logs in with the password from
  * the file, and is removed with what a run leaves; users it did not create stay.
  */
 final class EndToEndUserTest extends FunctionalTestCase
@@ -23,7 +23,7 @@ final class EndToEndUserTest extends FunctionalTestCase
 
     protected array $testExtensionsToLoad = [
         'in2code/powermail',
-        'webconsulting/webcon-forms',
+        'webconsulting/powermail-studio',
     ];
 
     private string $folder = '';
@@ -31,7 +31,7 @@ final class EndToEndUserTest extends FunctionalTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->folder = sys_get_temp_dir() . '/webcon-forms-e2e-functional-' . bin2hex(random_bytes(4));
+        $this->folder = sys_get_temp_dir() . '/powermail-studio-e2e-functional-' . bin2hex(random_bytes(4));
         mkdir($this->folder, 0o700);
     }
 
@@ -58,9 +58,9 @@ final class EndToEndUserTest extends FunctionalTestCase
         clearstatcache();
         self::assertSame(0o600, fileperms($file) & 0o777);
         self::assertStringNotContainsString($password, $tester->getDisplay());
-        self::assertSame(sprintf('Created the backend admin "webcon-forms-e2e"; its password is in %s.', $file), trim($tester->getDisplay()));
+        self::assertSame(sprintf('Created the backend admin "powermail-studio-e2e"; its password is in %s.', $file), trim($tester->getDisplay()));
 
-        $users = $this->users('webcon-forms-e2e');
+        $users = $this->users('powermail-studio-e2e');
         self::assertCount(1, $users);
         $user = $users[0];
         self::assertSame([1, 0, 0], [Cast::int($user['admin']), Cast::int($user['disable']), Cast::int($user['deleted'])]);
@@ -73,14 +73,14 @@ final class EndToEndUserTest extends FunctionalTestCase
     {
         $file = $this->folder . '/password';
         $users = $this->get(EndToEndUser::class);
-        $first = $users->create('webcon-forms-e2e', $file);
+        $first = $users->create('powermail-studio-e2e', $file);
         $firstPassword = trim((string)file_get_contents($file));
-        $second = $users->create('webcon-forms-e2e', $file);
+        $second = $users->create('powermail-studio-e2e', $file);
         $secondPassword = trim((string)file_get_contents($file));
 
         self::assertSame([true, false, $first['uid']], [$first['created'], $second['created'], $second['uid']]);
         self::assertNotSame($firstPassword, $secondPassword);
-        $rows = $this->users('webcon-forms-e2e');
+        $rows = $this->users('powermail-studio-e2e');
         self::assertCount(1, $rows);
         self::assertTrue($this->passwordMatches($secondPassword, Cast::string($rows[0]['password'])));
         self::assertFalse($this->passwordMatches($firstPassword, Cast::string($rows[0]['password'])));
@@ -90,15 +90,15 @@ final class EndToEndUserTest extends FunctionalTestCase
     public function removeDeletesTheRowAndWhatTheRunLeft(): void
     {
         $users = $this->get(EndToEndUser::class);
-        $uid = $users->create('webcon-forms-e2e', $this->folder . '/password')['uid'];
+        $uid = $users->create('powermail-studio-e2e', $this->folder . '/password')['uid'];
         $other = $this->unmarkedUser('editor');
         $this->leaveTraces($uid);
         $this->leaveTraces($other);
 
-        $removed = $users->remove('webcon-forms-e2e');
+        $removed = $users->remove('powermail-studio-e2e');
 
         self::assertSame([['uid' => $uid, 'sessions' => 1, 'traces' => ['sys_lockedrecords' => 2, 'sys_be_shortcuts' => 1, 'sys_be_shortcuts_group' => 0]]], $removed);
-        self::assertSame(0, $this->rowCount('be_users', ['username' => 'webcon-forms-e2e']));
+        self::assertSame(0, $this->rowCount('be_users', ['username' => 'powermail-studio-e2e']));
         foreach (['be_sessions' => 'ses_userid', 'sys_lockedrecords' => 'userid', 'sys_be_shortcuts' => 'userid'] as $table => $column) {
             self::assertSame(0, $this->rowCount($table, [$column => $uid]), $table . ' of the removed user');
             self::assertGreaterThan(0, $this->rowCount($table, [$column => $other]), $table . ' of another user stays');
@@ -106,67 +106,67 @@ final class EndToEndUserTest extends FunctionalTestCase
         self::assertSame(1, $this->rowCount('sys_log', ['userid' => $uid]), 'sys_log is kept');
 
         // Again: nothing to remove, no error.
-        self::assertSame([], $users->remove('webcon-forms-e2e'));
+        self::assertSame([], $users->remove('powermail-studio-e2e'));
     }
 
     #[Test]
     public function removeTakesDeletedMarkedRowsToo(): void
     {
         $users = $this->get(EndToEndUser::class);
-        $uid = $users->create('webcon-forms-e2e', $this->folder . '/password')['uid'];
+        $uid = $users->create('powermail-studio-e2e', $this->folder . '/password')['uid'];
         $this->getConnectionPool()->getConnectionForTable('be_users')->update('be_users', ['deleted' => 1], ['uid' => $uid]);
 
-        self::assertCount(1, $users->remove('webcon-forms-e2e'));
+        self::assertCount(1, $users->remove('powermail-studio-e2e'));
         self::assertSame(0, $this->rowCount('be_users', ['uid' => $uid]));
     }
 
     #[Test]
     public function aUserItDidNotCreateIsLeftAlone(): void
     {
-        $uid = $this->unmarkedUser('webcon-forms-e2e');
+        $uid = $this->unmarkedUser('powermail-studio-e2e');
         $users = $this->get(EndToEndUser::class);
         try {
-            $users->remove('webcon-forms-e2e');
+            $users->remove('powermail-studio-e2e');
             self::fail('an unmarked user is removed');
         } catch (EndToEndUserException $exception) {
-            self::assertStringContainsString('was not created by webcon-forms:e2e-user', $exception->getMessage());
+            self::assertStringContainsString('was not created by powermail-studio:e2e-user', $exception->getMessage());
         }
         try {
-            $users->create('webcon-forms-e2e', $this->folder . '/password');
+            $users->create('powermail-studio-e2e', $this->folder . '/password');
             self::fail('an unmarked user gets a new password');
         } catch (EndToEndUserException $exception) {
-            self::assertStringContainsString('was not created by webcon-forms:e2e-user', $exception->getMessage());
+            self::assertStringContainsString('was not created by powermail-studio:e2e-user', $exception->getMessage());
         }
         self::assertFileDoesNotExist($this->folder . '/password');
         self::assertSame(1, $this->rowCount('be_users', ['uid' => $uid]));
 
         $tester = new CommandTester($this->get(EndToEndUserCommand::class));
         self::assertSame(1, $tester->execute(['action' => 'remove']));
-        self::assertStringContainsString('was not created by webcon-forms:e2e-user', (string)preg_replace('/\s+/', ' ', $tester->getDisplay()));
+        self::assertStringContainsString('was not created by powermail-studio:e2e-user', (string)preg_replace('/\s+/', ' ', $tester->getDisplay()));
     }
 
     #[Test]
     public function theLegacyUserIsAdoptedOnlyByUidAndName(): void
     {
-        $uid = $this->unmarkedUser('webcon-forms-e2e');
+        $uid = $this->unmarkedUser('powermail-studio-e2e');
         $other = $this->unmarkedUser('someone-else');
         $users = $this->get(EndToEndUser::class);
         $this->leaveTraces($uid);
 
         try {
-            $users->remove('webcon-forms-e2e', $other);
+            $users->remove('powermail-studio-e2e', $other);
             self::fail('a uid of another name is adopted');
         } catch (EndToEndUserException $exception) {
-            self::assertStringContainsString('was not created by webcon-forms:e2e-user', $exception->getMessage());
+            self::assertStringContainsString('was not created by powermail-studio:e2e-user', $exception->getMessage());
         }
         try {
             $users->remove('someone-else', $uid);
             self::fail('a uid of another name is adopted');
         } catch (EndToEndUserException $exception) {
-            self::assertStringContainsString('was not created by webcon-forms:e2e-user', $exception->getMessage());
+            self::assertStringContainsString('was not created by powermail-studio:e2e-user', $exception->getMessage());
         }
 
-        self::assertCount(1, $users->remove('webcon-forms-e2e', $uid));
+        self::assertCount(1, $users->remove('powermail-studio-e2e', $uid));
         self::assertSame(0, $this->rowCount('be_users', ['uid' => $uid]));
         self::assertSame(0, $this->rowCount('sys_lockedrecords', ['userid' => $uid]));
         self::assertSame(1, $this->rowCount('be_users', ['uid' => $other]));

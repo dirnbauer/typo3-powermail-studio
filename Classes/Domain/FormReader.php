@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Domain;
+namespace Webconsulting\PowermailStudio\Domain;
 
 use TYPO3\CMS\Core\Exception\SiteNotFoundException;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\SiteFinder;
-use Webconsulting\WebconForms\Backend\Access;
-use Webconsulting\WebconForms\Configuration\Settings;
-use Webconsulting\WebconForms\Domain\Model\FormState;
-use Webconsulting\WebconForms\Preview\PreviewUrl;
-use Webconsulting\WebconForms\Support\Cast;
+use Webconsulting\PowermailStudio\Backend\Access;
+use Webconsulting\PowermailStudio\Configuration\Settings;
+use Webconsulting\PowermailStudio\Domain\Model\FormState;
+use Webconsulting\PowermailStudio\Preview\PreviewUrl;
+use Webconsulting\PowermailStudio\Support\Cast;
 
 /**
  * Records → FormDocument (spec 3.2), and the overview's FormSummary.
@@ -145,6 +145,7 @@ class FormReader
                 'senderName' => $settings->senderName,
                 'senderEmail' => $settings->senderEmail,
                 'receiverEmail' => $settings->receiverEmail,
+                'receiverSubject' => $settings->receiverSubject,
             ],
             'preview' => [
                 'url' => $user === null ? '' : $this->previewUrl->forForm($uid, $pid, Cast::int($user->user['uid'] ?? 0)),
@@ -153,6 +154,8 @@ class FormReader
                 'edit' => $this->access->isLive() && $this->access->canEdit($form),
                 'delete' => $this->access->isLive() && $this->access->canDelete($form),
                 'rules' => $this->access->isLive() && $this->access->canEdit($form) && $this->access->canEditRules(),
+                // The site's mail defaults (Delivery tab): written by admins only, as all site settings.
+                'settings' => $this->access->isAdmin(),
             ],
         ];
     }

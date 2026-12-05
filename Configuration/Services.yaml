@@ -6,7 +6,7 @@ services:
 
   # Everything under Classes/ is a service: the module and API controllers through
   # #[AsController], the CLI command through #[AsCommand]. Value objects are not.
-  Webconsulting\WebconForms\:
+  Webconsulting\PowermailStudio\:
     resource: '../Classes/*'
     exclude:
       - '../Classes/Configuration/Settings.php'
@@ -15,5 +15,5 @@ services:
       - '../Classes/Support/*'
 
   # Called by TypoScript (USER) through GeneralUtility::makeInstance().
-  Webconsulting\WebconForms\Preview\PreviewRenderer:
+  Webconsulting\PowermailStudio\Preview\PreviewRenderer:
     public: true

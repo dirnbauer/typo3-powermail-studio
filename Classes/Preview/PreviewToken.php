@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Preview;
+namespace Webconsulting\PowermailStudio\Preview;
 
 use TYPO3\CMS\Core\Crypto\HashAlgo;
 use TYPO3\CMS\Core\Crypto\HashService;
@@ -14,7 +14,7 @@ use TYPO3\CMS\Core\Crypto\HashService;
 final readonly class PreviewToken
 {
     public const int LIFETIME = 1800;
-    private const string SECRET = 'webcon_forms_preview';
+    private const string SECRET = 'powermail_studio_preview';
 
     public function __construct(private HashService $hashService) {}
 

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Webconsulting\WebconForms\Domain;
+namespace Webconsulting\PowermailStudio\Domain;
 
-use Webconsulting\WebconForms\Configuration\Settings;
-use Webconsulting\WebconForms\Support\Cast;
+use Webconsulting\PowermailStudio\Configuration\Settings;
+use Webconsulting\PowermailStudio\Support\Cast;
 
 /**
  * What a new form starts from: one empty template always, and the six Desiderio form definitions
