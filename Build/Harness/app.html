@@ -69,10 +69,14 @@
     duplicate: async (form, title) => { const source = server.list.forms.find(entry => entry.uid === form); const copy = { ...structuredClone(source), uid: 3000 + server.list.forms.length, title, usage: [], mails: { count: 0, last: 0 } }; server.list.forms.unshift(copy); return wait({ form: copy }); },
     rename: async (form, title) => { const found = server.list.forms.find(entry => entry.uid === form); if (found.lockedBy) { throw new ApiError(423, { error: { code: 'locked', message: 'Locked' }, lockedBy: found.lockedBy }); } found.title = title; return wait(found); },
     setVisibility: async (form, hidden) => { const found = server.list.forms.find(entry => entry.uid === form); found.hidden = hidden; return wait(found); },
+    // The editor's lock: renewed while it is open, released when the page goes away.
+    renew: async form => { window.harnessLocks.push(`renew ${form}`); return wait({ locked: true }); },
+    release: form => { window.harnessLocks.push(`release ${form}`); return true; },
     saveSettings: async (site, settings) => { const titles = { 712: 'Forms', 45: 'Privacy', 730: 'Received mails' }; server.list.settings = { ...settings, titles }; return wait({ settings: server.list.settings }); },
     remove: async (form, confirmUsage) => { const found = server.list.forms.find(entry => entry.uid === form); if (found.usage.length > 0 && !confirmUsage) { throw new ApiError(409, { error: { code: 'inUse', message: 'In use' }, usage: found.usage }); } server.list.forms = server.list.forms.filter(entry => entry.uid !== form); return wait({ deleted: true }); },
   };
 
+  window.harnessLocks = [];
   const mount = document.querySelector('#mount');
   const state = document.querySelector('#state');
   const show = (view, form = 0) => {

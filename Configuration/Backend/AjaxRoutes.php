@@ -21,6 +21,9 @@ foreach ([
     'delete' => ['POST'],
     'validate' => ['POST'],
     'settings_save' => ['POST'],
+    // The editor's lock: renewed while it is open, released when it is left (spec 3.1 addendum).
+    'renew' => ['POST'],
+    'release' => ['POST'],
 ] as $name => $methods) {
     $routes['powermail_studio_' . $name] = [
         'path' => '/powermail-studio/' . str_replace('_', '-', $name),

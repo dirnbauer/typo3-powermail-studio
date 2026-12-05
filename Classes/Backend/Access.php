@@ -168,16 +168,21 @@ class Access
         ]);
     }
 
-    /** Release the current user's lock on the form (after it was deleted). */
-    public function unlock(int $formUid): void
+    /**
+     * Release the current user's lock on the form: after it was deleted, or when the editor is left.
+     * Only the user's own rows are deleted; another user's lock stays. Returns how many rows went.
+     */
+    public function unlock(int $formUid): int
     {
         $user = $this->user();
-        if ($user !== null) {
-            $this->connectionPool->getConnectionForTable('sys_lockedrecords')->delete('sys_lockedrecords', [
-                'userid' => Cast::int($user->user['uid'] ?? 0),
-                'record_table' => FormRepository::FORM,
-                'record_uid' => $formUid,
-            ]);
+        if ($user === null || $formUid <= 0) {
+            return 0;
         }
+
+        return (int)$this->connectionPool->getConnectionForTable('sys_lockedrecords')->delete('sys_lockedrecords', [
+            'userid' => Cast::int($user->user['uid'] ?? 0),
+            'record_table' => FormRepository::FORM,
+            'record_uid' => $formUid,
+        ]);
     }
 }

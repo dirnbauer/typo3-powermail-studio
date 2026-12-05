@@ -276,6 +276,39 @@ final readonly class ApiController
      * the Delivery tab. Admins only; what is sent is checked first (SettingsValidator) and then
      * written into the site's settings.yaml (SettingsFile), the one place these values live.
      */
+    /**
+     * The editor is still open: keep its lock fresh (or take it again, after the page came back from
+     * the browser's cache). 423 when someone else holds it now.
+     */
+    public function renewAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $state = $this->reader->state(Cast::int($this->payload($request)['form'] ?? 0));
+        if ($state === null) {
+            return $this->notFound();
+        }
+        if (!$this->access->isLive() || !$this->access->canEdit($state->form)) {
+            return new JsonResponse(['locked' => false]);
+        }
+        $lockedBy = $this->access->lockedBy($state->uid());
+        if ($lockedBy !== null) {
+            return $this->error(423, 'locked', $this->labels->get('api.error.locked', [$lockedBy['user']]), null, ['lockedBy' => $lockedBy]);
+        }
+        $this->access->lock($state->uid(), $state->pid());
+
+        return new JsonResponse(['locked' => true]);
+    }
+
+    /**
+     * The editor was left (Close, back, another module, the tab closed): release the user's own lock.
+     * Someone else's lock, or none, answers without an error and changes nothing.
+     */
+    public function releaseAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $released = $this->access->unlock(Cast::int($this->payload($request)['form'] ?? 0));
+
+        return new JsonResponse(['released' => $released > 0]);
+    }
+
     public function settingsSaveAction(ServerRequestInterface $request): ResponseInterface
     {
         $payload = $this->payload($request);

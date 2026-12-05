@@ -42,7 +42,7 @@ export class ApiError extends Error {
   }
 }
 
-export const ROUTES = ['list', 'get', 'save', 'create', 'duplicate', 'rename', 'visibility', 'delete', 'validate', 'settings_save'];
+export const ROUTES = ['list', 'get', 'save', 'create', 'duplicate', 'rename', 'visibility', 'delete', 'validate', 'settings_save', 'renew', 'release'];
 
 export function createApi(urls, fetchImplementation = globalThis.fetch.bind(globalThis)) {
   const url = (route, query = {}) => {
@@ -92,5 +92,21 @@ export function createApi(urls, fetchImplementation = globalThis.fetch.bind(glob
     remove: (form, confirmUsage = false) => post('delete', { form, confirmUsage }),
     validate: document => post('validate', document),
     saveSettings: (site, settings) => post('settings_save', { site, settings }),
+    /** The editor is still open: keep the form's lock. */
+    renew: form => post('renew', { form }),
+    /**
+     * The editor is left: release the lock. Sent with sendBeacon (or a keep-alive fetch), because the
+     * page is going away; nobody waits for the answer, and a missed release expires as before.
+     */
+    release: form => {
+      const target = url('release');
+      const body = JSON.stringify({ form });
+      if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function'
+        && navigator.sendBeacon(target, new Blob([body], { type: 'application/json' }))) {
+        return true;
+      }
+      fetchImplementation(target, { method: 'POST', keepalive: true, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body }).catch(() => {});
+      return false;
+    },
   };
 }

@@ -46,6 +46,9 @@ export const LABELS = {
   defaultsSaved: 'Mail defaults saved.',
 };
 
+/** How often an open editor renews its lock; locks older than two hours are ignored by the server. */
+export const RENEW_EVERY = 5 * 60 * 1000;
+
 /** The DocHeader's buttons the interface acts on, by action. */
 function docHeaderActions(root = globalThis.document) {
   const actions = {};
@@ -108,8 +111,37 @@ export class PowermailStudioApp extends LitElement {
 
   disconnectedCallback() {
     window.removeEventListener('beforeunload', this.onBeforeUnload);
+    this.stopKeepingLock();
     Object.values(this.actions).forEach(button => button.removeEventListener('click', this.onAction));
     super.disconnectedCallback();
+  }
+
+  /**
+   * Opening the form locked it (`get`). While the editor stays open the lock is renewed; when the
+   * page goes away (Close, back, another module, the tab closed) it is released. A form someone else
+   * holds is neither renewed nor released by this editor.
+   */
+  keepLock() {
+    const form = this.document?.form;
+    if (this.lockKept || !form || form.lockedBy || this.document.meta?.permissions?.edit === false || typeof this.api.renew !== 'function') {
+      return;
+    }
+    this.lockKept = true;
+    this.renewTimer = setInterval(() => { this.api.renew(form.uid).catch(() => {}); }, RENEW_EVERY);
+    this.onPageHide = () => { this.api.release?.(form.uid); };
+    // Back from the browser's cache: the lock was released on the way out, take it again.
+    this.onPageShow = event => { if (event.persisted) { this.api.renew(form.uid).catch(() => {}); } };
+    window.addEventListener('pagehide', this.onPageHide);
+    window.addEventListener('pageshow', this.onPageShow);
+  }
+
+  stopKeepingLock() {
+    clearInterval(this.renewTimer);
+    if (this.onPageHide) {
+      window.removeEventListener('pagehide', this.onPageHide);
+      window.removeEventListener('pageshow', this.onPageShow);
+    }
+    this.lockKept = false;
   }
 
   /** Whether the DocHeader carries the view's buttons (the module) or the view shows its own (the harness). */
@@ -180,6 +212,7 @@ export class PowermailStudioApp extends LitElement {
     try {
       if (this.view === 'editor') {
         this.document = await this.api.get(this.form);
+        this.keepLock();
       } else {
         this.list = await this.api.list(this.site);
       }

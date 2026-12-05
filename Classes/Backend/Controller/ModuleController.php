@@ -38,7 +38,7 @@ final readonly class ModuleController
     private const string JEV_MODULE = 'webcon_jev_decisions';
 
     /** The AJAX routes the interface calls (api.js ROUTES). */
-    private const array ROUTES = ['list', 'get', 'save', 'create', 'duplicate', 'rename', 'visibility', 'delete', 'validate', 'settings_save'];
+    private const array ROUTES = ['list', 'get', 'save', 'create', 'duplicate', 'rename', 'visibility', 'delete', 'validate', 'settings_save', 'renew', 'release'];
 
     public function __construct(
         private ModuleTemplateFactory $moduleTemplateFactory,

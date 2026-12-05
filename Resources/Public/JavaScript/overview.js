@@ -198,10 +198,23 @@ export class PowermailStudioOverview extends LitElement {
     ].filter(part => part !== '').join(', ');
   }
 
+  /** Rules and Jev as badges, on one line. */
   renderLogic(form) {
-    return html`
-      ${form.rules > 0 ? html`<span class="badge badge-default">${this.labels.rules(form.rules)}</span>` : nothing}
-      ${form.jev ? html`<span class="badge badge-default">${this.labels.jev}</span>` : nothing}`;
+    if (form.rules === 0 && !form.jev) {
+      return nothing;
+    }
+    return html`<span class="ps-badges">${form.rules > 0 ? html`<span class="badge badge-default">${this.labels.rules(form.rules)}</span>` : nothing}${form.jev ? html`<span class="badge badge-default">${this.labels.jev}</span>` : nothing}</span>`;
+  }
+
+  /** "Used on" as one muted line, for the narrow module where its column folds under the name. */
+  usageLine(form) {
+    if (form.usage.length === 0) {
+      return this.labels.notUsed;
+    }
+    return `${this.labels.usedOn}: ${placesOf(form.usage).map(place => {
+      const note = this.placeNote(place);
+      return note === '' ? place.title : `${place.title} (${note})`;
+    }).join(', ')}`;
   }
 
   renderName(form, folder) {
@@ -219,7 +232,9 @@ export class PowermailStudioOverview extends LitElement {
     return html`
       <a href=${href === '' ? '#' : href} data-open
         @click=${event => { if (!this.ask('open', { form: form.uid }) || href === '') { event.preventDefault(); } }}>${form.title}</a>
-      <div class="ps-fold text-variant">${this.labels.size(form.pages, form.fields)}${form.rules > 0 || form.jev ? html` · ${this.renderLogic(form)}` : nothing}</div>
+      <div class="ps-fold ps-fold--size text-variant">${this.labels.size(form.pages, form.fields)}${form.rules > 0 || form.jev ? html` · ${this.renderLogic(form)}` : nothing}</div>
+      <div class="ps-fold ps-fold--usage text-variant">${this.usageLine(form)}</div>
+      <div class="ps-fold ps-fold--changed text-variant">${this.labels.changed} <span title=${this.date(form.changed, 'full')}>${this.date(form.changed)}</span></div>
       ${form.lockedBy === null && !elsewhere ? nothing : html`
         <div class="ps-note text-variant">
           ${form.lockedBy === null ? nothing : html`<span class="ps-note__item" data-locked>${icon('status-user-backend')} ${this.labels.isEditing(form.lockedBy.user)}</span>`}
@@ -268,12 +283,12 @@ export class PowermailStudioOverview extends LitElement {
         </td>
         <th scope="row" class="col-title-flexible ps-cell-name">${this.renderName(form, folder)}</th>
         <td class="ps-col-wide col-nowrap">${this.labels.size(form.pages, form.fields)}</td>
-        <td class="ps-col-wide">${this.renderLogic(form)}</td>
-        <td class="ps-cell-usage">${this.renderUsage(form)}</td>
+        <td class="ps-col-wide col-nowrap">${this.renderLogic(form)}</td>
+        <td class="ps-col-usage ps-cell-usage">${this.renderUsage(form)}</td>
         <td class="ps-cell-number">${form.mails.count === 0
           ? html`<span class="text-variant">–</span>`
-          : html`${form.mails.count}<span class="ps-cell-number__date text-variant">${this.date(form.mails.last)}</span>`}</td>
-        <td class="col-nowrap"><span title=${this.date(form.changed, 'full')}>${this.date(form.changed)}</span></td>
+          : html`<span class="ps-mails"><span class="ps-mails__count">${form.mails.count}</span><span class="ps-mails__date text-variant">${this.date(form.mails.last)}</span></span>`}</td>
+        <td class="ps-col-changed col-nowrap"><span title=${this.date(form.changed, 'full')}>${this.date(form.changed)}</span></td>
         <td class="col-control">${this.renderActions(form)}</td>
       </tr>`;
   }
@@ -282,7 +297,7 @@ export class PowermailStudioOverview extends LitElement {
     const active = this.state.sort === column;
     const sort = active ? (this.state.dir === 'asc' ? 'ascending' : 'descending') : 'none';
     return html`
-      <th scope="col" aria-sort=${sort} class=${column === 'mails' ? 'ps-cell-number' : ''}>
+      <th scope="col" aria-sort=${sort} class=${{ mails: 'ps-cell-number', changed: 'ps-col-changed' }[column] ?? ''}>
         <button type="button" class="ps-sort" data-sort=${column} title=${this.labels.sortBy(label)}
           @click=${() => this.setState(sortBy(this.state, column))}>
           ${label}
@@ -319,7 +334,7 @@ export class PowermailStudioOverview extends LitElement {
               ${this.renderSortable('name', this.labels.name)}
               <th scope="col" class="ps-col-wide">${this.labels.pagesAndFields}</th>
               <th scope="col" class="ps-col-wide">${this.labels.logic}</th>
-              <th scope="col">${this.labels.usedOn}</th>
+              <th scope="col" class="ps-col-usage">${this.labels.usedOn}</th>
               ${this.renderSortable('mails', this.labels.mails)}
               ${this.renderSortable('changed', this.labels.changed)}
               <th scope="col" class="col-control"><span class="visually-hidden">${this.labels.actions}</span></th>

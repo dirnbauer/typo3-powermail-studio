@@ -250,6 +250,69 @@ final class ApiControllerTest extends PowermailStudioTestCase
         self::assertSame(['storagePid' => 'There is no page 999.'], self::json($response)['fields']);
     }
 
+    #[Test]
+    public function onlyTheOwnerReleasesTheLockAndAnOpenEditorRenewsIt(): void
+    {
+        // The admin opens form 12 in the editor: it is locked for them.
+        $this->api()->getAction($this->request([], ['form' => '12']));
+        self::assertSame([1], $this->lockHolders(12));
+
+        // Anna cannot release or take it; she is told who has it, and the overview says so.
+        $this->loginAs(2);
+        $foreign = $this->api()->releaseAction($this->request(['form' => 12]));
+        self::assertSame(200, $foreign->getStatusCode(), 'releasing a lock one does not hold is no error');
+        self::assertFalse(self::json($foreign)['released']);
+        self::assertSame([1], $this->lockHolders(12), 'and changes nothing');
+        $renew = $this->api()->renewAction($this->request(['form' => 12]));
+        self::assertSame(423, $renew->getStatusCode());
+        self::assertSame(['user' => 'Admin'], self::json($renew)['lockedBy']);
+        $listed = array_column(self::json($this->api()->listAction($this->request([], ['site' => 'test'])))['forms'], 'lockedBy', 'uid');
+        self::assertSame(['user' => 'Admin'], $listed[12]);
+
+        // The admin's open editor renews the lock: an old lock becomes fresh again.
+        $this->loginAs(1);
+        $this->getConnectionPool()->getConnectionForTable('sys_lockedrecords')->update('sys_lockedrecords', ['tstamp' => time() - 7000], ['record_uid' => 12]);
+        $renewed = $this->api()->renewAction($this->request(['form' => 12]));
+        self::assertSame(200, $renewed->getStatusCode());
+        self::assertTrue(self::json($renewed)['locked']);
+        self::assertGreaterThan(time() - 60, $this->lockStamp(12));
+        self::assertSame([1], $this->lockHolders(12), 'still one lock');
+
+        // Leaving the editor releases it; the overview no longer names anybody.
+        $released = $this->api()->releaseAction($this->request(['form' => 12]));
+        self::assertTrue(self::json($released)['released']);
+        self::assertSame([], $this->lockHolders(12));
+        $this->loginAs(2);
+        $listed = array_column(self::json($this->api()->listAction($this->request([], ['site' => 'test'])))['forms'], 'lockedBy', 'uid');
+        self::assertNull($listed[12]);
+
+        // Again, or for a form that does not exist: no error, nothing released.
+        foreach ([12, 999] as $form) {
+            $again = $this->api()->releaseAction($this->request(['form' => $form]));
+            self::assertSame(200, $again->getStatusCode());
+            self::assertFalse(self::json($again)['released']);
+        }
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function lockHolders(int $formUid): array
+    {
+        $query = $this->getConnectionPool()->getQueryBuilderForTable('sys_lockedrecords');
+
+        return array_map('intval', $query->select('userid')->from('sys_lockedrecords')
+            ->where($query->expr()->eq('record_table', $query->createNamedParameter(FormRepository::FORM)), $query->expr()->eq('record_uid', $formUid))
+            ->executeQuery()->fetchFirstColumn());
+    }
+
+    private function lockStamp(int $formUid): int
+    {
+        $query = $this->getConnectionPool()->getQueryBuilderForTable('sys_lockedrecords');
+
+        return (int)$query->select('tstamp')->from('sys_lockedrecords')->where($query->expr()->eq('record_uid', $formUid))->executeQuery()->fetchOne();
+    }
+
     private function settingsFile(): string
     {
         $file = \TYPO3\CMS\Core\Core\Environment::getConfigPath() . '/sites/test/settings.yaml';

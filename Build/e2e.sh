@@ -13,7 +13,10 @@
 #    both temporary folders are deleted. The exit status is the journey's, or 1 if the removal
 #    failed after a passing journey.
 #
-# The password is never printed, logged or passed as an argument. BASE_URL, SITE and SCREENSHOTS
+# A second admin of the same kind ("<user>-2") is the other person who has a form open, for the
+# check that the overview names who is editing, and stops naming them once they close the editor.
+#
+# The passwords are never printed, logged or passed as arguments. BASE_URL, SITE and SCREENSHOTS
 # are passed through to the journey; POWERMAIL_STUDIO_E2E_USER chooses the user name.
 
 set -uo pipefail
@@ -22,6 +25,7 @@ lab_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 cd "$lab_root" || exit 1
 
 user="${POWERMAIL_STUDIO_E2E_USER:-powermail-studio-e2e}"
+second="${user}-2"
 host_dir=''
 container_dir=''
 
@@ -31,10 +35,12 @@ cleanup() {
     if [ -n "$container_dir" ]; then
         ddev exec rm -rf "$container_dir" >/dev/null 2>&1
     fi
-    if ! ddev exec vendor/bin/typo3 powermail-studio:e2e-user remove --username="$user"; then
-        echo "e2e.sh: the backend user \"$user\" could not be removed; run: ddev exec vendor/bin/typo3 powermail-studio:e2e-user remove --username=$user" >&2
-        [ "$status" -eq 0 ] && status=1
-    fi
+    for name in "$user" "$second"; do
+        if ! ddev exec vendor/bin/typo3 powermail-studio:e2e-user remove --username="$name"; then
+            echo "e2e.sh: the backend user \"$name\" could not be removed; run: ddev exec vendor/bin/typo3 powermail-studio:e2e-user remove --username=$name" >&2
+            [ "$status" -eq 0 ] && status=1
+        fi
+    done
     if [ -n "$host_dir" ]; then
         rm -rf "$host_dir"
     fi
@@ -52,13 +58,18 @@ if [ -z "$container_dir" ]; then
     exit 1
 fi
 
-ddev exec vendor/bin/typo3 powermail-studio:e2e-user create --username="$user" --password-file="$container_dir/password" || exit 1
-(umask 077 && ddev exec cat "$container_dir/password" > "$host_dir/password") || exit 1
+for pair in "$user:password" "$second:password-2"; do
+    name="${pair%%:*}"
+    file="${pair#*:}"
+    ddev exec vendor/bin/typo3 powermail-studio:e2e-user create --username="$name" --password-file="$container_dir/$file" || exit 1
+    (umask 077 && ddev exec cat "$container_dir/$file" > "$host_dir/$file") || exit 1
+    if [ ! -s "$host_dir/$file" ]; then
+        echo 'e2e.sh: a password file is empty after copying it from the container.' >&2
+        exit 1
+    fi
+done
 ddev exec rm -rf "$container_dir" >/dev/null 2>&1 && container_dir=''
-if [ ! -s "$host_dir/password" ]; then
-    echo 'e2e.sh: the password file is empty after copying it from the container.' >&2
-    exit 1
-fi
 
 POWERMAIL_STUDIO_E2E_USER="$user" POWERMAIL_STUDIO_E2E_PASSWORD_FILE="$host_dir/password" \
+POWERMAIL_STUDIO_E2E_USER2="$second" POWERMAIL_STUDIO_E2E_PASSWORD_FILE2="$host_dir/password-2" \
     node --test "$@" packages/webcon_forms/Tests/Acceptance/backend.e2e.mjs

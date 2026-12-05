@@ -802,6 +802,13 @@
     margin-bottom: var(--typo3-spacing);
 }
 
+/* The backend hyphenates callouts automatically; "administra-tor" helps nobody here. */
+.ps-defaults,
+.ps-defaults * {
+    hyphens: manual;
+    -webkit-hyphens: manual;
+}
+
 .ps-defaults:not(.callout) {
     display: flex;
     flex-wrap: wrap;
@@ -928,6 +935,13 @@
     font-weight: inherit;
 }
 
+/* The name cell is a row header, and the backend keeps headers on one line
+   (`.table > :not(caption) > * > :is(th)`). Its name and folded lines wrap. */
+.ps-table > tbody > tr > th.ps-cell-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
 /* A sortable header reads as the header it is; the core's sort icon follows. */
 .ps-sort {
     display: inline-flex;
@@ -958,13 +972,29 @@
     flex-direction: row-reverse;
 }
 
-.ps-cell-number__date {
-    display: block;
+/* The count stays right-aligned in its column; the date of the last mail stands before it, on the
+   same line, so a row with mails is as high as one without. */
+.ps-mails {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.ps-mails__date {
     font-size: var(--typo3-font-size-small);
 }
 
 .ps-cell-usage {
-    min-width: 14rem;
+    min-width: 10rem;
+}
+
+/* Rules and Jev side by side: the column takes the width it needs. */
+.ps-badges {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    vertical-align: baseline;
 }
 
 .ps-places {
@@ -1016,13 +1046,43 @@
     color: var(--typo3-text-color-variant);
 }
 
-@container ps-overview (max-width: 1100px) {
+/* A narrow module folds columns under the name, one after the other, so the table never scrolls
+   sideways and the five row actions stay whole: first "Pages and fields" and "Logic", then "Used
+   on", then "Changed"; at last the two button groups stack. Measured on the module body. */
+@container ps-overview (max-width: 1240px) {
     .ps-table .ps-col-wide {
         display: none;
     }
 
-    .ps-fold {
+    .ps-fold--size {
         display: block;
+    }
+}
+
+@container ps-overview (max-width: 1020px) {
+    .ps-table .ps-col-usage {
+        display: none;
+    }
+
+    .ps-fold--usage {
+        display: block;
+    }
+}
+
+@container ps-overview (max-width: 820px) {
+    .ps-table .ps-col-changed {
+        display: none;
+    }
+
+    .ps-fold--changed {
+        display: block;
+    }
+}
+
+@container ps-overview (max-width: 700px) {
+    .ps-actions {
+        flex-direction: column;
+        align-items: flex-end;
     }
 }
 

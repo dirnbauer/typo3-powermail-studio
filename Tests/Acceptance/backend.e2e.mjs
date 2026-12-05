@@ -31,6 +31,9 @@ const base = process.env.BASE_URL ?? 'https://webconsulting-typo3-lab.ddev.site'
 const site = process.env.SITE ?? 'desiderio';
 const user = process.env.POWERMAIL_STUDIO_E2E_USER;
 const passwordFile = process.env.POWERMAIL_STUDIO_E2E_PASSWORD_FILE;
+// Optional: a second backend user, the other person who has a form open (Build/e2e.sh creates one).
+const secondUser = process.env.POWERMAIL_STUDIO_E2E_USER2 ?? '';
+const secondPasswordFile = process.env.POWERMAIL_STUDIO_E2E_PASSWORD_FILE2 ?? '';
 const screenshots = process.env.SCREENSHOTS ?? '';
 const title = `Powermail Studio E2E ${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '')}`;
 
@@ -54,6 +57,59 @@ const shoot = async (target, name) => {
 /** The lab's settings file of the site, when the journey runs next to it (to prove it is left as it was). */
 const settingsFile = fileURLToPath(new URL(`../../../../config/sites/${site}/settings.yaml`, import.meta.url));
 
+async function login(page, name, file) {
+  await page.goto(`${base}/typo3/login?loginProvider=1433416747`);
+  await page.fill('#t3-username', name);
+  await page.fill('#t3-password', readFileSync(file, 'utf8').trim());
+  await Promise.all([page.waitForURL(/\/typo3\/(main|module)/, { timeout: 30000 }), page.click('#t3-login-submit')]);
+}
+
+/** Give the module body (the overview's width) the given width, whatever the backend's sidebar takes. */
+async function setBodyWidth(page, target) {
+  let width = target + 300;
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    await page.setViewportSize({ width, height: 1000 });
+    const frame = await moduleFrame(page, '.ps-overview');
+    await frame.waitForTimeout(250);
+    const body = await frame.locator('.ps-overview').evaluate(element => Math.round(element.getBoundingClientRect().width));
+    if (Math.abs(body - target) <= 2) {
+      return frame;
+    }
+    width += target - body;
+  }
+  throw new Error(`the module body does not reach ${target} px`);
+}
+
+/** Every row's five actions lie inside the table's container, which does not scroll sideways. */
+async function actionsFit(frame) {
+  return frame.evaluate(() => {
+    const fit = document.querySelector('.table-fit');
+    const box = fit.getBoundingClientRect();
+    const problems = [];
+    document.querySelectorAll('tbody tr').forEach(row => {
+      const buttons = row.querySelectorAll('.col-control .btn');
+      if (buttons.length !== 5) {
+        problems.push(`${row.dataset.form}: ${buttons.length} buttons`);
+      }
+      buttons.forEach(button => {
+        const r = button.getBoundingClientRect();
+        if (r.left < box.left - 0.5 || r.right > box.right + 0.5 || r.width < 20) {
+          problems.push(button.getAttribute('aria-label'));
+        }
+      });
+    });
+    document.querySelectorAll('.ps-cell-name').forEach(cell => {
+      if (cell.scrollWidth > cell.clientWidth + 1) {
+        problems.push(`${cell.closest('tr').dataset.form}: name cell overflows`);
+      }
+    });
+    if (fit.scrollWidth > fit.clientWidth) {
+      problems.push(`overflow ${fit.scrollWidth - fit.clientWidth}px`);
+    }
+    return problems;
+  });
+}
+
 /** The module's iframe, once the given selector is in it. */
 async function moduleFrame(page, selector) {
   const handle = await page.waitForSelector('iframe[name="list_frame"]', { timeout: 30000 });
@@ -69,10 +125,7 @@ test('Powermail Studio: mail defaults, a form with a rule, and the row actions b
   const settingsBefore = existsSync(settingsFile) ? readFileSync(settingsFile, 'utf8') : null;
 
   // Log in with username and password.
-  await page.goto(`${base}/typo3/login?loginProvider=1433416747`);
-  await page.fill('#t3-username', user);
-  await page.fill('#t3-password', readFileSync(passwordFile, 'utf8').trim());
-  await Promise.all([page.waitForURL(/\/typo3\/(main|module)/, { timeout: 30000 }), page.click('#t3-login-submit')]);
+  await login(page, user, passwordFile);
 
   // Overview: one heading, the DocHeader's "New form" and "Settings".
   await page.goto(`${base}/typo3/module/content/powermail-studio?site=${site}`);
@@ -114,7 +167,7 @@ test('Powermail Studio: mail defaults, a form with a rule, and the row actions b
     assert.deepEqual([stored.sender, stored.receiver], [{ name: 'Desiderio Lab', email: 'forms@example.org' }, { email: 'office@example.org', subject: 'New message' }]);
     // The server checks too: an address that is none is refused, with the field named.
     const refused = await post('powermail_studio_settings_save', { site, settings: { sender: { email: 'forms@' } } });
-    assert.equal(refused.status, 400);
+    assert.equal(refused.status, 400, `the server refuses "forms@": ${JSON.stringify(refused.body)}`);
     assert.deepEqual(Object.keys(refused.body.fields), ['sender.email']);
 
     // Create from the contact template with the DocHeader's "New form": the app opens the editor.
@@ -188,9 +241,34 @@ test('Powermail Studio: mail defaults, a form with a rule, and the row actions b
     await field.waitFor({ state: 'hidden', timeout: 15000 });
     await preview.close();
 
+    // Someone else sees that the form is open: the overview names the editor while it is open ...
+    let other = null;
+    const lockNote = async () => {
+      await other.goto(`${base}/typo3/module/content/powermail-studio?site=${site}`);
+      const overview = await moduleFrame(other, `[data-form="${formUid}"]`);
+      return overview.locator(`[data-form="${formUid}"] [data-locked]`).count();
+    };
+    if (secondUser !== '') {
+      other = await (await browser.newContext({ viewport: { width: 1600, height: 1000 }, ignoreHTTPSErrors: true })).newPage();
+      await login(other, secondUser, secondPasswordFile);
+      assert.equal(await lockNote(), 1, 'the second session sees who is editing');
+      const note = await moduleFrame(other, `[data-form="${formUid}"] [data-locked]`);
+      assert.match(await note.locator(`[data-form="${formUid}"] [data-locked]`).innerText(), new RegExp(`${user} is editing`));
+    }
+
     // Back to the overview with the DocHeader's Close; the row actions are icon buttons with names.
     await frame.locator('.module-docheader a', { hasText: 'Close' }).click();
     frame = await moduleFrame(page, `[data-form="${formUid}"]`);
+
+    // ... and no longer once Close released the lock (sent with sendBeacon on the way out).
+    if (other !== null) {
+      let notes = 1;
+      for (let attempt = 0; attempt < 10 && notes > 0; attempt += 1) {
+        notes = await lockNote();
+      }
+      assert.equal(notes, 0, 'after Close the overview names nobody');
+      await other.context().close();
+    }
     const row = frame.locator(`[data-form="${formUid}"]`);
     const named = (action, name) => row.getByRole(action === 'Edit' ? 'link' : 'button', { name: `${action} “${name}”`, exact: true });
 
@@ -223,6 +301,13 @@ test('Powermail Studio: mail defaults, a form with a rule, and the row actions b
       await frame.waitForFunction(gone => document.querySelector(`[data-form="${gone}"]`) === null, uid, { timeout: 15000 });
     }
     assert.equal(await frame.locator('[data-form]').count(), before);
+
+    // At every module width the five row actions are whole and the table does not scroll sideways.
+    for (const width of [1360, 1100, 860, 640]) {
+      const narrow = await setBodyWidth(page, width);
+      assert.deepEqual(await actionsFit(narrow), [], `module body ${width} px`);
+    }
+    await page.setViewportSize({ width: 1600, height: 1000 });
 
     if (screenshots !== '') {
       await designScreenshots(page);
@@ -259,6 +344,13 @@ async function designScreenshots(page) {
     for (const width of [1600, 1100]) {
       await take(`overview-set-${width}-${scheme}`, width, scheme);
     }
+  }
+  // Narrow module bodies (these two names give the body's width, not the window's).
+  await page.emulateMedia({ colorScheme: 'light' });
+  for (const width of [860, 640]) {
+    await page.goto(overview);
+    await setBodyWidth(page, width);
+    await shoot(page, `overview-set-${width}-light`);
   }
   // Missing: cleared for the screenshots, restored by the journey's finally.
   const frame = await moduleFrame(page, '.ps-table');

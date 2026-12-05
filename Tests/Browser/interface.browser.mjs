@@ -156,7 +156,10 @@ test('editor: reorder by keyboard and pointer, undo, a new field, a rule from th
   await page.click('#ps-tab-delivery');
   // Where they are missing, a warning callout says so; an administrator sets them right there.
   assert.equal(await band.locator('.callout-warning').count(), 1);
-  assert.match(await band.innerText(), /No sender address is set\. Forms cannot send mail to visitors until an administrator sets one\./);
+  // An administrator is told what to do, next to the button that does it.
+  assert.match(await band.innerText(), /No sender address is set\. Forms cannot send mail to visitors\./);
+  assert.match(await band.innerText(), /Set them here\./);
+  assert.doesNotMatch(await band.innerText(), /until an administrator/);
   assert.deepEqual(await findings(page, '#logic'), [], 'delivery view without a sender');
   await band.getByRole('button', { name: 'Set mail defaults' }).click();
   assert.equal(await page.evaluate(() => document.activeElement?.name), 'sender.name');
@@ -177,7 +180,7 @@ test('editor: reorder by keyboard and pointer, undo, a new field, a rule from th
   });
   await page.click('#ps-tab-delivery');
   assert.equal(await band.getByRole('button').count(), 0);
-  assert.match(await band.innerText(), /Ask an administrator\./);
+  assert.match(await band.innerText(), /until an administrator sets one\.[\s\S]*Ask an administrator\./);
   // Routing: a decision is chosen, and the way to it appears.
   assert.equal(await page.locator('[data-routing-open]').count(), 0);
   await page.locator('.ps-routing select').first().selectOption('293');
@@ -337,8 +340,87 @@ test('overview: filter, search and sorting work together and live in the address
   // Narrow: pages and fields and logic fold under the name; the table does not scroll sideways.
   await page.setViewportSize({ width: 1000, height: 1000 });
   assert.equal(await page.locator('th.ps-col-wide').first().isVisible(), false);
-  assert.equal(await page.locator('[data-form="1486"] .ps-fold').isVisible(), true);
+  assert.equal(await page.locator('[data-form="1486"] .ps-fold--size').isVisible(), true);
   assert.equal(await page.evaluate(() => { const fit = document.querySelector('.table-fit'); return fit.scrollWidth <= fit.clientWidth + 1; }), true);
+  assert.deepEqual(errors, []);
+});
+
+test('overview: at every module width the five row actions are whole and nothing scrolls sideways', async () => {
+  const { page, errors } = await open('overview.html', 1700);
+  await page.waitForSelector('.ps-table');
+  // The harness frame goes; the overview gets exactly the width a module body would have.
+  await page.evaluate(() => {
+    const frame = document.querySelector('.harness');
+    frame.style.maxWidth = 'none';
+    frame.style.padding = '0';
+    // A long name with many pages, as the lab has them: its folded lines have to wrap inside the name.
+    const overview = document.querySelector('powermail-studio-overview');
+    const data = structuredClone(overview.data);
+    const long = data.forms.find(form => form.uid === 1486);
+    long.title = 'Support request, routed by its text and asked again after a week';
+    long.usage = [1, 2, 3, 4].map(i => ({ page: 100 + i, pageTitle: 'Element Library', content: i, language: 0, hidden: false }))
+      .concat([0, 1, 2, 3].map(language => ({ page: 716, pageTitle: 'Powermail 04: Appointment request', content: 10 + language, language, hidden: false })));
+    overview.data = data;
+  });
+  const shown = selector => page.locator(selector).first().isVisible();
+  for (const width of [1360, 1100, 860, 640]) {
+    await page.setViewportSize({ width: width + 40, height: 1000 });
+    await page.evaluate(body => { const overview = document.querySelector('powermail-studio-overview'); overview.style.display = 'block'; overview.style.width = `${body}px`; }, width);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const check = await page.evaluate(() => {
+      const fit = document.querySelector('.table-fit');
+      const box = fit.getBoundingClientRect();
+      const outside = [];
+      document.querySelectorAll('tbody tr').forEach(row => {
+        const buttons = row.querySelectorAll('.col-control .btn');
+        if (buttons.length !== 5) {
+          outside.push(`${row.dataset.form}: ${buttons.length} buttons`);
+        }
+        buttons.forEach(button => {
+          const r = button.getBoundingClientRect();
+          if (r.left < box.left - 0.5 || r.right > box.right + 0.5 || r.width < 20) {
+            outside.push(`${row.dataset.form} ${button.getAttribute('aria-label')}`);
+          }
+        });
+      });
+      document.querySelectorAll('.ps-cell-name').forEach(cell => {
+        if (cell.scrollWidth > cell.clientWidth + 1) {
+          outside.push(`${cell.closest('tr').dataset.form}: name cell overflows`);
+        }
+      });
+      return { overflow: fit.scrollWidth - fit.clientWidth, outside, body: document.querySelector('.ps-overview').getBoundingClientRect().width };
+    });
+    assert.equal(Math.round(check.body), width, 'module body width');
+    assert.deepEqual(check.outside, [], `all five buttons inside the table at ${width}`);
+    assert.ok(check.overflow <= 0, `no horizontal overflow at ${width} (${check.overflow})`);
+    // What folds, in which order.
+    const expected = { 1360: [true, true, true], 1100: [false, true, true], 860: [false, false, true], 640: [false, false, false] }[width];
+    assert.deepEqual([await shown('th.ps-col-wide'), await shown('th.ps-col-usage'), await shown('th.ps-col-changed')], expected, `columns at ${width}`);
+    if (!expected[1]) {
+      assert.equal(await page.locator('[data-form="1401"] .ps-fold--usage').innerText(), 'Used on: Contact, Imprint');
+    }
+    if (!expected[2]) {
+      assert.match(await page.locator('[data-form="1401"] .ps-fold--changed').innerText(), /^Changed /);
+    }
+    // The buttons stay usable: Delete opens its dialog.
+    await page.getByRole('button', { name: 'Delete “Newsletter”', exact: true }).click();
+    await page.waitForSelector('dialog[open]');
+    await page.keyboard.press('Escape');
+    assert.deepEqual(await findings(page, '#logic'), [], `width ${width}`);
+  }
+  assert.deepEqual(errors, []);
+});
+
+test('overview: rules and Jev stand on one line, and rows without wrapping are equally high', async () => {
+  const { page, errors } = await open('overview.html', 1700);
+  await page.waitForSelector('.ps-table');
+  await page.evaluate(() => { const frame = document.querySelector('.harness'); frame.style.maxWidth = 'none'; frame.style.padding = '0'; const overview = document.querySelector('powermail-studio-overview'); overview.style.display = 'block'; overview.style.width = '1360px'; });
+  const badges = await page.locator('[data-form="1486"] td.ps-col-wide .badge').evaluateAll(list => list.map(badge => Math.round(badge.getBoundingClientRect().top)));
+  assert.equal(badges.length, 2, '3 rules and Jev');
+  assert.equal(badges[0], badges[1], 'one line');
+  const height = uid => page.locator(`[data-form="${uid}"]`).evaluate(row => Math.round(row.getBoundingClientRect().height));
+  // 1486: three rules, Jev and mails; 1402: none of them. Sub-pixel rounding aside, the same height.
+  assert.ok(Math.abs(await height(1486) - await height(1402)) <= 1, `a row with badges and mails is as high as one without (${await height(1486)}, ${await height(1402)})`);
   assert.deepEqual(errors, []);
 });
 
@@ -390,7 +472,9 @@ test('overview: mail defaults, set and missing, for administrators and editors',
     overview.data = { ...overview.data, settings: { ...overview.data.settings, sender: { name: '', email: '' } } };
   });
   await page.waitForSelector('powermail-studio-mail-defaults .callout-warning');
-  assert.match(await band.innerText(), /No sender address is set\./);
+  assert.match(await band.innerText(), /No sender address is set\. Forms cannot send mail to visitors\.\s+Set it here\./);
+  assert.doesNotMatch(await band.innerText(), /administrator/);
+  assert.equal(await band.locator('.callout-body p').first().evaluate(element => getComputedStyle(element).hyphens), 'manual', 'no automatic hyphenation');
   assert.equal(await band.getByRole('button', { name: 'Set mail defaults' }).count(), 1);
   assert.deepEqual(await findings(page, '#logic'), [], 'missing defaults');
   await page.evaluate(() => {
@@ -398,6 +482,7 @@ test('overview: mail defaults, set and missing, for administrators and editors',
     overview.data = { ...overview.data, permissions: { ...overview.data.permissions, settings: false } };
   });
   await page.waitForFunction(() => document.querySelector('powermail-studio-mail-defaults')?.innerText.includes('Ask an administrator.'));
+  assert.match(await band.innerText(), /until an administrator sets one\./);
   assert.equal(await band.getByRole('button').count(), 0);
   // The dark scheme: still no findings.
   await page.click('#scheme');
@@ -418,6 +503,11 @@ test('app: a lock, a conflict kept and a conflict given up, then a save', async 
 
   await page.locator('[data-form="1486"] [data-open]').click();
   await page.waitForSelector('.ps-outline__field');
+  // Leaving the page releases the editor's lock; coming back from the browser's cache takes it again.
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: false })));
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+  await page.waitForFunction(() => window.harnessLocks.length === 2);
+  assert.deepEqual(await page.evaluate(() => window.harnessLocks), ['release 1486', 'renew 1486']);
   const rename = async label => {
     await page.click('[data-field="field-9001"] [data-select]');
     await page.locator('[data-inspector] input').first().fill(label);

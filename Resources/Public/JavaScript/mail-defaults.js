@@ -39,6 +39,10 @@ export const LABELS = {
   missingSender: 'No sender address is set. Forms cannot send mail to visitors until an administrator sets one.',
   missingReceiver: 'No receiver address is set. Forms whose page names no receiver cannot deliver what visitors send until an administrator sets one.',
   askAdmin: 'Ask an administrator.',
+  // For administrators, who have the button next to it: what is wrong, and what to do.
+  missingSenderAdmin: 'No sender address is set. Forms cannot send mail to visitors.',
+  missingReceiverAdmin: 'No receiver address is set. Forms whose page names no receiver cannot deliver what visitors send.',
+  setIt: count => (count === 1 ? 'Set it here.' : 'Set them here.'),
   scope: 'For every form that does not set its own.',
 };
 
@@ -242,8 +246,14 @@ export class PowermailStudioMailDefaults extends LitElement {
           <div class="callout-content">
             <h2 class="callout-title" id="${this.uid}-title">${this.labels.title}</h2>
             <div class="callout-body">
-              ${missing.includes('sender') ? html`<p>${this.labels.missingSender}</p>` : nothing}
-              ${missing.includes('receiver') ? html`<p>${this.labels.missingReceiver}</p>` : nothing}
+              ${this.editable
+                ? html`
+                  ${missing.includes('sender') ? html`<p>${this.labels.missingSenderAdmin}</p>` : nothing}
+                  ${missing.includes('receiver') ? html`<p>${this.labels.missingReceiverAdmin}</p>` : nothing}
+                  <p data-defaults-hint>${this.labels.setIt(missing.length)}</p>`
+                : html`
+                  ${missing.includes('sender') ? html`<p>${this.labels.missingSender}</p>` : nothing}
+                  ${missing.includes('receiver') ? html`<p>${this.labels.missingReceiver}</p>` : nothing}`}
               ${this.renderValues()}
               ${this.editable ? html`<p class="ps-defaults__actions">${this.renderEditButton(true)}</p>` : html`<p>${this.labels.askAdmin}</p>`}
             </div>
