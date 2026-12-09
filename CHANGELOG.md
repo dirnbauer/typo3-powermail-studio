@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — unreleased
+## 0.1.0 — 2026-12-09
 
 First version. A backend module for editors, **Content → Powermail Studio**, that creates and manages
 Powermail forms without the list module. Developed as "Form Studio" (`webconsulting/webcon-forms`,
