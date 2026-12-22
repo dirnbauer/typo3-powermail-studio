@@ -58,7 +58,7 @@
         <unit id="api.error.forbidden">
             <segment state="final">
                 <source>You are not allowed to do that.</source>
-                <target>Sie dürfen das nicht.</target>
+                <target>Dazu sind Sie nicht berechtigt.</target>
             </segment>
         </unit>
         <unit id="api.error.invalidRequest">
@@ -70,7 +70,7 @@
         <unit id="api.error.conflict">
             <segment state="final">
                 <source>Someone else changed this form in the meantime.</source>
-                <target>Jemand anderer hat dieses Formular inzwischen geändert.</target>
+                <target>Jemand anderes hat dieses Formular inzwischen geändert.</target>
             </segment>
         </unit>
         <unit id="api.error.locked">
@@ -94,7 +94,7 @@
         <unit id="api.error.translations">
             <segment state="final">
                 <source>This form has translations. Adding, moving or removing form pages and fields is refused so the translations do not fall out of step.</source>
-                <target>Dieses Formular hat Übersetzungen. Formularseiten und Felder hinzufügen, verschieben oder entfernen wird abgelehnt, damit die Übersetzungen nicht auseinanderlaufen.</target>
+                <target>Dieses Formular hat Übersetzungen. Das Hinzufügen, Verschieben oder Entfernen von Formularseiten und Feldern ist gesperrt, damit die Übersetzungen synchron bleiben.</target>
             </segment>
         </unit>
         <unit id="api.error.writeFailed">
@@ -130,7 +130,7 @@
         <unit id="api.error.settingsAdmin">
             <segment state="final">
                 <source>Only administrators can change the site settings.</source>
-                <target>Nur Administratoren können die Site-Einstellungen ändern.</target>
+                <target>Die Site-Einstellungen können nur mit Admin-Rechten geändert werden.</target>
             </segment>
         </unit>
         <unit id="module.newForm">
@@ -268,7 +268,7 @@
         <unit id="problem.submit.missing">
             <segment state="final">
                 <source>The last form page has no send button.</source>
-                <target>Die letzte Formularseite hat keine Absenden-Schaltfläche.</target>
+                <target>Die letzte Formularseite hat keinen Absenden-Button.</target>
             </segment>
         </unit>
         <unit id="problem.sender.missing">
@@ -292,7 +292,7 @@
         <unit id="template.empty.description">
             <segment state="final">
                 <source>One form page with a send button.</source>
-                <target>Eine Formularseite mit einer Absenden-Schaltfläche.</target>
+                <target>Eine Formularseite mit einem Absenden-Button.</target>
             </segment>
         </unit>
         <unit id="template.page">

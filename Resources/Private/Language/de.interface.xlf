@@ -58,13 +58,13 @@
         <unit id="app.conflictTheirs">
             <segment state="final">
                 <source>Load their version</source>
-                <target>Deren Fassung laden</target>
+                <target>Andere Version laden</target>
             </segment>
         </unit>
         <unit id="app.conflictMine">
             <segment state="final">
                 <source>Keep editing mine</source>
-                <target>Meine Fassung weiter bearbeiten</target>
+                <target>Meine Version weiter bearbeiten</target>
             </segment>
         </unit>
         <unit id="app.locked">
@@ -532,31 +532,31 @@
         <unit id="defaults.missingSender">
             <segment state="final">
                 <source>No sender address is set. Forms cannot send mail to visitors until an administrator sets one.</source>
-                <target>Es ist keine Absenderadresse gesetzt. Formulare können Besucherinnen und Besuchern keine Mails senden, bis eine Administratorin oder ein Administrator eine setzt.</target>
+                <target>Es ist keine Absenderadresse gesetzt. Formulare können keine Mails versenden, bis die Administration eine hinterlegt.</target>
             </segment>
         </unit>
         <unit id="defaults.missingReceiver">
             <segment state="final">
                 <source>No receiver address is set. Forms whose content element names no receiver cannot deliver what visitors send until an administrator sets one.</source>
-                <target>Es ist keine Empfängeradresse gesetzt. Formulare, deren Inhaltselement keinen Empfänger nennt, können Eingaben nicht zustellen, bis eine Administratorin oder ein Administrator eine setzt.</target>
+                <target>Es ist keine Empfängeradresse gesetzt. Formulare ohne eigenen Empfänger im Content-Element können Eingaben nicht zustellen, bis die Administration eine hinterlegt.</target>
             </segment>
         </unit>
         <unit id="defaults.askAdmin">
             <segment state="final">
                 <source>Ask an administrator.</source>
-                <target>Wenden Sie sich an eine Administratorin oder einen Administrator.</target>
+                <target>Wenden Sie sich an die Administration.</target>
             </segment>
         </unit>
         <unit id="defaults.missingSenderAdmin">
             <segment state="final">
                 <source>No sender address is set. Forms cannot send mail to visitors.</source>
-                <target>Es ist keine Absenderadresse gesetzt. Formulare können Besucherinnen und Besuchern keine Mails senden.</target>
+                <target>Es ist keine Absenderadresse gesetzt. Formulare können keine Mails versenden.</target>
             </segment>
         </unit>
         <unit id="defaults.missingReceiverAdmin">
             <segment state="final">
                 <source>No receiver address is set. Forms whose content element names no receiver cannot deliver what visitors send.</source>
-                <target>Es ist keine Empfängeradresse gesetzt. Formulare, deren Inhaltselement keinen Empfänger nennt, können Eingaben nicht zustellen.</target>
+                <target>Es ist keine Empfängeradresse gesetzt. Formulare ohne eigenen Empfänger im Content-Element können Eingaben nicht zustellen.</target>
             </segment>
         </unit>
         <unit id="defaults.setIt">
@@ -748,7 +748,7 @@
         <unit id="editor.previewTitle">
             <segment state="final">
                 <source>The form as visitors see it</source>
-                <target>Das Formular, wie Besucherinnen und Besucher es sehen</target>
+                <target>Das Formular in der Frontend-Ansicht</target>
             </segment>
         </unit>
         <unit id="editor.previewSaved">
@@ -766,7 +766,7 @@
         <unit id="editor.previewNone">
             <segment state="final">
                 <source>The preview is available once the form is saved.</source>
-                <target>Die Vorschau gibt es, sobald das Formular gespeichert ist.</target>
+                <target>Die Vorschau ist verfügbar, sobald das Formular gespeichert ist.</target>
             </segment>
         </unit>
         <unit id="editor.sketchPage">
@@ -790,13 +790,13 @@
         <unit id="editor.stepsNote">
             <segment state="final">
                 <source>As steps, Powermail shows one form page at a time, with these buttons under it.</source>
-                <target>In Schritten zeigt Powermail eine Formularseite nach der anderen, mit diesen Schaltflächen darunter.</target>
+                <target>In Schritten zeigt Powermail eine Formularseite nach der anderen, mit diesen Buttons darunter.</target>
             </segment>
         </unit>
         <unit id="editor.model">
             <segment state="final">
                 <source>A form consists of form pages. Visitors see them one below the other, or one at a time when “Do you want to split each page (step by step)?” is switched on in the content element.</source>
-                <target>Ein Formular besteht aus Formularseiten. Besucherinnen und Besucher sehen sie untereinander oder einzeln nacheinander, wenn im Inhaltselement „Mehrschrittformular aktivieren (Schritt für Schritt)“ eingeschaltet ist.</target>
+                <target>Ein Formular besteht aus Formularseiten. Im Frontend erscheinen sie untereinander oder einzeln nacheinander, wenn im Content-Element „Mehrschrittformular aktivieren (Schritt für Schritt)“ aktiviert ist.</target>
             </segment>
         </unit>
         <unit id="editor.modelAllSteps">
@@ -808,7 +808,7 @@
         <unit id="editor.modelSomeSteps">
             <segment state="final">
                 <source>This form is shown as steps on {steps} of the {total} content elements that show it, elsewhere one form page below the other.</source>
-                <target>Dieses Formular wird in {steps} der {total} Inhaltselemente, die es zeigen, in Schritten gezeigt, sonst eine Formularseite unter der anderen.</target>
+                <target>Dieses Formular wird in {steps} von {total} Content-Elementen in Schritten angezeigt, sonst eine Formularseite unter der anderen.</target>
             </segment>
         </unit>
         <unit id="editor.modelNoSteps">
@@ -964,13 +964,13 @@
         <unit id="editor.senderEmail">
             <segment state="final">
                 <source>This is the visitor’s email address</source>
-                <target>Das ist die E-Mail-Adresse der Besucherin oder des Besuchers</target>
+                <target>E-Mail-Adresse der absendenden Person</target>
             </segment>
         </unit>
         <unit id="editor.senderName">
             <segment state="final">
                 <source>This is the visitor’s name</source>
-                <target>Das ist der Name der Besucherin oder des Besuchers</target>
+                <target>Name der absendenden Person</target>
             </segment>
         </unit>
         <unit id="editor.visibility">
@@ -1018,7 +1018,7 @@
         <unit id="editor.note">
             <segment state="final">
                 <source>Note for editors</source>
-                <target>Notiz für Redakteure</target>
+                <target>Notiz für die Redaktion</target>
             </segment>
         </unit>
         <unit id="editor.remove">
@@ -1030,7 +1030,7 @@
         <unit id="editor.removeFieldWarning">
             <segment state="final">
                 <source>{count, plural, one {1 rule mentions this field and will need a new answer to read.} other {# rules mention this field and will need a new answer to read.}}</source>
-                <target>{count, plural, one {1 Regel nennt dieses Feld und braucht danach eine neue Antwort, die sie liest.} other {# Regeln nennen dieses Feld und brauchen danach eine neue Antwort, die sie lesen.}}</target>
+                <target>{count, plural, one {1 Regel nutzt dieses Feld und braucht danach ein anderes.} other {# Regeln nutzen dieses Feld und brauchen danach ein anderes.}}</target>
             </segment>
         </unit>
         <unit id="editor.usedOn">
@@ -1084,7 +1084,7 @@
         <unit id="editor.deliveryIntro">
             <segment state="final">
                 <source>Sender and receiver come from the site’s mail defaults unless the content element that shows this form sets its own.</source>
-                <target>Absender und Empfänger kommen aus den Mail-Vorgaben der Site, außer das Inhaltselement, das dieses Formular zeigt, setzt eigene.</target>
+                <target>Absender und Empfänger stammen aus den Mail-Vorgaben der Site, sofern das Content-Element keine eigenen festlegt.</target>
             </segment>
         </unit>
         <unit id="editor.routing">
@@ -1132,7 +1132,7 @@
         <unit id="editor.jevIntro">
             <segment state="final">
                 <source>A decision is a set of questions Jev answers about what a visitor wrote. Rules and the choice of receiver can ask any of them.</source>
-                <target>Eine Entscheidung ist eine Reihe von Fragen, die Jev zu dem beantwortet, was jemand geschrieben hat. Regeln und die Wahl des Empfängers können jede davon fragen.</target>
+                <target>Eine Entscheidung bündelt Fragen, die Jev anhand der Eingaben beantwortet. Regeln und Empfänger-Routing können jede dieser Fragen nutzen.</target>
             </segment>
         </unit>
         <unit id="editor.jevNone">
@@ -1492,7 +1492,7 @@
         <unit id="settings.intro">
             <segment state="final">
                 <source>What every form of this site starts from. The content element that shows a form can still set its own sender and receiver.</source>
-                <target>Womit jedes Formular dieser Site beginnt. Das Inhaltselement, das ein Formular zeigt, kann weiterhin eigene Absender und Empfänger setzen.</target>
+                <target>Standardwerte für alle Formulare dieser Site. Im Content-Element lassen sich weiterhin eigene Absender und Empfänger festlegen.</target>
             </segment>
         </unit>
         <unit id="settings.mail">
@@ -1516,7 +1516,7 @@
         <unit id="settings.senderHelp">
             <segment state="final">
                 <source>Mails to visitors come from this address.</source>
-                <target>Mails an Besucherinnen und Besucher kommen von dieser Adresse.</target>
+                <target>Antwort-Mails aus Formularen werden von dieser Adresse versendet.</target>
             </segment>
         </unit>
         <unit id="settings.receiverEmail">
@@ -1540,7 +1540,7 @@
         <unit id="settings.storage">
             <segment state="final">
                 <source>Where things are kept</source>
-                <target>Wo etwas gespeichert wird</target>
+                <target>Speicherorte</target>
             </segment>
         </unit>
         <unit id="settings.storagePid">
@@ -1642,7 +1642,7 @@
         <unit id="settings.readonly">
             <segment state="final">
                 <source>Only administrators can change these settings.</source>
-                <target>Nur Administratorinnen und Administratoren können diese Einstellungen ändern.</target>
+                <target>Diese Einstellungen können nur mit Admin-Rechten geändert werden.</target>
             </segment>
         </unit>
     </file>
