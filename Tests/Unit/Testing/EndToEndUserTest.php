@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Webconsulting\PowermailStudio\Tests\Unit\Testing;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use TYPO3\CMS\Core\Core\ApplicationContext;
@@ -86,42 +87,69 @@ final class EndToEndUserTest extends TestCase
     }
 
     #[Test]
+    #[DoesNotPerformAssertions]
     public function developmentAndTestingAreAllowed(): void
     {
         EndToEndUser::assertNotProduction(new ApplicationContext('Development'));
         EndToEndUser::assertNotProduction(new ApplicationContext('Development/Ddev'));
         EndToEndUser::assertNotProduction(new ApplicationContext('Testing'));
-        $this->addToAssertionCount(1);
     }
 
     #[Test]
-    public function languagesAreTwoLetterCodes(): void
+    #[DoesNotPerformAssertions]
+    public function validLanguagesAreAccepted(): void
     {
         EndToEndUser::assertLanguage('en');
         EndToEndUser::assertLanguage('de');
-        foreach (['', 'default', 'DE', 'de_AT', "de'--"] as $language) {
-            try {
-                EndToEndUser::assertLanguage($language);
-                self::fail(sprintf('"%s" is accepted', $language));
-            } catch (EndToEndUserException) {
-                $this->addToAssertionCount(1);
-            }
-        }
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function invalidLanguages(): iterable
+    {
+        yield 'empty' => [''];
+        yield 'word default' => ['default'];
+        yield 'uppercase' => ['DE'];
+        yield 'with locale suffix' => ['de_AT'];
+        yield 'SQL-like injection' => ["de'--"];
     }
 
     #[Test]
-    public function userNamesAreChecked(): void
+    #[DataProvider('invalidLanguages')]
+    public function invalidLanguagesAreRefused(string $language): void
+    {
+        $this->expectException(EndToEndUserException::class);
+        EndToEndUser::assertLanguage($language);
+    }
+
+    #[Test]
+    #[DoesNotPerformAssertions]
+    public function validUserNamesAreAccepted(): void
     {
         EndToEndUser::assertUsername('powermail-studio-e2e');
         EndToEndUser::assertUsername('powermail-studio-e2e.run_2');
-        foreach (['', 'ab', 'Admin', 'a b', "x';--", str_repeat('a', 51)] as $name) {
-            try {
-                EndToEndUser::assertUsername($name);
-                self::fail(sprintf('"%s" is accepted', $name));
-            } catch (EndToEndUserException) {
-                $this->addToAssertionCount(1);
-            }
-        }
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function invalidUserNames(): iterable
+    {
+        yield 'empty' => [''];
+        yield 'too short' => ['ab'];
+        yield 'uppercase' => ['Admin'];
+        yield 'contains space' => ['a b'];
+        yield 'SQL-like injection' => ["x';--"];
+        yield 'too long' => [str_repeat('a', 51)];
+    }
+
+    #[Test]
+    #[DataProvider('invalidUserNames')]
+    public function invalidUserNamesAreRefused(string $name): void
+    {
+        $this->expectException(EndToEndUserException::class);
+        EndToEndUser::assertUsername($name);
     }
 
     #[Test]

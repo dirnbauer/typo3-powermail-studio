@@ -62,6 +62,16 @@
                 <source>{user} is editing this form at the moment.</source>
             </segment>
         </unit>
+        <unit id="app.lockLost">
+            <segment>
+                <source>You no longer hold the edit lock for this form. Your unsaved changes are still here, but saving is disabled.</source>
+            </segment>
+        </unit>
+        <unit id="app.lockRenewFailed">
+            <segment>
+                <source>Could not reach the server to renew the edit lock. Your unsaved changes are still here; renewal will be tried again automatically.</source>
+            </segment>
+        </unit>
         <unit id="app.inUse">
             <segment>
                 <source>Pages of the site started to use this form in the meantime. Nothing was deleted.</source>

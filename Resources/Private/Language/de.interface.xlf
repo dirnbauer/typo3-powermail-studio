@@ -73,6 +73,18 @@
                 <target>{user} bearbeitet dieses Formular gerade.</target>
             </segment>
         </unit>
+        <unit id="app.lockLost">
+            <segment state="final">
+                <source>You no longer hold the edit lock for this form. Your unsaved changes are still here, but saving is disabled.</source>
+                <target>Sie halten die Bearbeitungssperre für dieses Formular nicht mehr. Ihre ungespeicherten Änderungen sind noch vorhanden, aber das Speichern ist deaktiviert.</target>
+            </segment>
+        </unit>
+        <unit id="app.lockRenewFailed">
+            <segment state="final">
+                <source>Could not reach the server to renew the edit lock. Your unsaved changes are still here; renewal will be tried again automatically.</source>
+                <target>Der Server konnte nicht erreicht werden, um die Bearbeitungssperre zu verlängern. Ihre ungespeicherten Änderungen sind noch vorhanden; die Verlängerung wird automatisch erneut versucht.</target>
+            </segment>
+        </unit>
         <unit id="app.inUse">
             <segment state="final">
                 <source>Pages of the site started to use this form in the meantime. Nothing was deleted.</source>

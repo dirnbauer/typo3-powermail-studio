@@ -83,7 +83,7 @@
         </unit>
         <unit id="api.error.writeFailed">
             <segment>
-                <source>The form could not be saved: %s</source>
+                <source>The form could not be saved.</source>
             </segment>
         </unit>
         <unit id="api.error.noSite">

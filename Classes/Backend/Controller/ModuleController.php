@@ -18,6 +18,7 @@ use TYPO3\CMS\Core\Imaging\IconFactory;
 use TYPO3\CMS\Core\Imaging\IconSize;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use Webconsulting\PowermailStudio\Backend\Access;
+use Webconsulting\PowermailStudio\Backend\AjaxRouteRegistry;
 use Webconsulting\PowermailStudio\Backend\Labels;
 use Webconsulting\PowermailStudio\Backend\SiteSelection;
 use Webconsulting\PowermailStudio\Configuration\SiteSettingsReader;
@@ -25,7 +26,7 @@ use Webconsulting\PowermailStudio\Domain\FormReader;
 use Webconsulting\PowermailStudio\Support\Cast;
 
 /**
- * Content → Powermail Studio. Renders the shell the interface lives in (spec 4 and 6): the DocHeader with
+ * Content → Powermail Studio. Renders the shell the interface lives in: the DocHeader with
  * the site selector, and `<powermail-studio-app>` with the AJAX routes and the module's own links.
  * No data in the HTML; the element loads it.
  */
@@ -36,9 +37,6 @@ final readonly class ModuleController
 
     /** webcon_jev's module for the decisions a rule can ask, and its route for one decision. */
     private const string JEV_MODULE = 'webcon_jev_decisions';
-
-    /** The AJAX routes the interface calls (api.js ROUTES). */
-    private const array ROUTES = ['list', 'get', 'save', 'create', 'duplicate', 'rename', 'visibility', 'delete', 'validate', 'settings_save', 'renew', 'release'];
 
     public function __construct(
         private ModuleTemplateFactory $moduleTemplateFactory,
@@ -148,15 +146,15 @@ final readonly class ModuleController
     private function render(ModuleTemplate $view, string $mode, ?Site $site, int $formUid): ResponseInterface
     {
         $urls = [];
-        foreach (self::ROUTES as $route) {
-            $urls['powermail_studio_' . $route] = (string)$this->uriBuilder->buildUriFromRoute('ajax_powermail_studio_' . $route);
+        foreach (AjaxRouteRegistry::names() as $route) {
+            $urls[AjaxRouteRegistry::PREFIX . $route] = (string)$this->uriBuilder->buildUriFromRoute('ajax_' . AjaxRouteRegistry::PREFIX . $route);
         }
         $links = [
             'overview' => $this->overviewUri($site),
             'edit' => str_replace('__FORM__', '__FORM__', (string)$this->uriBuilder->buildUriFromRoute(self::MODULE . '.edit', ['form' => '__FORM__'])),
             'settings' => (string)$this->uriBuilder->buildUriFromRoute(self::MODULE . '.settings', array_filter(['site' => $site?->getIdentifier()])),
         ];
-        // Decisions are made in webcon_jev's own module (spec 1). Whoever may open it gets the way
+        // Decisions are made in webcon_jev's own module. Whoever may open it gets the way
         // there from the rules; everybody else picks from the decisions that exist.
         $user = $this->access->user();
         // "Used on" names pages; each leads to that page in the page module, for whoever may open it.

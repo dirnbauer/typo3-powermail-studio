@@ -6,6 +6,7 @@ namespace Webconsulting\PowermailStudio\Backend\Controller;
 
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Backend\Attribute\AsController;
 use TYPO3\CMS\Core\Http\JsonResponse;
 use TYPO3\CMS\Core\Site\SiteSettingsService;
@@ -27,7 +28,7 @@ use Webconsulting\PowermailStudio\Exception\WriteFailedException;
 use Webconsulting\PowermailStudio\Support\Cast;
 
 /**
- * The endpoints of the contract (spec 3.1). Every request is checked for the workspace, the
+ * The AJAX endpoints of Powermail Studio. Every request is checked for the workspace, the
  * record's existence, the user's permissions and the record lock before anything is written.
  *
  * Errors are `{ error: { code, message, field? } }` with 400, 403, 404, 409 (changed by someone
@@ -49,6 +50,7 @@ final readonly class ApiController
         private SettingsValidator $settingsValidator,
         private SettingsFile $settingsFile,
         private SiteSettingsReader $settingsReader,
+        private LoggerInterface $logger,
     ) {
         $this->templates->setLabels(fn(string $key): string => $this->labels->get($key) === $key ? '' : $this->labels->get($key));
         $this->templates->setGerman($this->labels->languageCode() === 'de');
@@ -125,7 +127,7 @@ final readonly class ApiController
         } catch (InvalidDocumentException $exception) {
             return $this->error(400, 'invalid', $exception->getMessage(), $exception->getField());
         } catch (WriteFailedException $exception) {
-            return $this->error(400, 'writeFailed', $this->labels->get('api.error.writeFailed', [$exception->getMessage()]));
+            return $this->writeFailed('save', $exception, $state->uid());
         }
         $this->reader->reset();
         $saved = $this->reader->document($state->uid());
@@ -187,7 +189,7 @@ final readonly class ApiController
         } catch (InvalidDocumentException $exception) {
             return $this->error(400, 'invalid', $exception->getMessage(), $exception->getField());
         } catch (WriteFailedException $exception) {
-            return $this->error(400, 'writeFailed', $this->labels->get('api.error.writeFailed', [$exception->getMessage()]));
+            return $this->writeFailed('create', $exception);
         }
 
         return $this->documentResponse($uid);
@@ -207,7 +209,7 @@ final readonly class ApiController
         try {
             $uid = $this->writer->duplicate($state, $title !== '' ? $title : Cast::string($state->form['title'] ?? ''));
         } catch (WriteFailedException $exception) {
-            return $this->error(400, 'writeFailed', $this->labels->get('api.error.writeFailed', [$exception->getMessage()]));
+            return $this->writeFailed('duplicate', $exception, $state->uid());
         }
 
         return $this->documentResponse($uid);
@@ -228,7 +230,7 @@ final readonly class ApiController
         try {
             $this->writer->rename($state, $title);
         } catch (WriteFailedException $exception) {
-            return $this->error(400, 'writeFailed', $this->labels->get('api.error.writeFailed', [$exception->getMessage()]));
+            return $this->writeFailed('rename', $exception, $state->uid());
         }
 
         return $this->summaryResponse($state->uid());
@@ -245,7 +247,7 @@ final readonly class ApiController
         try {
             $this->writer->setHidden($state, Cast::bool($payload['hidden'] ?? false));
         } catch (WriteFailedException $exception) {
-            return $this->error(400, 'writeFailed', $this->labels->get('api.error.writeFailed', [$exception->getMessage()]));
+            return $this->writeFailed('visibility', $exception, $state->uid());
         }
 
         return $this->summaryResponse($state->uid());
@@ -267,7 +269,7 @@ final readonly class ApiController
         try {
             $this->writer->delete($state);
         } catch (WriteFailedException $exception) {
-            return $this->error(400, 'writeFailed', $this->labels->get('api.error.writeFailed', [$exception->getMessage()]));
+            return $this->writeFailed('delete', $exception, $state->uid());
         }
         $this->access->unlock($state->uid());
 
@@ -455,6 +457,18 @@ final readonly class ApiController
         $decoded = $body !== '' ? Cast::map(json_decode($body, true)) : [];
 
         return $decoded !== [] ? $decoded : Cast::map($request->getParsedBody());
+    }
+
+    private function writeFailed(string $action, WriteFailedException $exception, ?int $formUid = null): ResponseInterface
+    {
+        $this->logger->error('Powermail Studio write ({action}) failed.', [
+            'action' => $action,
+            'form' => $formUid,
+            'errors' => $exception->getErrors(),
+            'message' => $exception->getMessage(),
+        ]);
+
+        return $this->error(400, 'writeFailed', $this->labels->get('api.error.writeFailed'));
     }
 
     private function notFound(): ResponseInterface

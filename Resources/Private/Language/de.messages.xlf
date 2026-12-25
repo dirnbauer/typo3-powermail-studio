@@ -99,8 +99,8 @@
         </unit>
         <unit id="api.error.writeFailed">
             <segment state="final">
-                <source>The form could not be saved: %s</source>
-                <target>Das Formular konnte nicht gespeichert werden: %s</target>
+                <source>The form could not be saved.</source>
+                <target>Das Formular konnte nicht gespeichert werden.</target>
             </segment>
         </unit>
         <unit id="api.error.noSite">

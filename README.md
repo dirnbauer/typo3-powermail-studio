@@ -62,7 +62,7 @@ value: existing forms keep their own values.
 | | |
 |---|---|
 | `Classes/Backend/Controller/ModuleController.php` | the module's three routes; renders `<powermail-studio-app>` |
-| `Classes/Backend/Controller/ApiController.php` | the AJAX endpoints: the ten of the contract, and `renew`/`release` for the editor's lock |
+| `Classes/Backend/Controller/ApiController.php` | the twelve AJAX endpoints (form CRUD, validation, site settings, and editor lock `renew`/`release`) |
 | `Classes/Domain/FormReader.php` | records → `FormDocument` |
 | `Classes/Domain/FormWriter.php` | `FormDocument` → DataHandler |
 | `Classes/Domain/RuleMapper.php` | rule ↔ condition and rule records |
@@ -72,8 +72,6 @@ value: existing forms keep their own values.
 | `Resources/Public/JavaScript/` | the interface (Lit, no build step) |
 | `Resources/Private/Language/` | labels: `messages.xlf` (server), `interface.xlf` (the interface, written by `Build/Scripts/interface-labels.mjs`), each with `de.` |
 | `Documentation/` | the manual (docs.typo3.org format) |
-
-The contract is `docs/plans/2026-12-04-form-studio-spec.md` in the TYPO3 lab the module was built in.
 
 ## Tests and CI
 

@@ -40,6 +40,8 @@ export const LABELS = {
   conflictTheirs: 'Load their version',
   conflictMine: 'Keep editing mine',
   locked: icu('{user} is editing this form at the moment.', 'user'),
+  lockLost: 'You no longer hold the edit lock for this form. Your unsaved changes are still here, but saving is disabled.',
+  lockRenewFailed: 'Could not reach the server to renew the edit lock. Your unsaved changes are still here; renewal will be tried again automatically.',
   inUse: 'Pages of the site started to use this form in the meantime. Nothing was deleted.',
   invalid: 'The form has problems that have to be solved before it can be saved.',
   forbidden: 'You are not allowed to do that.',
@@ -73,6 +75,8 @@ export class PowermailStudioApp extends LitElement {
     document: { state: true },
     message: { state: true },
     saving: { state: true },
+    lockLost: { state: true },
+    lockWarning: { state: true },
   };
 
   constructor() {
@@ -89,6 +93,9 @@ export class PowermailStudioApp extends LitElement {
     this.document = null;
     this.message = null; // { severity, text, actions: [{ label, run }] }
     this.saving = false;
+    this.lockLost = false;
+    this.lockWarning = null;
+    this.lastEditorState = {};
     this.unsaved = false;
     this.actions = docHeaderActions();
     this.onAction = event => this.act(event.currentTarget.dataset.powermailStudioAction, event.currentTarget);
@@ -128,16 +135,52 @@ export class PowermailStudioApp extends LitElement {
       return;
     }
     this.lockKept = true;
-    this.renewTimer = setInterval(() => { this.api.renew(form.uid).catch(() => {}); }, RENEW_EVERY);
+    this.renewTimer = setInterval(() => { void this.renewLock(form.uid); }, RENEW_EVERY);
     this.onPageHide = () => { this.api.release?.(form.uid); };
     // Back from the browser's cache: the lock was released on the way out, take it again.
-    this.onPageShow = event => { if (event.persisted) { this.api.renew(form.uid).catch(() => {}); } };
+    this.onPageShow = event => { if (event.persisted) { void this.renewLock(form.uid); } };
     window.addEventListener('pagehide', this.onPageHide);
     window.addEventListener('pageshow', this.onPageShow);
   }
 
+  /**
+   * Renews the active record lock. Only `{locked: true}` confirms the lock is still held;
+   * `{locked: false}`, 423, 403 or 404 definitively lose the lock (preserving unsaved edits while
+   * disabling saving); malformed responses and transient network/5xx errors show a separate lock
+   * warning without overwriting actionable messages (such as save conflicts) or stopping retries.
+   */
+  async renewLock(formUid) {
+    try {
+      const answer = await this.api.renew(formUid);
+      if (answer?.locked === true) {
+        this.lockWarning = null;
+        return;
+      }
+      if (answer?.locked === false) {
+        this.handleLockLost(this.labels.lockLost);
+        return;
+      }
+      this.lockWarning = this.labels.lockRenewFailed;
+    } catch (error) {
+      if (error instanceof ApiError && (error.isLocked || error.status === 403 || error.status === 404)) {
+        this.handleLockLost(error.isLocked ? this.labels.locked(error.lockedBy?.user ?? '…') : this.explain(error));
+        return;
+      }
+      this.lockWarning = this.labels.lockRenewFailed;
+    }
+  }
+
+  handleLockLost(reason) {
+    this.lockLost = true;
+    this.lockWarning = null;
+    this.stopKeepingLock();
+    this.sync(this.lastEditorState);
+    this.say('danger', reason);
+  }
+
   stopKeepingLock() {
     clearInterval(this.renewTimer);
+    this.renewTimer = null;
     if (this.onPageHide) {
       window.removeEventListener('pagehide', this.onPageHide);
       window.removeEventListener('pageshow', this.onPageShow);
@@ -169,6 +212,7 @@ export class PowermailStudioApp extends LitElement {
 
   /** The view tells what can be done now; the DocHeader's buttons follow. */
   sync({ canSave = false, canUndo = false, canRedo = false } = {}) {
+    this.lastEditorState = { canSave, canUndo, canRedo };
     const set = (action, enabled) => {
       const button = this.actions[action];
       if (button !== undefined) {
@@ -176,7 +220,7 @@ export class PowermailStudioApp extends LitElement {
         button.toggleAttribute('disabled', !enabled);
       }
     };
-    set('save', canSave && !this.saving);
+    set('save', canSave && !this.saving && !this.lockLost);
     set('undo', canUndo);
     set('redo', canRedo);
   }
@@ -225,6 +269,8 @@ export class PowermailStudioApp extends LitElement {
 
   async load() {
     this.state = 'loading';
+    this.lockLost = false;
+    this.lockWarning = null;
     try {
       if (this.view === 'editor') {
         this.document = await this.api.get(this.form);
@@ -312,6 +358,9 @@ export class PowermailStudioApp extends LitElement {
   }
 
   async save({ document, baseHash }) {
+    if (this.lockLost) {
+      return;
+    }
     this.saving = true;
     try {
       const saved = await this.api.save(document, baseHash);
@@ -325,11 +374,14 @@ export class PowermailStudioApp extends LitElement {
           { label: this.labels.conflictTheirs, run: () => { this.document = theirs; this.unsaved = false; this.message = null; } },
           { label: this.labels.conflictMine, run: () => { this.message = null; } },
         ]);
+      } else if (error instanceof ApiError && error.isLocked) {
+        this.handleLockLost(this.labels.locked(error.lockedBy?.user ?? '…'));
       } else {
         this.say('danger', this.explain(error));
       }
     } finally {
       this.saving = false;
+      this.sync(this.lastEditorState);
     }
   }
 
@@ -364,6 +416,18 @@ export class PowermailStudioApp extends LitElement {
       </div>`;
   }
 
+  renderLockWarning() {
+    if (this.lockWarning === null) {
+      return nothing;
+    }
+    return html`
+      <div class="callout callout-warning ps-message ps-lock-warning" role="status">
+        <div class="callout-content">
+          <div class="callout-body">${this.lockWarning}</div>
+        </div>
+      </div>`;
+  }
+
   render() {
     if (this.state === 'loading') {
       return html`<p class="ps-loading" role="status">${customElements.get('typo3-backend-spinner') ? html`<typo3-backend-spinner size="small"></typo3-backend-spinner> ` : nothing}${this.labels.loading}</p>`;
@@ -374,7 +438,8 @@ export class PowermailStudioApp extends LitElement {
     if (this.view === 'editor') {
       return html`
         ${this.renderMessage()}
-        <powermail-studio-editor .document=${this.document} .saving=${this.saving} .links=${this.links} ?external=${this.external}
+        ${this.renderLockWarning()}
+        <powermail-studio-editor .document=${this.document} .saving=${this.saving} ?save-disabled=${this.lockLost} .links=${this.links} ?external=${this.external}
           @document-change=${event => { this.unsaved = event.detail.changed; }}
           @editor-state=${event => this.sync(event.detail)}
           @mail-defaults-save=${event => this.saveMailDefaults(event)}

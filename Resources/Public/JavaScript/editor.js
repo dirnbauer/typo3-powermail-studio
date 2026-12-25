@@ -137,6 +137,7 @@ export class PowermailStudioEditor extends LitElement {
     labels: { attribute: false },
     words: { attribute: false },
     saving: { type: Boolean },
+    saveDisabled: { type: Boolean, attribute: 'save-disabled' },
     external: { type: Boolean },
     links: { attribute: false },
     draft: { state: true },
@@ -156,6 +157,7 @@ export class PowermailStudioEditor extends LitElement {
     this.labels = localize(LABELS, 'editor');
     this.words = localize(rules.WORDS, 'words');
     this.saving = false;
+    this.saveDisabled = false;
     this.external = false; // true: Save, Undo and Redo are the DocHeader's (the module), not the element's own
     this.links = {}; // where the module can send people: `jevDecisions`, `jevDecision` (with __DECISION__) when they may go there
     this.tab = 'build';
@@ -218,7 +220,7 @@ export class PowermailStudioEditor extends LitElement {
       return { canSave: false, canUndo: false, canRedo: false, changed: false };
     }
     const errors = rules.problems(this.draft).filter(problem => problem.severity === 'error').length;
-    return { canSave: this.changed && errors === 0 && !this.saving, canUndo: this.past.length > 0, canRedo: this.future.length > 0, changed: this.changed };
+    return { canSave: this.changed && errors === 0 && !this.saving && !this.saveDisabled, canUndo: this.past.length > 0, canRedo: this.future.length > 0, changed: this.changed };
   }
 
   /** How the content elements that show this form display its form pages, as far as the module can tell. */
@@ -971,7 +973,7 @@ export class PowermailStudioEditor extends LitElement {
                 <button type="button" class="btn btn-sm btn-default" data-undo title=${this.labels.undo} aria-label=${this.labels.undo} ?disabled=${this.past.length === 0} @click=${() => this.undo()}><typo3-backend-icon identifier="actions-undo" size="small"></typo3-backend-icon></button>
                 <button type="button" class="btn btn-sm btn-default" data-redo title=${this.labels.redo} aria-label=${this.labels.redo} ?disabled=${this.future.length === 0} @click=${() => this.redo()}><typo3-backend-icon identifier="actions-redo" size="small"></typo3-backend-icon></button>
               </div>
-              <button type="button" class="btn btn-sm btn-primary" data-save ?disabled=${!this.changed || errors > 0 || this.saving} @click=${() => this.save()}><typo3-backend-icon identifier="actions-save" size="small"></typo3-backend-icon> ${this.labels.save}</button>`}
+              <button type="button" class="btn btn-sm btn-primary" data-save ?disabled=${!this.changed || errors > 0 || this.saving || this.saveDisabled} @click=${() => this.save()}><typo3-backend-icon identifier="actions-save" size="small"></typo3-backend-icon> ${this.labels.save}</button>`}
           </div>
         </header>
         ${this.tab === 'build' ? html`

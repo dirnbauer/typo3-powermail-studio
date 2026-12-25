@@ -1,5 +1,5 @@
 /**
- * Rules as sentences (docs/plans/2026-12-04-form-studio-spec.md, sections 3.3 and 3.4).
+ * Rules as sentences.
  *
  * "Show Phone number when Call me back is filled in" is one rule of the
  * document and one powermail_cond condition on the server. This module knows

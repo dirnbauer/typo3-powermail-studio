@@ -1,5 +1,5 @@
 /**
- * Operations on a FormDocument (docs/plans/2026-12-04-form-studio-spec.md, section 3.2).
+ * Operations on a FormDocument.
  *
  * Pure functions: each returns a new document and leaves the one it was given
  * untouched, so the editor can keep earlier documents as its undo history.

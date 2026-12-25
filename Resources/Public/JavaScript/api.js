@@ -1,5 +1,5 @@
 /**
- * The server, as the interface sees it (docs/plans/2026-12-04-form-studio-spec.md, section 3.1).
+ * The server, as the interface sees it.
  *
  * `createApi(urls)` takes the AJAX URLs the module hands out, keyed by route
  * name, and returns one function per endpoint. A response that is not 2xx
